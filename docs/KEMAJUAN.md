@@ -12,9 +12,9 @@ Diperbarui bersama setiap push. Aturannya ada di `RENCANA.md` bagian 17.5. Butir
 
 | Butir | Status | Hasil |
 |---|---|---|
-| Logika tempur dan kasus tepi (Vitest) | Belum | |
-| Simulasi mesin asli memenuhi 5.8 | Belum | |
-| Uji waktu tangkis | Belum | |
+| Logika tempur dan kasus tepi (Vitest) | Lulus | 71 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
+| Simulasi mesin asli memenuhi 5.8 | Lulus | 9.000 pertarungan, buntu 0. Pemula 62,4 / 4,8 / 23,7%; sedang 99,9 / 84,4 / 98,1%; mahir 100% (urutan strategi: bagian, inti, acak) |
+| Uji waktu tangkis | Lulus | Tekanan tepat waktu menangkis penuh kelima serangan pada lebar 1x, 1,5x, 2x |
 | Alur penuh, kalah, lewati, tanpa galat konsol | Belum | |
 | Delapan adegan pembuka setara acuan | Belum | |
 | Penutup, judul, hasil setara acuan | Belum | |
@@ -33,8 +33,8 @@ Diperbarui bersama setiap push. Aturannya ada di `RENCANA.md` bagian 17.5. Butir
 
 ## Penyimpangan dari rencana
 
-Belum ada.
+Belum dicatat.
 
 ## Sedang dikerjakan
 
-Belum ada.
+Seluruh layar, cutscene, dan pertarungan sudah berjalan dan dipotret. Berikutnya: uji Playwright bagian 13, lalu dokumen.
