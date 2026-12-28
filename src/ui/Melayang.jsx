@@ -68,7 +68,7 @@ export function Melayang() {
       o.scale.setScalar(s);
     };
     benda.tombol.forEach((o, i) => { const g = tata[i]; taruh(o, g.x, g.y, g.z[i === sorot ? 1 : 0], g.putar, SKALA); });
-    taruh(benda.stat, -1.2, 1.12, 0.25, [0, 0.45, 0], SKALA_STAT);
+    taruh(benda.stat, -1.06, 1.19, 0.25, [0, 0.45, 0], SKALA_STAT);
   }, [tampil, giliran, sorot, benda]);
 
   const daftar = tampil ? daftarTombol(p) : [];

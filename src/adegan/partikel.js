@@ -233,10 +233,16 @@ gl_PointSize=min(40.,s*projectionMatrix[1][1]*uLayar*.5/max(.1,d)*1.25);gl_Posit
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 4;
     this.maks = maks;
+    this.kali = 1;
+    this.jumlah = 0;
   }
 
+  /** Tingkat kualitas mengalikan jumlah butir tanpa mengubah setelan adegan. */
+  aturKali(kali) { this.kali = kali; this.mesh.geometry.setDrawRange(0, Math.min(this.maks, Math.round(this.jumlah * kali))); }
+
   atur({ jumlah = 1200, pusat = [0, 0, -1.5], ukur = [26, 11, 19], kuat = 1, skala = 1 } = {}) {
-    this.mesh.geometry.setDrawRange(0, Math.min(this.maks, jumlah));
+    this.jumlah = jumlah;
+    this.aturKali(this.kali);
     this.u.uPusat.value.set(...pusat);
     this.u.uUkur.value.set(...ukur);
     this.u.uKuat.value = kuat;

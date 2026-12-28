@@ -67,5 +67,15 @@ export function pasangTangan(perakit, acak, { induk, letak, s, kulit, manset, sk
     j1.tulang.rotation.set(-lerp(0.15, 0.35, g), 0, -s * lerp(0.2, 0.95, g));
   };
   genggam(1);
-  return { s, telapak: telapak.tulang, pegang, genggam };
+  /** Pusat rongga genggaman (rata-rata ruas dua jari tengah dan telapak) dalam ruang gagang; nol berarti gagang tepat di tengah. */
+  const v = new T.Vector3();
+  const pusatGenggam = (keluar = new T.Vector3()) => {
+    keluar.set(0, 0, 0);
+    let n = 0;
+    for (const [a, b, c] of [jari[1], jari[2]]) {
+      for (const [o, l] of [[a, 0], [b, 0], [c, 0], [c, 0.03 * skala]]) { keluar.add(pegang.worldToLocal(o.localToWorld(v.set(0, l, 0)))); n += 1; }
+    }
+    return keluar.divideScalar(n);
+  };
+  return { s, telapak: telapak.tulang, pegang, genggam, pusatGenggam };
 }

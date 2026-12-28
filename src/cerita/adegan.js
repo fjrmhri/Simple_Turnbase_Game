@@ -13,7 +13,6 @@ import { poseGiliran, TEMPAT, naganDi } from '../adegan/kamera/tata.js';
  * Semua gerak adalah fungsi detik sejak adegan mulai (`t`), sehingga satu saat selalu bisa dirender ulang.
  */
 const SIANG = { cahaya: { tanah: '#6b7a64', arah: [-9, 12, 9] }, pasca: { terang: -0.035, kontras: 0.07, jenuh: -0.12 } };
-const MALAM_KOTO = { jenuh: -0.08 };
 const setapak = (x) => 2.7 + Math.sin(x * 0.35) * 0.7;
 const ke = (x, y, z) => { const v = V(x, y, z); return () => v; };
 const kepada = (c, n, y = 1.4) => () => c.tokoh[n].akar.position.clone().add(V(0, y, 0));
@@ -53,7 +52,9 @@ export const PEMBUKA = [
     teks: { isi: 'Empat bersaudara tumbuh di bawah cahayanya: Zabx, Aruna, Khade, dan Meer.', dari: 0.4, sampai: 9.6 },
     tokoh: (c) => ({
       zabx: {
-        klip: [[0, 'Block_Attack', { sekali: true, laju: 0.9 }], [1.15, 'Idle'], [8, 'Cheer', { sekali: true }], [9.25, 'Idle']], jalur: () => [-2.75, 0.02, 0.2, 0.22],
+        klip: [[0, 'Block_Attack', { sekali: true, laju: 0.9 }], [1.25, 'Blocking'], [2.7, 'Idle'], [8, 'Cheer']], jalur: () => [-2.75, 0.02, 0.2, 0.22],
+        // perisai sedikit turun ke samping supaya wajahnya terlihat
+        pegang: { l: (t, k) => (k === 'Blocking' ? { p: [0.6, 1.02, 0.4], d: [-0.1, 1, 0.05], n: [0.36, 0.05, 0.93], w: 1, o: 1, g: 1 } : null) },
         pandang: (t) => (t < 2.4 ? ke(-3.2, 1.5, 6) : kepada(c, 'aruna')), raut: (t) => (t < 1.4 ? { sipit: 0.5 } : { lega: 0.5 }),
       },
       aruna: {
@@ -74,11 +75,12 @@ export const PEMBUKA = [
     // api kecil Meer: butir berkumpul di ujung tongkat lalu meletup
     efek: (c) => {
       const d = Array.from({ length: 70 }, (_, i) => ({ c: i % 3 ? '#ff9a3a' : '#ffe2a0', x: c.acak.antara(-1, 1), y: c.acak.antara(-0.2, 1.3), z: c.acak.antara(-1, 1), f: c.acak() }));
+      const letup = V(0, 0, 0);
       return (t) => {
-        const q = c.tokoh.meer.titikSenjata('r');
         const a = t - 7.35;
+        const q = a > 0 ? letup : letup.copy(c.tokoh.meer.titikSenjata('r'));
         for (const { c: w, x, y, z, f } of d) {
-          if (a > 0) { const l = Math.min(1, a / 1.7); c.P.percik.tambah(q.x + x * l * 1.5, q.y + 0.2 + y * l * 1.7 - l * l * 1.1, q.z + z * l * 1.2, 0.24 * (1 - l), w, 2.2); } else {
+          if (a > 0) { const l = Math.min(1, a / 1.7); c.P.percik.tambah(q.x + x * l * 1.5, q.y + 0.25 + y * l * 2.1 - l * l * 0.7, q.z + z * l * 1.2, 0.24 * (1 - l), w, 2.2); } else {
             const l = (t * 1.6 + f) % 1;
             c.P.percik.tambah(q.x + x * 0.45 * (1 - l), q.y + y * 0.35 * (1 - l), q.z + z * 0.45 * (1 - l), 0.2 * l * halus(t, 6.5, 7.2), w, 2.2);
           }
@@ -104,7 +106,7 @@ export const PEMBUKA = [
     efek: () => (t) => ({ guncang: 0.05 * halus(t, 6.6, 7.8), gelap: halus(t, 8.3, 8.95) }),
   },
   {
-    no: 5, nama: 'Koto terbakar', durasi: 11, set: 'koto', susunan: 'utama', keadaan: 'terbakar', palet: 'terbakar', cahaya: { hemisfer: 3.1 }, pasca: MALAM_KOTO, panas: true,
+    no: 5, nama: 'Koto terbakar', durasi: 11, set: 'koto', susunan: 'utama', keadaan: 'terbakar', palet: 'terbakar', cahaya: { hemisfer: 3.1 }, pasca: { jenuh: 0.04, terang: 0.03 }, panas: true,
     kamera: [[0, -6.4, 1.5, 16, 9, 9.6, -24, 50], [2.4, -6.6, 1.5, 15.8, 7.6, 7.8, -15, 50], [4.6, -6, 1.6, 15.6, 3.4, 6, -7, 53], [6.8, -4.8, 1.8, 15.6, 0.6, 5.8, -6, 54], [9, -3.4, 2.1, 15.6, -1.6, 6, -8, 53], [11.2, -2.4, 2.6, 15.4, -1.4, 5.8, -12, 52]],
     teks: { isi: 'Dalam satu malam, koto menjadi lautan api.', dari: 0.4, sampai: 10.5 },
     bara: { jumlah: 3000, pusat: [0, 0, -2], ukur: [44, 13, 34] },
@@ -137,7 +139,7 @@ export const PEMBUKA = [
     },
   },
   {
-    no: 6, nama: 'Menahan balok', durasi: 9, set: 'koto', susunan: 'balok', keadaan: 'terbakar', palet: 'terbakar', cahaya: { hemisfer: 1.9 }, pasca: { ...MALAM_KOTO, fokus: { jarak: 7.4, lebar: 7, kabur: 1.6 } }, panas: true,
+    no: 6, nama: 'Menahan balok', durasi: 9, set: 'koto', susunan: 'balok', keadaan: 'terbakar', palet: 'terbakar', cahaya: { hemisfer: 1.9 }, pasca: { jenuh: -0.14, fokus: { jarak: 7.4, lebar: 7, kabur: 1.6 } }, panas: true,
     kamera: [[0, -2.6, 1.05, 7.6, -1.6, 1.7, 0, 48], [2.7, -1.5, 1.2, 6.9, -0.7, 1.75, 0, 47], [3.4, 0.45, 1.4, 6.3, 0.7, 1.62, 0.4, 44], [4.8, 0.6, 1.42, 6.05, 0.72, 1.62, 0.4, 43], [5.5, -0.9, 1.3, 7, -0.6, 1.8, -0.2, 47], [6.7, -0.7, 1.3, 6.7, -0.1, 1.95, -0.6, 47], [9.2, 0.9, 1.5, 5.3, 1.9, 2.5, -3, 44]],
     teks: { oleh: 'Aruna', isi: 'Ia terbang ke candi. Ia menginginkan Suluh!', dari: 3, sampai: 8.2 },
     bara: { jumlah: 2200, pusat: [0, 0, -3], ukur: [30, 10, 20] },

@@ -45,7 +45,7 @@ function latar() {
     await muatBunyi(MUAT.judul);
     await siapkanTokoh();
     await siapkanArena();
-    muatBunyi(MUAT.cerita);
+    muatBunyi(MUAT.efek).then(() => muatBunyi(MUAT.tarung));
     await panaskan([dunia.arena, dunia.naga, ...Object.values(dunia.tokoh)]);
   })();
   janjiLatar.catch((e) => { janjiLatar = null; gagal(e); });
@@ -100,14 +100,15 @@ export async function keCerita() {
   await audio.bangunkan();
   audio.hentikanMusik(0.5);
   gantiSuasana(null);
-  if (!(await siap([siapkanTokoh, siapkanWarga, siapkanArena, siapkanSetCerita, () => muatBunyi(MUAT.judul)], no))) return;
-  muatBunyi(MUAT.cerita);
+  if (!(await siap([siapkanTokoh, siapkanWarga, siapkanArena, siapkanSetCerita, () => muatBunyi([...MUAT.judul, ...MUAT.efek])], no))) return;
   judul.lepas();
   await panaskan([dunia.tangga, dunia.malam, ...dunia.warga]);
   if (no !== giliranMuat) return;
   tirai.gelap(0);
   ubah({ layar: 'cerita' });
   alurCerita.pembuka((sisa) => selesaiCerita(sisa));
+  // lapisan pertarungan dimuat selama cutscene lalu dijadwalkan tepat pada akhir detik ke-75
+  muatBunyi(MUAT.tarung).then(() => audio.jadwalkanTarung());
 }
 function selesaiCerita(sisa) {
   gudang().atur({ sudahCerita: true });
@@ -123,7 +124,7 @@ function selesaiCerita(sisa) {
 function masukTarung(sambung, keadaan = null) {
   ubah({ layar: 'tarung', menu: null, teks: null, bilah: false });
   tarung.mulai({ sambung, keadaan, saatAkhir: akhirTarung });
-  if (!audio.tarung) { const awal = audio.kini(); if (!audio.mulaiTarung(1)) muatBunyi(MUAT.cerita).then(() => { if (tarung.aktif) audio.susulkanTarung(tarung.tampil.fase, awal); }); }
+  if (!audio.tarung) { const awal = audio.kini(); if (!audio.mulaiTarung(1)) muatBunyi(MUAT.tarung).then(() => { if (tarung.aktif) audio.susulkanTarung(tarung.tampil.fase, awal); }); }
   gantiSuasana('suasana-angin', -2);
 }
 export async function keTarung(keadaan = null) {
@@ -133,7 +134,7 @@ export async function keTarung(keadaan = null) {
   gantiSuasana(null);
   tarung.hentikan();
   alurCerita.hentikan();
-  if (!(await siap([siapkanTokoh, siapkanArena, () => muatBunyi(MUAT.cerita)], no))) return;
+  if (!(await siap([siapkanTokoh, siapkanArena, () => muatBunyi([...MUAT.efek, ...MUAT.tarung])], no))) return;
   judul.lepas();
   waktu.lanjut();
   lepasSetCerita();

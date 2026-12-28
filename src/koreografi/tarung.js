@@ -59,6 +59,7 @@ function buatTarung() {
   let semburan = null;
   let dijeda = false;
   let bebasCepat = false;
+  let suaraApi = null; // suasana api hanya pada fase 3
 
   // ---- jam: mengikuti jam permainan, melambat saat henti, dan dipercepat 2x untuk jurus yang sudah pernah dilihat ----
   function sumber() {
@@ -400,7 +401,9 @@ function buatTarung() {
 
   function jadwalkanBunyi() {
     const { id, K, isyarat, sasaran } = serangan;
-    const pada = (ms) => audio.padaPerforma(performance.now() + (isyarat + ms - waktu.kini()));
+    // satu titik acuan untuk seluruh serangan supaya jarak antarbunyi persis sama dengan jadwal mesin
+    const awal = audio.padaPerforma(performance.now() + isyarat - waktu.kini());
+    const pada = (ms) => awal + ms / 1000;
     const b = (n, ms, o = {}) => serangan.bunyi.push(audio.bunyikan(n, { ...o, saat: pada(ms) }));
     if (!audio.berjalan()) return;
     const pan = sasaran.length === 1 ? Math.max(-0.4, Math.min(0.4, TEMPAT[sasaran[0]][0] / 10)) : 0;
@@ -598,8 +601,9 @@ function buatTarung() {
     terapkan(e);
     faseKini = { dari: faseKini.ke, ke: e.fase, mulai: jam.lingkungan };
     audio.faseTarung(e.fase);
+    nyalakanSuaraApi(e.fase);
     audio.bunyikan('naga-auman', { db: 3, laju: 0.92 });
-    partikel.bara.atur({ jumlah: Math.round((900 + 150 * e.fase) * (partikel.butir ?? 1)) });
+    partikel.bara.atur({ jumlah: 900 + 150 * e.fase });
     sutradara.pindah({ pos: V(nx * 0.3 - 0.6, 2.3, 11.6), tatap: V(nx, 6.4, -5), fov: 60 }, 0.5);
     dunia.arena.angkat.value = 0.7;
     dunia.arena.motif.uDenyut.value = 1;
@@ -643,6 +647,10 @@ function buatTarung() {
       },
     });
     for (const n of NAMA_TOKOH) dunia.tokoh[n].akar.rotation.y = poseHadap(n);
+  }
+  function nyalakanSuaraApi(fase) {
+    if (fase === 3 && !suaraApi) suaraApi = audio.suasana('suasana-api', -2, 2);
+    if (fase < 3) { suaraApi?.henti(0.6); suaraApi = null; }
   }
   let latarLama = null;
   function siluet(ya) {
@@ -713,7 +721,7 @@ function buatTarung() {
       tampil = tampilDari(s);
       const { fase } = tampil;
       faseKini = { dari: fase, ke: fase, mulai: -9 };
-      if (!sambung) pakaiSet({ set: 'arena', mode: 'tarung', palet: `fase${fase}`, bara: { jumlah: Math.round((900 + 150 * fase) * (partikel.butir ?? 1)) } });
+      if (!sambung) pakaiSet({ set: 'arena', mode: 'tarung', palet: `fase${fase}`, bara: { jumlah: 900 + 150 * fase } });
       else { dunia.arena.atur({ mode: 'tarung' }); partikel.bara.atur({ jumlah: 1050 }); }
       pasca.atur({});
       dunia.arena.motif.uRetak.value = [0, 0, 0.5, 1][fase];
@@ -754,9 +762,11 @@ function buatTarung() {
       jam.sumber = sumber;
       ubah({ tarung: tampil, tahap: 'mainkan', pilihan: null, teks: null, bilah: false, hasil: null, kalimat: null, tulisan: null, petunjuk: null });
       peran.mulai(alur());
+      nyalakanSuaraApi(fase);
     },
     hentikan() {
       aktif = false;
+      nyalakanSuaraApi(0);
       peran.kosongkan();
       hentikanGerakan();
       bersihkanEfek();

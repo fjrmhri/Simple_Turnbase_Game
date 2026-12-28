@@ -9,6 +9,7 @@ import { buatKebun } from '../adegan/alam/tumbuhan.js';
 import { sungai } from '../adegan/alam/sungai.js';
 import { taliBendera, umbul } from '../adegan/alam/kain.js';
 import { U } from '../adegan/bahan.js';
+import { LAPIS_JAUH } from '../adegan/panggung.js';
 
 // Rumah: [x, z, putar, skala, detik mulai terbakar pada adegan 5 (negatif = sudah hangus)]
 const SUSUNAN = {
@@ -181,9 +182,11 @@ export async function bangunKoto(daftar = ['utama'], { kemajuan = () => {}, jeda
   const dunia = { acak, kebun: buatKebun(acak), bentukRumah: bangunRumah(acak), pantulan };
   await maju();
   const jauh = gunung(acak);
+  jauh.traverse((o) => { if (o.isMesh && o.layers.isEnabled(0)) o.layers.set(LAPIS_JAUH); });
   akar.add(jauh);
   await maju();
   const bukit = barisanBukit([[-104, 15, -3, 1], [-128, 23, -2, 5], [-150, 31, 0, 9]]);
+  bukit.akar.traverse((o) => { if (o.isMesh && o.layers.isEnabled(0)) o.layers.set(LAPIS_JAUH); });
   akar.add(bukit.akar);
   const awanSiang = new T.Group();
   akar.add(awanSiang);

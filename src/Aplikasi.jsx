@@ -77,9 +77,9 @@ function Isi() {
   return (
     <>
       <Adegan onSiap={onSiap} dpr={dpr} />
-      <Hud />
-      <Penanda />
       <Melayang />
+      <Penanda />
+      <Hud />
       <AngkaDamage />
       <div id="tepi-merah" />
       <Tulisan />

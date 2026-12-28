@@ -3,11 +3,14 @@ import { CSM } from 'three/addons/csm/CSM.js';
 
 // Lapisan 1 hanya dilihat kamera utama: garis tepi, partikel, dan air tidak ikut NormalPass dan pantulan.
 export const LAPIS_POLOS = 1;
+// Lapisan 2: gunung dan hutan di luar jangkauan SSAO; dilewati NormalPass karena hasilnya sama persis.
+export const LAPIS_JAUH = 2;
 export const JENJANG = 3;
 
 export const scene = new T.Scene();
 export const kamera = new T.PerspectiveCamera(46, 16 / 9, 0.1, 420);
 kamera.layers.enable(LAPIS_POLOS);
+kamera.layers.enable(LAPIS_JAUH);
 kamera.position.set(0, 3, 14);
 
 // Kamera bayangan dipisah supaya perubahan FOV tidak mengubah ukuran jenjang.
@@ -32,6 +35,10 @@ for (const l of csm.lights) l.shadow.normalBias = 0.045;
 export function segarkanBayangan() {
   kameraBayangan.matrixWorld.copy(kamera.matrixWorld);
   csm.update();
+  // jenjang terjauh boleh diperbarui berselang; peta dan matriks lamanya tetap sepasang
+  const jauh = csm.lights.at(-1).shadow;
+  jauh.autoUpdate = panggung.bayanganSelang <= 1;
+  if (!jauh.autoUpdate) { panggung.bingkaiKe += 1; jauh.needsUpdate = panggung.bingkaiKe % panggung.bayanganSelang === 0 || !jauh.map; }
 }
 
 export const panggung = {
@@ -44,6 +51,7 @@ export const panggung = {
   langit: null,
   beku: false,
   bingkaiKe: 0,
+  bayanganSelang: 1,
 };
 
 const pelaku = [];

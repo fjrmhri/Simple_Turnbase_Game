@@ -117,7 +117,10 @@ function buatPemutar() {
     /** Dipanggil pada masukan pertama pemain; sebelum itu browser memblokir suara. */
     async bangunkan() {
       if (!ctx) { try { pasang(); } catch { return false; } }
-      if (ctx.state === 'suspended' && !document.hidden) { try { await ctx.resume(); } catch { /* tetap tanpa suara */ } }
+      if (ctx.state === 'suspended' && !document.hidden) {
+        // selama browser memblokir suara, janji resume() tidak pernah selesai, jadi gim tidak boleh menunggunya
+        try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 300))]); } catch { /* tetap tanpa suara */ }
+      }
       return berjalan();
     },
     tidur: () => { if (berjalan()) ctx.suspend(); },
@@ -187,9 +190,12 @@ function buatPemutar() {
       r.setValueAtTime(1, ctx.currentTime);
       for (const [a, b] of DIALOG_PEMBUKA) if (a - 0.25 > dari) { r.setValueAtTime(1, awal + a - 0.25); r.linearRampToValueAtTime(0.6, awal + a); r.setValueAtTime(0.6, awal + b); r.linearRampToValueAtTime(1, awal + b + 0.4); }
       cerita = { awal, h: h.filter(Boolean), akhir };
-      isi.mulaiTarung(1, awal + akhir);
+      isi.hentikanTarung(0.02);
+      isi.jadwalkanTarung();
       return true;
     },
+    /** Tiga lapisan pertarungan mulai tepat saat cutscene berakhir; dipanggil lagi bila berkasnya baru selesai dimuat. */
+    jadwalkanTarung() { if (cerita && !tarung) isi.mulaiTarung(1, cerita.awal + cerita.akhir); },
     detikCerita: () => (cerita && berjalan() ? ctx.currentTime - cerita.awal : null),
     awalCerita: () => cerita?.awal ?? null,
     /** `biarkanGema` membiarkan buntut musik pembuka berbunyi di bawah musik pertarungan. */

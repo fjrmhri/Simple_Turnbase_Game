@@ -1,10 +1,12 @@
 // Keadaan beku untuk pengujian (RENCANA bagian 13). Hanya berjalan bila alamat memuat parameter uji.
 import { DATA } from './tempur/data.js';
 import { NAMA_TOKOH, aturPalet, dunia, siapkanArena, siapkanKoto, siapkanSetCerita, siapkanTokoh, siapkanWarga } from './adegan/dunia.js';
-import { bingkai } from './adegan/putaran.js';
+import { kamera } from './adegan/panggung.js';
+import { bingkai, jam as jamPanggung } from './adegan/putaran.js';
 import { alurCerita } from './cerita/alurCerita.js';
 import { KALAH, PEMBUKA, PENUTUP } from './cerita/adegan.js';
 import { judul } from './cerita/judul.js';
+import { pemutar } from './cerita/pemutar.js';
 import { pilihan } from './koreografi/pilihan.js';
 import { tarung } from './koreografi/tarung.js';
 import { gudang, ubah } from './gudang.js';
@@ -127,7 +129,9 @@ export async function bekukan(p) {
 }
 if (globalThis.window) {
   window.UJI = {
-    waktu, tarung, alurCerita, gudang, dunia, bingkai, pilihan,
+    waktu, tarung, alurCerita, gudang, dunia, bingkai, pilihan, kamera,
+    mulaiAdegan: (no) => { pemutar.pasang(PEMBUKA[no - 1]); jamPanggung.lingkungan = 20; },
+    keAdegan: (t, dt) => { pemutar.ke(t); jamPanggung.lingkungan = 20 + t - dt; bingkai(dt, false); },
     /** Membekukan saat lain tanpa memuat ulang halaman; hanya pada halaman yang dibuka dengan ?bingkai=. */
     saat: (kueri) => { Object.assign(parameter, bacaParameter(kueri)); return bekukan(parameter); },
   };

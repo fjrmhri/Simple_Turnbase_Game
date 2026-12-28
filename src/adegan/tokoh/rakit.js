@@ -210,5 +210,7 @@ export function rakitTokoh(gltf, ciri, benih = 1) {
     tempel('head').add(g);
     if (ciri.kepala === 'tanjak') tanjak(g, acak, ciri.tanjak ?? 0); else caping(g);
   }
-  return { akar, badan, tepi, bahan, tulang: peta, kerangka, tangan, wajah, senjata, jubah, kuncir, tempel, acak, klip: gltf.animations, ciri };
+  // bentuk kasar kepala dan badan untuk memeriksa senjata yang menembus pemiliknya
+  const ukuran = { kepala: { pusat, jari: u, balik: balik[indeks('head')] }, badan: { pusat: V(0, 0.86, 0), jari: V(0.34 * (bentuk?.lebar ?? 1), 0.42, 0.27 * (bentuk?.lebar ?? 1)), balik: balik[indeks('chest')] } };
+  return { ukuran, akar, badan, tepi, bahan, tulang: peta, kerangka, tangan, wajah, senjata, jubah, kuncir, tempel, acak, klip: gltf.animations, ciri };
 }

@@ -31,6 +31,7 @@ export const siapkanKoto = (kemajuan, daftar = ['utama']) => sekali('koto', asyn
   dunia.langit ??= (() => { const l = buatLangit(); scene.add(l.akar); return l; })();
   const { pantulan } = KUALITAS[panggung.kualitas ?? 'megah'];
   dunia.koto = tambahkan(await bangunKoto(daftar, { kemajuan, jeda, pantulan }));
+  sederhanakanSet();
   return dunia.koto;
 });
 
@@ -59,6 +60,7 @@ export const siapkanArena = () => sekali('arena', async () => {
   dunia.arena = tambahkan(bangunArena());
   await jeda();
   dunia.naga = tambahkan(buatNaga());
+  sederhanakanSet();
   panggung.arena = dunia.arena;
   panggung.naga = dunia.naga;
   await jeda();
@@ -74,6 +76,7 @@ export const siapkanSetCerita = () => sekali('cerita', async () => {
   dunia.tangga = tambahkan(bangunTangga());
   await jeda();
   dunia.malam = tambahkan(bangunLangitMalam());
+  sederhanakanSet();
   return true;
 });
 
@@ -111,6 +114,28 @@ export function aturPalet(palet, cahaya = {}, k = null) {
   if (dunia.set === 'arena') dunia.arena.warnaiBukit(palet === 'siang');
 }
 
+const JAUH = 24;
+const bolaJauh = new T.Sphere();
+/** Tingkat Sedang ke bawah: benda latar yang seluruhnya jauh dari panggung digambar tanpa garis tepi dan bayangan. */
+function sederhanakanSet() {
+  const ya = KUALITAS[panggung.kualitas ?? 'megah'].sederhana;
+  for (const set of [dunia.koto, dunia.arena, dunia.tangga]) {
+    if (!set || (!ya && !set.sederhana)) continue;
+    set.sederhana = ya;
+    set.akar.updateMatrixWorld(true);
+    set.akar.traverse((o) => {
+      if (!o.isMesh || [o.material].flat().some((m) => m.isShaderMaterial)) return;
+      o.userData.asli ??= { bayangan: o.castShadow, tampak: o.visible };
+      if (!o.boundingSphere && o.isInstancedMesh) o.computeBoundingSphere();
+      if (!o.isInstancedMesh && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      bolaJauh.copy(o.boundingSphere ?? o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+      if (Math.hypot(bolaJauh.center.x, bolaJauh.center.z) - bolaJauh.radius < JAUH) return;
+      o.castShadow = ya ? false : o.userData.asli.bayangan;
+      if (o.material.side === T.BackSide) o.visible = ya ? false : o.userData.asli.tampak;
+    });
+  }
+}
+
 export function aturKualitas(nama) {
   const q = KUALITAS[nama];
   panggung.kualitas = nama;
@@ -122,7 +147,9 @@ export function aturKualitas(nama) {
     l.shadow.map = null;
   });
   panggung.bayanganSelang = q.bayanganSelang;
-  partikel.butir = q.butir;
+  partikel.bara.aturKali(q.butir);
+  for (const s of Object.values(dunia.koto?.susunan ?? {})) s.air?.aturResolusi(q.pantulan);
+  sederhanakanSet();
   return Math.min(globalThis.devicePixelRatio || 1, 2) * (nama === 'megah' ? 1 : q.skala / Math.max(1, Math.min(globalThis.devicePixelRatio || 1, 2)));
 }
 

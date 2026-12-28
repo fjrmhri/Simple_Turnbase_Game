@@ -133,6 +133,23 @@ export function buatTokoh(nama, gltf, ciri, benih) {
     titikTulang(n, keluar = new T.Vector3()) { return keluar.setFromMatrixPosition(tulang[n].matrixWorld); },
     titikPegang(s, keluar = new T.Vector3()) { return keluar.setFromMatrixPosition(tangan[s].pegang.matrixWorld); },
 
+    jarakGenggam: (s) => tangan[s].pusatGenggam(v1).length(),
+    /** Seberapa dalam bilah masuk ke kepala atau badan pemiliknya (0 = tidak menembus). */
+    bilahMenembus(s) {
+      let dalam = 0;
+      const [a, b] = [isi.titikSenjata(s, 'pangkal'), isi.titikSenjata(s, 'ujung')];
+      for (const [n, q] of [['head', r.ukuran.kepala], ['chest', r.ukuran.badan]]) {
+        m4.copy(tulang[n].matrixWorld).multiply(q.balik).invert();
+        for (let i = 0; i <= 12; i += 1) {
+          const p = vy.lerpVectors(a, b, i / 12).applyMatrix4(m4).sub(q.pusat).divide(q.jari);
+          dalam = Math.max(dalam, (1 - p.length()) * Math.min(q.jari.x, q.jari.z) * skala);
+        }
+      }
+      return dalam;
+    },
+    get kelompok() { return kelompokKlip(st.nama, isi.bertarung); },
+    get genggam() { return { r: st.r.g, l: st.l.g }; },
+
     /** Memindahkan senjata ke punggung (adegan 6) atau kembali ke tangan. */
     sandang(ya) {
       if (ya && !isi.punggung) {

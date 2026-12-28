@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { NOISE, U, polos } from '../bahan.js';
+import { LAPIS_JAUH } from '../panggung.js';
 import { seragam } from '../palet.js';
 import { W } from './dasar.js';
 
@@ -65,9 +66,10 @@ float fg=1.-exp(-uTebal*uTebal*vZ*vZ);k=mix(k,uKabut,fg);gl_FragColor=vec4(k,smo
   air.renderOrder = 1;
   polos(air);
   const asli = air.getReflectionCamera.bind(air);
-  air.getReflectionCamera = (kamera) => { const c = asli(kamera); c.layers.set(0); return c; };
+  air.getReflectionCamera = (kamera) => { const c = asli(kamera); c.layers.set(0); c.layers.enable(LAPIS_JAUH); return c; };
   return {
     mesh: air,
+    aturResolusi: (k) => air.getRenderTarget().setSize(Math.round(1280 * k), Math.round(720 * k)),
     aturApi: (daftar) => milik.uP.value.forEach((v, i) => (daftar[i] ? v.set(...daftar[i]) : v.set(99, 99, 0))),
   };
 }

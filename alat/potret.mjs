@@ -13,7 +13,8 @@ export const BENDERA = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'
 async function hidup() { try { return (await fetch(alamat)).ok; } catch { return false; } }
 export async function pastikanServer() {
   if (await hidup()) return null;
-  const s = spawn('npx', ['vite', '--port', PORT, '--strictPort'], { stdio: 'ignore', detached: true });
+  const s = spawn('npx', ['vite', '--port', PORT, '--strictPort'], { stdio: 'ignore', detached: true, env: { ...process.env, TANPA_HMR: '1' } });
+  s.unref();
   for (let i = 0; i < 60; i += 1) { if (await hidup()) return s; await new Promise((r) => setTimeout(r, 250)); }
   throw new Error('server vite tidak menyala');
 }

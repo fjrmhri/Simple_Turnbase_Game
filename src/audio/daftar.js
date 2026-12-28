@@ -22,7 +22,8 @@ export const VOLUME_FASE = { 1: [1.25, 0, 0], 2: [1.1, 1, 0], 3: [1, 1, 1] };
 export const MUAT = {
   awal: ['ui-sorot', 'ui-pilih', 'ui-batal'],
   judul: ['musik-judul', 'musik-pembuka', 'suasana-sungai', 'suasana-angin', 'suasana-api'],
-  cerita: Object.keys(DAFTAR).filter((k) => /^(naga|tokoh|tahan|tempur)-/.test(k)).concat(LAPISAN, ['musik-menang', 'musik-kalah']),
+  efek: Object.keys(DAFTAR).filter((k) => /^(naga|tokoh|tahan|tempur)-/.test(k)),
+  tarung: [...LAPISAN, 'musik-menang', 'musik-kalah'],
 };
 
 /** Bunyi cutscene pembuka: [kunci, detik, db, kiri-kanan, laju, potong]. Sama dengan tabel 11.4 dan campuran acuan. */

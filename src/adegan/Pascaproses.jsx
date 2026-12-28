@@ -3,7 +3,7 @@ import {
   BloomEffect, BrightnessContrastEffect, DepthOfFieldEffect, Effect, EffectAttribute, EffectComposer, EffectPass, GodRaysEffect,
   HueSaturationEffect, NormalPass, RenderPass, SSAOEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect,
 } from 'postprocessing';
-import { LAPIS_POLOS, kamera, scene } from './panggung.js';
+import { LAPIS_JAUH, LAPIS_POLOS, kamera, scene } from './panggung.js';
 import { KUALITAS } from './kualitas.js';
 
 const PANAS_MAKS = 6;
@@ -31,8 +31,10 @@ export function buatPasca(renderer) {
   const gambarNormal = normal.render.bind(normal);
   normal.render = (...a) => {
     kamera.layers.disable(LAPIS_POLOS);
+    kamera.layers.disable(LAPIS_JAUH);
     gambarNormal(...a);
     kamera.layers.enable(LAPIS_POLOS);
+    kamera.layers.enable(LAPIS_JAUH);
   };
   const ssao = new SSAOEffect(kamera, normal.texture, {
     samples: 16, rings: 7, radius: 0.045, intensity: 1.7, bias: 0.03, fade: 0.012, luminanceInfluence: 0.55, minRadiusScale: 0.25,
