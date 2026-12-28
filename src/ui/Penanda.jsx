@@ -60,7 +60,7 @@ export function Penanda() {
   const kejadian = (x) => (memilih ? { onPointerEnter: () => pilihan.sorotSasaran(x), onFocus: () => pilihan.sorotSasaran(x), onClick: (e) => { e.stopPropagation(); pilihan.pastikan(x); } } : {});
   if (rekan) {
     return (
-      <div ref={akar} className="penanda-wadah">
+      <div ref={akar} className="penanda-wadah memilih">
         {pilih.daftar.map((n) => {
           const t = p.tokoh[n];
           return (
@@ -74,7 +74,7 @@ export function Penanda() {
   }
   const daftar = BAGIAN.filter((b) => p.naga.bagian[b] > 0);
   return (
-    <div ref={akar} className="penanda-wadah">
+    <div ref={akar} className={`penanda-wadah${memilih ? ' memilih' : ''}`}>
       {[...daftar, ...(memilih ? ['inti'] : [])].map((b) => {
         const d = DATA.bagian[b];
         const lemah = d?.elemen === tokoh.elemen;

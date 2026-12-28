@@ -60,3 +60,14 @@ for (const n of TOKOH) {
     expect(await page.evaluate(() => window.UJI.gudang().pilihan?.aksi)).toBeTruthy();
   });
 }
+
+test('setiap penanda sasaran bisa diklik pada keempat tokoh', async ({ page }) => {
+  for (const n of TOKOH) {
+    for (const b of ['kepala', 'sayap', 'cakar', 'ekor', 'inti']) {
+      await saat(page, `gambar=0&giliran=${n}&bingkai=500&sasaran=${b === 'inti' ? 'kepala' : 'inti'}`);
+      const [x, y] = await page.evaluate((q) => { const r = document.querySelector(`.tanda[data-letak="${q}"] .papan`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, b);
+      const kena = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('.tanda')?.dataset.letak, [x, y]);
+      expect(kena, `${n} ke ${b}`).toBe(b);
+    }
+  }
+});

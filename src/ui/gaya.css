@@ -35,7 +35,7 @@ canvas { display: block; }
 .p.on small { color: #2c1c08; }
 .p.on kbd { background: #160d05; color: var(--w); }
 .p:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
-.p.surut { opacity: 0.35; }
+.p.surut { opacity: 0.35; pointer-events: none; }
 .p.redup { color: #b3b9b8; }
 .p.redup small { color: #ffc48a; white-space: normal; max-width: 128px; font-size: calc(23px * var(--teks-melayang)); }
 .p.redup.on { color: #160d05; filter: saturate(0.45) brightness(0.85) drop-shadow(0 8px 10px #0008); }
@@ -104,6 +104,8 @@ canvas { display: block; }
 .tombol-jeda:hover, .tombol-jeda:focus-visible { background: var(--emas); color: #160d05; }
 
 .penanda-wadah { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+/* saat memilih sasaran, penanda berada di atas tombol yang memudar supaya selalu bisa diklik */
+.penanda-wadah.memilih { z-index: 4; }
 .tanda { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-size: 1.3rem; padding: 0; }
 button.tanda { pointer-events: auto; z-index: 1; }
 .tanda .bidik { width: 6.6rem; height: auto; color: var(--w); }
