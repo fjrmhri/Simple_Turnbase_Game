@@ -68,6 +68,7 @@ def buat():
     E['tempur-pulih']=gema(tumpuk(1.5,*[(k*.085,K(n,.45,1.2,(-1)**k*.3),.8) for k,n in enumerate((69,74,78,81,86))]),.35,IRB,.7)
     E['tempur-tambahan']=gema(tumpuk(.7,(0,K(81,.8,.5),1),(.07,K(86,.8,.5),1),(.14,K(93,.9,.6),1)),.15,ekor=.3)
     E['tempur-balok']=gema(tumpuk(1.6,(0,debam(45,.9,3),1.1),(0,retak(1.2,70,250,4000,0,.05),.8),(.05,apiDasar(1.4,50)*np.exp(-T(1.4)/.5),.5)),.15,ekor=.5)
+    E['naga-tanda']=tumpuk(.2,(0,K(100,1,.16),1),(0,K(88,.8,.1),.5),(0,saring(ns(.03),3500,None)*np.exp(-T(.03)/.005),.4))
     return E
 def suasana():
     def lingkar(f,d,x=1.5):
@@ -91,7 +92,7 @@ def suasana():
         for c in(0,1): a=np.convolve(g(),np.ones(9600)/9600,'same'); o.append(sapu(ns(d),220+500*a,1.6)*(.35+a))
         return np.stack(o,1)
     return {'suasana-sungai':lingkar(sungai,14),'suasana-api':lingkar(api,11),'suasana-angin':lingkar(angin,13)}
-KERAS=dict(zip(['ui-sorot','ui-pilih','ui-batal'],[-30,-24,-25])); KERAS.update({'naga-isyarat':-17,'naga-sayap':-21,'naga-sembur':-18,'naga-cakar':-17,'naga-ekor':-17,'naga-auman':-14,'naga-langkah':-21,'naga-hinggap':-15,'naga-ambruk':-15,'naga-hisap':-20,'tokoh-tebas':-19,'tokoh-api':-18,'tokoh-cahaya':-20,'tokoh-hantam':-16,'tokoh-langkah':-31,'tahan-tangkis':-14,'tahan-hindar':-22,'tahan-kena':-17,'tempur-hancur':-15,'tempur-break':-13,'tempur-pulih':-21,'tempur-tambahan':-20,'tempur-balok':-16,'suasana-sungai':-30,'suasana-api':-26,'suasana-angin':-32})
+KERAS=dict(zip(['ui-sorot','ui-pilih','ui-batal'],[-30,-24,-25])); KERAS.update({'naga-isyarat':-17,'naga-tanda':-26,'naga-sayap':-21,'naga-sembur':-18,'naga-cakar':-17,'naga-ekor':-17,'naga-auman':-14,'naga-langkah':-21,'naga-hinggap':-15,'naga-ambruk':-15,'naga-hisap':-20,'tokoh-tebas':-19,'tokoh-api':-18,'tokoh-cahaya':-20,'tokoh-hantam':-16,'tokoh-langkah':-31,'tahan-tangkis':-14,'tahan-hindar':-22,'tahan-kena':-17,'tempur-hancur':-15,'tempur-break':-13,'tempur-pulih':-21,'tempur-tambahan':-20,'tempur-balok':-16,'suasana-sungai':-30,'suasana-api':-26,'suasana-angin':-32})
 if __name__=='__main__':
     B=buat(); B.update(suasana()); os.makedirs('/tmp/efek',exist_ok=True)
     for n,x in B.items():
