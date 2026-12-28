@@ -1,0 +1,70 @@
+import * as T from 'three';
+import { CSM } from 'three/addons/csm/CSM.js';
+
+// Lapisan 1 hanya dilihat kamera utama: garis tepi, partikel, dan air tidak ikut NormalPass dan pantulan.
+export const LAPIS_POLOS = 1;
+export const JENJANG = 3;
+
+export const scene = new T.Scene();
+export const kamera = new T.PerspectiveCamera(46, 16 / 9, 0.1, 420);
+kamera.layers.enable(LAPIS_POLOS);
+kamera.position.set(0, 3, 14);
+
+// Kamera bayangan dipisah supaya perubahan FOV tidak mengubah ukuran jenjang.
+const kameraBayangan = new T.PerspectiveCamera(56, 16 / 9, 0.1, 70);
+export const csm = new CSM({
+  camera: kameraBayangan,
+  parent: scene,
+  cascades: JENJANG,
+  maxFar: 70,
+  mode: 'custom',
+  customSplitsCallback: (_n, _dekat, _jauh, hasil) => hasil.push(0.17, 0.42, 1),
+  shadowMapSize: 2048,
+  shadowBias: -0.0005,
+  lightDirection: new T.Vector3(-9, -15, 7).normalize(),
+  lightIntensity: 2.7,
+  lightNear: 1,
+  lightFar: 170,
+  lightMargin: 55,
+});
+for (const l of csm.lights) l.shadow.normalBias = 0.045;
+
+export function segarkanBayangan() {
+  kameraBayangan.matrixWorld.copy(kamera.matrixWorld);
+  csm.update();
+}
+
+export const panggung = {
+  tokoh: {},
+  warga: [],
+  naga: null,
+  arena: null,
+  koto: null,
+  tangga: null,
+  langit: null,
+  beku: false,
+  bingkaiKe: 0,
+};
+
+const pelaku = [];
+// urutan kecil dijalankan lebih dulu: 0 sutradara cerita dan koreografi, 10 tokoh dan naga, 20 lingkungan, 30 kamera
+export function daftarkan(fungsi, urutan = 20) {
+  const isi = { fungsi, urutan };
+  pelaku.push(isi);
+  pelaku.sort((a, b) => a.urutan - b.urutan);
+  return () => { const i = pelaku.indexOf(isi); if (i >= 0) pelaku.splice(i, 1); };
+}
+export function langkahkan(t, dt) {
+  for (const p of [...pelaku]) p.fungsi(t, dt);
+}
+
+export function buang(akar) {
+  if (!akar) return;
+  akar.removeFromParent();
+  akar.traverse((o) => {
+    o.geometry?.dispose();
+    for (const m of [o.material].flat()) if (m && !m.userData.bersama) { csm.shaders.delete(m); m.dispose(); }
+    if (o.isInstancedMesh) o.dispose();
+    o.skeleton?.dispose();
+  });
+}
