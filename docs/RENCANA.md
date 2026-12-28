@@ -94,7 +94,7 @@ Versi berikut TERVERIFIKASI dari registry npm.
 | `uji:tampilan` | `playwright test`, dengan `executablePath` dari `CHROME_PATH` |
 | `simulasi` | 9.000 pertarungan terhadap `src/tempur/` |
 | `model` | Menyiapkan model dari berkas asli ke `public/model/` |
-| `periksa` | ESLint, `uji`, `simulasi`, lalu `build` |
+| `periksa` | ESLint (mengabaikan `docs/` dan `dist/`), `uji`, `simulasi`, lalu `build` |
 | `acuan` | Merakit dan memotret purwarupa acuan |
 
 ## 4. Struktur proyek
