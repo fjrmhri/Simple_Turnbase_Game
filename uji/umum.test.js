@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { BUNYI_PEMBUKA, DAFTAR, LAPISAN, MUAT, SUASANA_PEMBUKA, VOLUME_FASE } from '../src/audio/daftar.js';
 import { DATA } from '../src/tempur/data.js';
@@ -73,5 +73,19 @@ describe('parameter dan kualitas', () => {
   test('setiap model yang dirujuk tersedia', () => {
     for (const n of ['aruna', 'meer', 'khade', 'zabx', 'warga']) expect(existsSync(`public/model/${n}.glb`)).toBe(true);
     expect(Object.keys(DATA.tokoh).length).toBe(4);
+  });
+});
+
+describe('susunan', () => {
+  const semua = (d) => readdirSync(d, { withFileTypes: true, recursive: true }).filter((f) => f.isFile() && /\.jsx?$/.test(f.name)).map((f) => `${f.parentPath}/${f.name}`);
+  test('tempur murni logika: hanya mengimpor berkas sesamanya dan tidak menyentuh DOM', () => {
+    for (const f of semua('src/tempur')) {
+      const isi = readFileSync(f, 'utf8');
+      for (const [, dari] of isi.matchAll(/from '([^']+)'/g)) expect(dari, f).toMatch(/^\.\//);
+      expect(isi, f).not.toMatch(/\b(document|window|performance|Date\.now|Math\.random)\b/);
+    }
+  });
+  test('src tidak mengimpor purwarupa', () => {
+    for (const f of semua('src')) expect(readFileSync(f, 'utf8'), f).not.toMatch(/docs\/acuan/);
   });
 });

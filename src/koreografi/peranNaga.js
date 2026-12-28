@@ -154,7 +154,7 @@ export function buatPeranNaga() {
     hentikanSerangan() { st.serangan = null; dunia.naga.u.uSisiCakar.value = 0; },
     /** Sentakan ke arah pukulan, 0,25 detik. */
     kena(bagian, kuat = 1, dari = 0) {
-      const s = Math.sign(dari || (Math.random() - 0.5)) || 1;
+      const s = Math.sign(dari) || 1;
       isi.lapisan(0.34, (t) => {
         const k = kuat * Math.sin(Math.min(1, t / 0.07) * 1.57) * Math.exp(-Math.max(0, t - 0.07) * 13);
         if (bagian === 'sayap') return { sayapB: -0.32 * k, miring: 0.08 * k, bx: 0.25 * s * k };

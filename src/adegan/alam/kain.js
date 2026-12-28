@@ -88,7 +88,9 @@ transformed.x+=q*.05*sin(uW*1.9+f0);`;
       s.uniforms.uW = U.waktu;
       s.uniforms.uUkur = { value: new T.Vector2(w, h) };
       s.uniforms.uTerangKain = U.terangKain;
-      s.fragmentShader = `uniform float uTerangKain;\n${sisipkan(s.fragmentShader, '#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*uTerangKain;\n#include <opaque_fragment>')}`;
+      // warna asli kain ikut menyala oleh cahaya api supaya coraknya tetap terbaca saat malam
+      s.fragmentShader = sisipkan(s.fragmentShader, '#include <map_fragment>', '#include <map_fragment>\nvec3 kainAsli=diffuseColor.rgb;');
+      s.fragmentShader = `uniform float uTerangKain;\n${sisipkan(s.fragmentShader, '#include <opaque_fragment>', 'outgoingLight+=kainAsli*uTerangKain;\n#include <opaque_fragment>')}`;
       s.vertexShader = `uniform float uW;uniform vec2 uUkur;\n${sisipkan(s.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>\n${kode}`)}`;
     }],
   });

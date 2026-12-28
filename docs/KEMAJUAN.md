@@ -2,39 +2,90 @@
 
 Diperbarui bersama setiap push. Aturannya ada di `RENCANA.md` bagian 17.5. Butir hanya ditandai selesai setelah ujinya dijalankan; tulis angka hasilnya.
 
-## Sudah tersedia sebelum pembangunan
-
-- [x] Rencana, gambar dan video acuan, purwarupa yang bisa dijalankan
-- [x] Musik dan bunyi (37), model asli KayKit (5)
-- [x] `package.json` dan `package-lock.json` dengan versi terkunci
+Versi Megah selesai. Yang tersisa adalah pengukuran di laptop pemilik (12.4 dan tabel manual bagian 13).
 
 ## Kriteria selesai (bagian 13)
 
+Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 Desember 2026.
+
 | Butir | Status | Hasil |
 |---|---|---|
-| Logika tempur dan kasus tepi (Vitest) | Lulus | 71 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
-| Simulasi mesin asli memenuhi 5.8 | Lulus | 9.000 pertarungan, buntu 0. Pemula 62,4 / 4,8 / 23,7%; sedang 99,9 / 84,4 / 98,1%; mahir 100% (urutan strategi: bagian, inti, acak) |
-| Uji waktu tangkis | Lulus | Tekanan tepat waktu menangkis penuh kelima serangan pada lebar 1x, 1,5x, 2x |
-| Alur penuh, kalah, lewati, tanpa galat konsol | Belum | |
-| Delapan adegan pembuka setara acuan | Belum | |
-| Penutup, judul, hasil setara acuan | Belum | |
-| Gerak, telapak, genggaman, wajah | Belum | |
-| Warna | Belum | |
-| Giliran empat tokoh, jarak tombol, klik, fokus | Belum | |
-| Lima serangan naga dan dua belas jurus | Belum | |
-| Mutu Megah (12.1) lengkap | Belum | |
-| Audio dan sinkronisasi | Belum | |
-| Hanya keyboard, hanya mouse | Belum | |
-| Gagal muat dan suara diblokir | Belum | |
-| Build dan ukuran `dist/` | Belum | |
-| `KREDIT.md`, `README.md`, `DOCUMENTATION.md` | Belum | |
-| Penulis commit | Belum | |
-| Hasil `?ukur=1` di laptop pemilik | UNKNOWN | |
+| Logika tempur dan kasus tepi (Vitest) | Lulus | 84 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
+| Simulasi mesin asli memenuhi 5.8 | Lulus | 9.000 pertarungan, buntu 0. Menang menurut strategi bagian / inti / acak: pemula 62,4 / 4,8 / 23,7%; sedang 99,9 / 84,4 / 98,1%; mahir 100 / 100 / 100% |
+| Uji waktu tangkis | Lulus | Tekanan tepat waktu menangkis penuh kelima serangan pada lebar 1x, 1,5x, dan 2x |
+| Alur penuh, kalah, lewati, tanpa galat konsol | Lulus | Judul sampai hasil, kalah lalu coba lagi, dan lewati pada kedelapan adegan; galat konsol 0 |
+| Delapan adegan pembuka setara acuan | Lulus (dilihat) | 24 tangkapan pada detik yang sama dibuka dan dibandingkan dengan `docs/acuan/gambar/cutscene/` |
+| Durasi cutscene pembuka | Lulus | 75,02 detik |
+| Penutup, judul, hasil setara acuan | Lulus (dilihat) | Dibandingkan dengan konsep 10, 11, 12, 13 |
+| Gerak | Lulus | Tidak ada tokoh, naga, atau kamera yang diam 0,5 detik pada kedelapan adegan |
+| Telapak naga | Lulus | Geser terbesar 0,000 pada cutscene dan 0,036 selama serangan (batas 0,05) |
+| Genggaman | Lulus | Jarak terbesar 0,029 (batas 0,03); bilah tidak menembus kepala atau badan pada keadaan diam, bergerak, dan siaga |
+| Wajah | Lulus | Sudut kepala terbesar 60,0 derajat (batas 63) |
+| Warna | Lulus | Kroma rata-rata per adegan 23,6 / 25,6 / 25,0 / 20,6 / 20,0 / 27,4 / 21,2 / 24,1 (batas 18–28); detail terang tertinggi 7,5 (batas 9). Dua tangkapan tunggal berada di luar rentang: adegan 5 detik 1,98 = 14,3 (acuannya 12,1) dan adegan 6 detik 7,38 = 29,6 (acuannya 28,8) |
+| Giliran empat tokoh, jarak tombol | Lulus | 80 keadaan; jarak terdekat 26,0 piksel pada 1366x768, 33,9 pada 1600x1000, 36,6 pada 1920x1080, 40,6 pada 1920x1200 |
+| Klik dan fokus | Lulus | 48 dari 48 klik benar, 20 dari 20 penanda sasaran bisa diklik, Tab berurutan 1–4 pada keempat tokoh |
+| Lima serangan naga dan dua belas jurus | Lulus (dilihat) | Semua dipotret pada beberapa saat, termasuk serangan bersama dan kedua pergantian fase |
+| Mutu Megah (12.1) lengkap | Lulus | Tabel di bawah |
+| Audio dan sinkronisasi | Lulus | 74 berkas terbaca; tiga lapisan mulai pada waktu yang sama persis dan tepat di detik 75; selisih gambar dan musik 11,6 ms pada detik 70 (batas 20); `naga-tanda` tepat 250 ms sebelum pukulan; kunci sama dengan berkas |
+| Hanya keyboard, hanya mouse | Lulus | Masing-masing satu pertarungan dari judul sampai menang |
+| Gagal muat dan suara diblokir | Lulus | Satu model gagal: pesan dan tombol Muat ulang; semua audio gagal atau suara diblokir: gim tetap jalan |
+| Build dan ukuran `dist/` | Lulus | 22 MB, 91 berkas; JS 1.697 KB (496 KB gzip). Audio `.webm` 8,0 MB dan `.mp3` 9,4 MB, browser hanya mengunduh salah satu |
+| `KREDIT.md`, `README.md`, `DOCUMENTATION.md` | Selesai | Teks lisensi fon, model, dan pustaka ikut di `public/lisensi/` |
+| Penulis commit | Lulus | `alat/periksa-penulis.sh` bersih |
+| Hasil `?ukur=1` di laptop pemilik | UNKNOWN | FPS, p95, p99, suhu, waktu muat pada 20 Mbps, durasi pertarungan oleh manusia, dan lima penguji baru belum diukur |
+
+## Mutu Megah (12.1)
+
+| Unsur | Terpasang |
+|---|---|
+| Skala render, MSAA | `min(devicePixelRatio, 2)`, MSAA 8 |
+| Bayangan | CSM tiga jenjang 2048 dan satu cahaya api berbayang |
+| SSAO, Bloom, berkas cahaya, kedalaman bidang | Terpasang; berkas pada adegan 2, 8, dan penutup; kedalaman bidang pada cutscene dan jurus 4 Energi |
+| Sungai | `Reflector` memantulkan rumah, pohon, gunung, dan api |
+| Api, asap, udara panas | Shader sendiri; udara panas di koto terbakar |
+| Bara | 3.000 di koto terbakar, 1.050–1.350 di arena menurut fase |
+| Rumput | 4.200 rumpun berisi 8 helai di koto |
+| Warga | 7 orang: 5 bentuk badan, 6 pakaian, 3 penutup kepala |
+| Arena | Lantai retak menyala mengikuti fase, puing terangkat saat naga mengaum |
+
+Kekurangan di akhir 10.7 yang diperbaiki: poni Aruna panjang membingkai wajah, rambut Zabx ditahan ikat kepala sehingga wajahnya terbuka, alis naga menjadi tonjolan bersegi, badan warga beragam, sungai memantulkan rumah dan pohon.
+
+## Draw call dan segitiga (tingkat Megah, 1280x800)
+
+Belum ada batas lulus; angkanya dipakai untuk 12.4. Segitiga sudah menghitung semua putaran gambar (bayangan, pantulan, normal, utama).
+
+| Saat | Draw call | Segitiga |
+|---|---|---|
+| Judul | 468 | 4.266.562 |
+| Adegan 1 | 596 | 4.732.334 |
+| Adegan 2 | 456 | 1.490.975 |
+| Adegan 3 | 473 | 3.976.748 |
+| Adegan 4 | 129 | 675.170 |
+| Adegan 5 | 674 | 8.530.031 |
+| Adegan 6 | 427 | 4.577.946 |
+| Adegan 7 | 500 | 3.969.282 |
+| Adegan 8 | 411 | 2.067.876 |
+| Fase 1 | 407 | 2.042.742 |
+| Fase 2 | 376 | 2.022.166 |
+| Fase 3 | 393 | 2.044.554 |
+
+Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 
 ## Penyimpangan dari rencana
 
-Belum dicatat.
+| Hal | Yang dibangun | Alasan |
+|---|---|---|
+| Berkas `.jsx` per benda (`Arena.jsx`, `Naga.jsx`, `Tokoh.jsx`, `Sutradara.jsx`, `PemutarCerita.jsx`, `Koto.jsx`, `Tangga.jsx`, `Suluh.jsx`) | Modul `.js` dengan nama yang sama maknanya, dilangkahkan oleh satu putaran di `putaran.js` | Urutan tiap frame harus pasti (peran, pose, efek, kamera), dan satu saat harus bisa dibekukan untuk uji |
+| `@react-three/postprocessing`, `drei`, `useGLTF` | Memakai `postprocessing` langsung dan pemuat GLB sendiri | Putaran gambar imperatif di atas; paketnya tetap terpasang sesuai kunci versi |
+| Tekstur KayKit menjadi WebP | Warna tekstur dibakar menjadi warna per titik | Tokoh menjadi satu `SkinnedMesh` tanpa tekstur; berkas lebih kecil (3,4 MB untuk lima model) |
+| Fon Grenze Gotisch 500 | Tidak dimuat | Tidak ada teks yang memakainya |
+| Kamera serangan tunggal selalu dari satu sisi | Sisi dipilih menurut sasaran, dan satu saudara yang menghalangi melompat mundur | Sasaran sebelumnya tertutup saudara lain |
+| Bara 1.200 di arena | 1.050 / 1.200 / 1.350 pada fase 1 / 2 / 3 | Suasana naik mengikuti fase |
+| Parameter alamat | Ditambah `tahan`, `sasaran`, `kamera`, `gambar`, `cepat`, `uji`, dan nilai `break`, `fase2`, `fase3` untuk `serangan` | Dibutuhkan untuk memotret dan uji otomatis |
+| Skrip `uji:tampilan` | Memakai `playwright/test` dari paket `playwright` | `@playwright/test` tidak ada di kunci versi |
 
-## Sedang dikerjakan
+## Melanjutkan
 
-Seluruh layar, cutscene, dan pertarungan sudah berjalan dan dipotret. Berikutnya: uji Playwright bagian 13, lalu dokumen.
+1. Pemilik membuka `?ukur=1` di laptop dan mengirim hasil salinannya.
+2. Bila tidak memenuhi tabel manual bagian 13, ikuti urutan 12.4. Keempat tingkat kualitas sudah berfungsi, jadi langkah pertama adalah memilih tingkat yang lulus sebagai nilai awal di `src/pengaturan.js`.
+3. Setelah itu aktifkan penurunan otomatis. Pengukurnya sudah ada (`ukuran.p95Jendela` di `src/ukur.js`), pemicunya sengaja belum dipasang.

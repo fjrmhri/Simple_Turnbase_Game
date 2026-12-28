@@ -98,7 +98,7 @@ export function pakaiSet({ set, susunan, keadaan, mode, suluh = 0, palet, cahaya
   U.gelap.value = 0;
   U.corak.value.copy(set === 'koto' || siang ? warna('#ffffff') : CORAK_MALAM);
   if (keadaan === 'terbakar') U.corak.value.setRGB(1.35, 1.2, 1.1);
-  U.terangKain.value = keadaan === 'terbakar' ? 0.3 : 0;
+  U.terangKain.value = keadaan === 'terbakar' ? 0.34 : 0;
   if (set === 'koto') dunia.koto.atur({ susunan, keadaan, suluh: 1 });
   if (set === 'arena') { dunia.arena.atur({ mode: mode === 'suluh' ? 'suluh' : mode, suluh, tungkuUtuh: mode !== 'tarung', pecahan: mode === 'tarung' }); }
   aturPalet(palet, cahaya);
