@@ -28,7 +28,16 @@ function tempatPukul(sasaran, dari, sisa = 1.9) {
   d.normalize();
   const r = sasaran === 'ekor' ? Math.max(sisa, jauh * 0.12) : sisa;
   const p = V(t.x + d.x * r, LANTAI, t.z + d.z * r);
-  if (sasaran === 'kepala' || sasaran === 'inti') p.z = Math.max(p.z, -2.1);
+  if (sasaran === 'kepala' || sasaran === 'inti') {
+    // menyerang dari samping moncong supaya tidak menembus rahang
+    const arah = dunia.naga.arahMulut().setY(0).normalize();
+    const sisi = V(arah.z, 0, -arah.x);
+    const s = sisi.dot(V(dari.x - t.x, 0, dari.z - t.z)) >= 0 ? 1 : -1;
+    const [ke, maju] = sasaran === 'kepala' ? [2.7, 1.1] : [2.5, 0.9];
+    p.set(t.x, LANTAI, t.z).addScaledVector(sisi, s * ke).addScaledVector(arah, maju);
+  }
+  // kepala, sayap, dan inti berada di atas jangkauan: tokoh melompat sampai bilahnya mencapai sasaran
+  p.y = LANTAI + Math.max(0, t.y - (sasaran === 'inti' ? 2.6 : 2.2));
   return p;
 }
 
@@ -56,12 +65,47 @@ const hadapKe = (dari, ke) => Math.atan2(ke.x - dari.x, ke.z - dari.z);
 const suara = (n, o) => audio.bunyikan(n, o);
 const pada = (ms) => audio.kini() + ms / 1000;
 
+/** Seberapa besar saudara lain menutupi garis pandang kamera ke pokok gambar; 0 berarti bersih. */
+function hambatan(pos, pokok, pemilik) {
+  const d = pokok.clone().sub(pos);
+  const l = d.length();
+  d.normalize();
+  let total = 0;
+  for (const o of Object.values(dunia.tokoh)) {
+    if (o === pemilik || !o.akar.visible) continue;
+    const c = V(o.akar.position.x, 1.15, o.akar.position.z);
+    total += 4 * Math.max(0, 2.2 - Math.hypot(pos.x - c.x, pos.z - c.z));
+    const s = Math.min(l * 0.95, c.clone().sub(pos).dot(d));
+    if (s > 0.2) total += 2.4 * Math.max(0, 0.44 - c.distanceTo(pos.clone().addScaledVector(d, s)) / Math.max(1.2, s));
+  }
+  // kepala naga juga tidak boleh berada di depan lensa
+  for (const [n, jari] of [['kepala', 4.2], ['mulut', 3]]) {
+    const c = dunia.naga.titik(n);
+    total += 4 * Math.max(0, jari - pos.distanceTo(c));
+    const s = Math.min(l * 0.9, c.clone().sub(pos).dot(d));
+    if (s > 0.2) total += 1.6 * Math.max(0, 1.7 - c.distanceTo(pos.clone().addScaledVector(d, s)));
+  }
+  return total;
+}
+/** Bidikan jurus: bila letak yang dirancang terhalang saudara lain, kamera bergeser ke letak bersih terdekat. */
+function bidik({ pos, tatap, fov }, lama, pokok, pemilik) {
+  let terbaik = pos;
+  let nilai = hambatan(pos, pokok, pemilik);
+  for (const dx of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const dz of [0, -1, 1, -2]) for (const dy of [0, 0.8]) {
+    const p = V(pos.x + dx, pos.y + dy, pos.z + dz);
+    const n = hambatan(p, pokok, pemilik) + 0.07 * (Math.abs(dx) + Math.abs(dz) + dy);
+    if (n < nilai - 1e-6) { nilai = n; terbaik = p; }
+  }
+  sutradara.pindah({ pos: terbaik, tatap, fov }, lama);
+}
+
 /** Kamera mengikuti serangan dari belakang serong, lalu diam saat pukulan kena. */
-function kameraSerang(dari, tuju, { lama = 0.38, mundur = 4.6, samping = 2.3, tinggi = 1.9, fov = 48, angkat = 0, rendah = 0.22 } = {}) {
+function kameraSerang(o, dari, tuju, { lama = 0.38, mundur = 4.6, samping = 2.3, tinggi = 1.9, fov = 48, angkat = 0, rendah = 0.22 } = {}) {
   const maju = V(tuju.x - dari.x, 0, tuju.z - dari.z).normalize();
   const kanan = V(-maju.z, 0, maju.x);
-  const s = dari.x > 2 ? -1 : 1;
-  sutradara.pindah({ pos: V(dari.x, tinggi, dari.z).addScaledVector(maju, -mundur).addScaledVector(kanan, samping * s), tatap: V(tuju.x, tuju.y + angkat, tuju.z).lerp(V(dari.x, 1.3, dari.z), rendah), fov }, lama);
+  // sisi luar: sayap berada di kiri naga, jadi kamera menjauhi lehernya
+  const s = dari.x > 2 || tuju.x < dunia.naga.titik('kepala').x - 2.5 ? -1 : 1;
+  bidik({ pos: V(dari.x, tinggi + dari.y * 0.5, dari.z).addScaledVector(maju, -mundur - dari.y * 0.25).addScaledVector(kanan, samping * s), tatap: V(tuju.x, tuju.y + angkat, tuju.z).lerp(V(dari.x, dari.y + 1.3, dari.z), dari.y > 1 ? 0.5 : rendah), fov }, lama, V(dari.x, dari.y + 1.3, dari.z).lerp(tuju, 0.3), o);
 }
 
 function pulang(o, ms = 450) {
@@ -77,8 +121,8 @@ const jejakPedang = (o, lama, warna = '#ff8a3a', kuat = 2.4) => jejak((v) => o.t
 function maju(o, t, ms, sisa) {
   const ke = tempatPukul(t, o.akar.position, sisa);
   langkahLari(o, ms);
-  o.putar('Running_A', { laju: 1.7, pudar: 0.1 });
-  gerakkan(o, ke, ms, { lengkung: (u) => u * u * (2.2 - 1.2 * u), hadap: hadapKe(o.akar.position, titikBagian(t)) });
+  o.putar(ke.y > 1 ? 'Jump_Full_Short' : 'Running_A', { laju: ke.y > 1 ? 1.2 : 1.7, pudar: 0.1, sekali: ke.y > 1 });
+  gerakkan(o, ke, ms, { tinggi: ke.y > 1 ? 0.5 : 0, lengkung: (u) => u * u * (2.2 - 1.2 * u), hadap: hadapKe(o.akar.position, titikBagian(t)) });
   return ke;
 }
 
@@ -93,7 +137,7 @@ export const JURUS = {
   * tebas(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 400);
-    kameraSerang(ke, titikBagian(sasaran));
+    kameraSerang(o, ke, titikBagian(sasaran));
     yield 330;
     o.putar('1H_Melee_Attack_Slice_Diagonal', { sekali: true, pudar: 0.1, laju: 1.05 });
     yield 190;
@@ -110,7 +154,7 @@ export const JURUS = {
   * zirah(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 430, 1.7);
-    kameraSerang(ke, titikBagian(sasaran), { samping: 2.7, tinggi: 1.5 });
+    kameraSerang(o, ke, titikBagian(sasaran), { samping: 2.7, tinggi: 1.5 });
     yield 390;
     o.putar('1H_Melee_Attack_Chop', { sekali: true, pudar: 0.1, laju: 1.08 });
     const cahaya = efek(0.5, (u) => { const p = o.titikSenjata('r', 'ujung', V()); P().percik.tambah(p.x, p.y, p.z, 1.6, '#ffb04a', 0.7 * u); L().tambah(p.x, p.y, p.z, '#ffa04a', 8 * u, 6); });
@@ -120,7 +164,7 @@ export const JURUS = {
     yield 260;
     cahaya.henti();
     k.kena(0, { henti: 90, besar: 1.3 });
-    retakLantai(V(ke.x, 0, ke.z - 0.8), { jari: 1.6 });
+    if (ke.y < 1) retakLantai(V(ke.x, 0, ke.z - 0.8), { jari: 1.6 });
     suara('tokoh-hantam', { db: -5 });
     yield 370;
     pulang(o, 440);
@@ -131,10 +175,10 @@ export const JURUS = {
   * langit(k) {
     const { o, sasaran } = k;
     const t = titikBagian(sasaran);
-    const ke = tempatPukul(sasaran, o.akar.position, 1.7);
+    const ke = tempatPukul(sasaran, o.akar.position, 1.7).setY(LANTAI);
     const asal = o.akar.position.clone();
     // kamera rendah menengadah
-    sutradara.pindah({ pos: V(lerp(asal.x, ke.x, 0.26) - 0.4, 0.5, lerp(asal.z, ke.z, 0.22)), tatap: V(lerp(asal.x, t.x, 0.72), 3.9, lerp(asal.z, t.z, 0.8)), fov: 60 }, 0.4);
+    bidik({ pos: V(lerp(asal.x, ke.x, 0.3) - 2.6, 0.5, lerp(asal.z, ke.z, 0.14)), tatap: V(lerp(asal.x, t.x, 0.6), 3.9, lerp(asal.z, t.z, 0.6)), fov: 60 }, 0.4, V(lerp(asal.x, ke.x, 0.6), 3.6, lerp(asal.z, ke.z, 0.6)), o);
     o.putar('Jump_Full_Short', { sekali: true, pudar: 0.1, laju: 0.95 });
     yield 220;
     debu(asal, { n: 14, jari: 1.4, besar: 0.6 });
@@ -159,7 +203,7 @@ export const JURUS = {
       for (let i = 0; i < n; i += 1) { const h = i / n; if (1 - h > pj) continue; P().percik.tambah(q.x + (h - 0.5) * 0.6, q.y + h * 13, q.z + h * 1.4, (0.5 + 0.7 * (1 - h)) * (1 - u) ** 0.6, i % 3 ? '#ffd27a' : '#fff6e0', 2.6 * (1 - u), 0.12, 1.1, 0.12); }
     });
     yield 70;
-    sutradara.pindah({ pos: V(ke.x - 4.4, 1, ke.z + 3.7), tatap: V(lerp(ke.x, t.x, 0.6), Math.max(1.7, t.y * 0.8), lerp(ke.z, t.z, 0.6)), fov: 54 }, 0.15);
+    bidik({ pos: V(ke.x - 4.4, 1, ke.z + 3.7), tatap: V(lerp(ke.x, t.x, 0.6), Math.max(1.7, t.y * 0.7), lerp(ke.z, t.z, 0.6)), fov: 56 }, 0.15, V(ke.x, 1.6, ke.z), o);
     yield 160;
     bilah.henti();
     k.kena(0, { henti: 130, besar: 2.2, hentak: 0.12 });
@@ -176,7 +220,7 @@ export const JURUS = {
   },
   * percik(k) {
     const { o, sasaran } = k;
-    kameraSerang(o.akar.position, titikBagian(sasaran), { mundur: 5.6, samping: 2.2, rendah: 0.36 });
+    kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 5.6, samping: 2.2, rendah: 0.36 });
     o.akar.rotation.y = hadapKe(o.akar.position, titikBagian(sasaran));
     o.putar('Spellcast_Shoot', { sekali: true, pudar: 0.12 });
     const pikat = efek(0.4, (u) => { const p = o.titikSenjata('r', 'ujung', V()); o.senjata.r.nyala = u; P().percik.tambah(p.x, p.y, p.z, 1.5 * u, '#ff8a2a', 0.8); L().tambah(p.x, p.y, p.z, '#ff8a3a', 9 * u, 7); });
@@ -258,7 +302,7 @@ export const JURUS = {
   },
   * sinar(k) {
     const { o, sasaran } = k;
-    kameraSerang(o.akar.position, titikBagian(sasaran), { mundur: 5.6, samping: 2.2, rendah: 0.36 });
+    kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 5.6, samping: 2.2, rendah: 0.36 });
     o.akar.rotation.y = hadapKe(o.akar.position, titikBagian(sasaran));
     o.putar('Spellcast_Shoot', { sekali: true, pudar: 0.12 });
     o.pegang = { l: () => ({ p: [0.34, 1.62, 0.78], d: [0, 0.1, 1], w: 1, o: 1, g: 1 }) };
@@ -322,14 +366,16 @@ export const JURUS = {
   * hantam(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 380, 1.75);
-    kameraSerang(ke, titikBagian(sasaran), { samping: 2.6, tinggi: 1.6 });
+    kameraSerang(o, ke, titikBagian(sasaran), { samping: 2.6, tinggi: 1.6 });
     yield 300;
     o.putar('Block_Attack', { sekali: true, pudar: 0.1, laju: 1.1 });
     yield 400;
     k.kena(0, { henti: 80, logam: true });
     suara('tokoh-hantam');
-    cincin(V(ke.x, 0.18, ke.z - 0.5), { datar: true, warna: '#d8c8a0', dari: 0.3, ke: 2.8, lama: 0.45, tebal: 0.07 });
-    debu(V(ke.x, 0, ke.z - 0.5), { n: 10, jari: 1.8, besar: 0.6 });
+    if (ke.y < 1) {
+      cincin(V(ke.x, 0.18, ke.z - 0.5), { datar: true, warna: '#d8c8a0', dari: 0.3, ke: 2.8, lama: 0.45, tebal: 0.07 });
+      debu(V(ke.x, 0, ke.z - 0.5), { n: 10, jari: 1.8, besar: 0.6 });
+    }
     yield 330;
     pulang(o, 420);
     yield 430;
@@ -355,7 +401,7 @@ export const JURUS = {
     const asal = o.akar.position.clone();
     const t = titikBagian(sasaran);
     const ke = V(lerp(asal.x, t.x, 0.42), LANTAI, lerp(asal.z, -1.5, 0.5));
-    sutradara.pindah({ pos: V(asal.x + 1.5, 0.95, asal.z + 3.3), tatap: V(lerp(ke.x, t.x, 0.5), 2.5, -1.2), fov: 56 }, 0.42);
+    bidik({ pos: V(asal.x + 1.5, 0.95, asal.z + 3.3), tatap: V(lerp(ke.x, t.x, 0.5), 2.5, -1.2), fov: 56 }, 0.42, V(ke.x, 1.6, ke.z), o);
     o.putar('Jump_Full_Short', { sekali: true, pudar: 0.1 });
     yield 220;
     debu(asal, { n: 10, jari: 1.2, besar: 0.6 });

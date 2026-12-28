@@ -150,10 +150,10 @@ button.tanda:focus-visible { outline: 0.2rem solid #fff; outline-offset: 0.2rem;
 .tulisan.break { inset: 0; display: grid; place-items: center; background: linear-gradient(transparent 30%, #0b1420c8 36% 64%, transparent 70%); animation: hentak 0.14s; }
 .tulisan.break b { font-size: 41rem; line-height: 0.7; letter-spacing: 0.02em; color: #ffd98a; text-shadow: 0 0.8rem 0 #7a2412; }
 @keyframes hentak { from { opacity: 0; scale: 1.35; } }
-.kalimat { position: fixed; z-index: 5; left: 50%; bottom: 3.6rem; transform: translateX(-50%); max-width: 74rem; padding: 0.7rem 1.8rem 0.85rem; background: #0b1420e6; font-size: 1.95rem; line-height: 1.2; text-align: center; pointer-events: none; animation: naik 0.2s; }
+.kalimat { position: fixed; z-index: 5; left: 50%; bottom: 3.6rem; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 0.7rem 1.8rem 0.85rem; background: #0b1420e6; font-size: 1.95rem; line-height: 1.2; text-align: center; pointer-events: none; animation: naik 0.2s; }
 .kalimat b { display: block; font: 700 1.75rem/1.1 'Grenze Gotisch', serif; color: #ffcf7a; }
 @keyframes naik { from { opacity: 0; translate: 0 1rem; } }
-.petunjuk { position: fixed; z-index: 3; left: 50%; bottom: 1.8rem; transform: translateX(-50%); padding: 0.75rem 1.4rem 0.85rem; background: #0b1420ec; border-top: 0.25rem solid var(--emas); text-align: center; font-size: 1.75rem; pointer-events: none; animation: naik 0.25s; }
+.petunjuk { position: fixed; z-index: 3; left: 50%; bottom: 1.4rem; width: max-content; max-width: 86vw; transform: translateX(-50%); padding: 0.75rem 1.4rem 0.85rem; background: #0b1420ec; border-top: 0.25rem solid var(--emas); text-align: center; font-size: 1.75rem; pointer-events: none; animation: naik 0.25s; }
 .petunjuk div { display: flex; justify-content: center; gap: 1.4rem; margin-top: 0.5rem; font-size: 1.3rem; color: #e2e6da; }
 .petunjuk div span { display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
 .petunjuk.ringkas { border: 0; padding: 0.45rem 1rem; background: #0b1420c8; }
@@ -229,8 +229,8 @@ button.tanda:focus-visible { outline: 0.2rem solid #fff; outline-offset: 0.2rem;
 .sisa i { display: block; height: 100%; background: var(--merah); }
 .tidak-didukung { display: grid; place-content: center; gap: 1.5rem; text-align: center; background: #070c14; padding: 8vw; font-size: max(1.8rem, 18px); line-height: 1.35; }
 .tidak-didukung h1 { font-size: max(5rem, 48px); color: #fff3d6; }
-.ukur { position: fixed; z-index: 20; left: 12px; bottom: 12px; padding: 10px 12px; background: #000c; color: #d8ffd8; font: 13px/1.35 ui-monospace, Consolas, monospace; pointer-events: auto; }
-.ukur pre { font: inherit; margin: 0; }
+.ukur { position: fixed; z-index: 10; right: 12px; bottom: 5.6rem; opacity: 0.9; padding: 10px 12px; background: #000c; color: #d8ffd8; font: 13px/1.35 ui-monospace, Consolas, monospace; pointer-events: auto; }
+.ukur pre { font: inherit; margin: 0; pointer-events: none; }
 .ukur div { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; max-width: 300px; }
 .ukur button { padding: 3px 7px; background: #234; color: #dfe; font: 600 13px 'Barlow Condensed', sans-serif; }
 .ukur button.on { background: #f0bd55; color: #120; }

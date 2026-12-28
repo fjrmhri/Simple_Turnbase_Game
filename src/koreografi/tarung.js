@@ -6,7 +6,7 @@ import { U } from '../adegan/bahan.js';
 import { NAMA_TOKOH, aturPalet, dunia, pakaiSet } from '../adegan/dunia.js';
 import { TEMPAT, poseGiliran } from '../adegan/kamera/tata.js';
 import { sutradara } from '../adegan/kamera/sutradara.js';
-import { daftarkan, scene } from '../adegan/panggung.js';
+import { daftarkan, kamera, scene } from '../adegan/panggung.js';
 import { jam, partikel, pasca, lampu } from '../adegan/putaran.js';
 import { buatSemburan } from '../adegan/alam/api.js';
 import { pengacak } from '../adegan/alam/dasar.js';
@@ -89,6 +89,10 @@ function buatTarung() {
     sentuh.merah *= Math.exp(-dt * 7);
     tirai.merah(sentuh.merah);
   }, 0);
+  // kedalaman bidang hanya pada bidikan jurus besar, tidak pernah saat memilih aksi atau menangkis
+  let pokok = null;
+  daftarkan(() => { if (aktif && pokok) pasca.atur({ fokus: { jarak: kamera.position.distanceTo(pokok()), lebar: 9, kabur: 1.7 } }); }, 31);
+  const pusatkan = (f) => { pokok = f; if (!f) pasca.atur({}); };
   const sentuh = { merah: 0 };
 
   // ---- antarmuka ----
@@ -290,7 +294,9 @@ function buatTarung() {
       if (opsi.henti) henti = opsi.henti / 1000;
       sutradara.hentak(Math.min(0.12, opsi.hentak ?? 0.05 * (opsi.besar ?? 1)));
     };
+    if (jurus.energi >= 4) pusatkan(jurus.sasaran === 'naga' && p.jurus !== 'langit' ? () => titikBagian(nyata) : () => o.titikTulang('chest'));
     yield* JURUS[p.jurus]({ o, sasaran: nyata, rekan: dunia.tokoh[p.sasaran], jumlah: pukulan.length, kena });
+    pusatkan(null);
     if (!sudahKena) kena(0);
     laju = 1;
     bebasCepat = false;
@@ -768,6 +774,7 @@ function buatTarung() {
       aktif = false;
       nyalakanSuaraApi(0);
       peran.kosongkan();
+      if (pokok) pusatkan(null);
       hentikanGerakan();
       bersihkanEfek();
       if (serangan) bersihkanSerangan();

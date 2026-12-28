@@ -44,7 +44,7 @@ Hasil `npm run build` ada di `dist/`, berupa berkas statis dengan alamat relatif
 
 ## Mengukur di laptop
 
-Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Panel di kiri bawah menampilkan p50, p95, dan p99 waktu frame, draw call, dan segitiga, dipisah per layar, per adegan, per fase, dan per tingkat kualitas. Ganti tingkat lewat tombol di panel, mainkan sampai cukup lama, lalu tekan **Salin hasil**.
+Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Panel di kanan bawah menampilkan p50, p95, dan p99 waktu frame, draw call, dan segitiga, dipisah per layar, per adegan, per fase, dan per tingkat kualitas. Ganti tingkat lewat tombol di panel, mainkan sampai cukup lama, lalu tekan **Salin hasil**.
 
 ## Kontrol
 

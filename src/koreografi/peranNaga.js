@@ -200,7 +200,7 @@ export function buatPeranNaga() {
         const w = PENYERANG[st.serangan.id];
         u.uSisiCakar.value = 0;
         for (const [i, q] of st.serangan.K.entries()) if (t >= q - TANDA && t < q - TANDA + LAMA_TANDA) { k[w] = w === 3 ? 0.8 : 1; if (w === 3) u.uSisiCakar.value = i % 2 ? 1 : -1; }
-        if (st.serangan.id === 'cakaran' && k[3] === 0) k[3] = 0.07 * lunak(t / 0.3) * (1 - lunak((t - st.serangan.K.at(-1)) / 0.3));
+        if (st.serangan.id === 'cakaran' && k[3] === 0) k[3] = 0.025 * lunak(t / 0.3) * (1 - lunak((t - st.serangan.K.at(-1)) / 0.3));
         if (t > st.serangan.K.at(-1) + 1.4) { st.serangan = null; u.uSisiCakar.value = 0; }
       }
       for (const [w, sisa] of Object.entries(isi.kedip)) { k[w] = Math.max(k[w], sisa); isi.kedip[w] = sisa > 0.02 ? sisa * Math.exp(-dt * 22) : 0; }
