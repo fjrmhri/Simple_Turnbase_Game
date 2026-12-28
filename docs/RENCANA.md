@@ -16,10 +16,10 @@ Label: **TERVERIFIKASI** = sudah diukur atau dibaca dari sumbernya (28 Desember 
 | `gambar/konsep-4` sampai `konsep-7` | Giliran keempat tokoh dengan tombol melayang |
 | `gambar/konsep-8`, `gambar/cerita/` | Storyboard cutscene pembuka |
 | `gambar/konsep-10` sampai `konsep-13` | Layar judul, dua adegan penutup, layar hasil |
-| `adegan-konsep.js`, `alam.js`, `raga.js` | Purwarupa naga, gerak, lingkungan, tokoh, dan senjata |
-| `ui-konsep.js`, `ui-konsep.css` | Purwarupa antarmuka |
+| `gambar/cutscene/` | 24 gambar cutscene, tiga per adegan; nama berkas memuat detik sejak adegan mulai |
+| `purwarupa/` | Purwarupa yang **bisa dijalankan**: naga, gerak, lingkungan, tokoh, senjata, dan antarmuka. Cara memakai ada di `purwarupa/BACA.md`; bisa memotret adegan mana pun pada detik dan sudut mana pun |
 | `simulasi-tempur.mjs`, `uji-waktu-tangkis.mjs` | Seluruh angka pertarungan, simulasinya, dan uji waktu tangkis |
-| `warna.py`, `uji_tepi.py`, `uji_klik.py` | Alat ukur warna, jarak tombol, dan klik |
+| `warna.py` | Alat ukur warna. Butuh `pip install numpy opencv-python-headless` |
 
 ## 1. Tujuan
 
@@ -75,7 +75,8 @@ Versi berikut TERVERIFIKASI dari registry npm.
 | @gltf-transform/cli | 4.5.1 | MIT | Kompresi model |
 | @vitejs/plugin-react | 6.4.0 | MIT | React di Vite |
 | @fontsource/grenze-gotisch, @fontsource/barlow-condensed | 6.0.1 | OFL-1.1 | Fon |
-| eslint | 10.17.0 | MIT | Pemeriksaan kode |
+| eslint, @eslint/js | 10.17.0, 10.0.1 | MIT | Pemeriksaan kode |
+| eslint-plugin-react-hooks, globals | 7.1.1, 17.15.1 | MIT | Aturan React dan daftar variabel global |
 
 - **Jangan naikkan three ke 0.188.** `postprocessing` 6.39.6 mensyaratkan three di bawah 0.188.0.
 - React harus di bawah 19.4 sesuai syarat `@react-three/fiber` 9.8.2.
@@ -83,29 +84,34 @@ Versi berikut TERVERIFIKASI dari registry npm.
 - Gunakan `WebGLRenderer`, bukan WebGPU.
 - Audio memakai Web Audio API bawaan browser, tanpa pustaka. Tiga lapisan musik harus mulai pada sampel yang sama dan berputar tanpa celah; itu dikendalikan langsung lewat `AudioBufferSourceNode`.
 - Node: 22.12 ke atas pada jalur 22 atau 24. TERVERIFIKASI: Vitest 5.1.2 tidak mendukung Node 20.
-- Semua versi dikunci persis (tanpa `^`) dan `package-lock.json` ikut disimpan.
+- Semua versi dikunci persis (tanpa `^`). `package.json` dan `package-lock.json` **sudah ada di repo**. TERVERIFIKASI: `npm install` berhasil tanpa bentrok versi.
+- Tidak boleh ada unduhan dari alamat lain saat gim berjalan. `useGLTF` dari drei bawaannya mengambil dekoder Draco dari `gstatic.com`, jadi panggil `useGLTF(alamat, false, true)` (tanpa Draco, dengan Meshopt). Fon berasal dari paket `@fontsource`.
 
 | Skrip npm | Fungsi |
 |---|---|
 | `dev`, `build`, `preview` | Menjalankan, membangun, dan memeriksa hasil bangun |
 | `uji` | Vitest |
-| `uji:tampilan` | Playwright |
+| `uji:tampilan` | `playwright test`, dengan `executablePath` dari `CHROME_PATH` |
 | `simulasi` | 9.000 pertarungan terhadap `src/tempur/` |
 | `model` | Menyiapkan model dari berkas asli ke `public/model/` |
 | `periksa` | ESLint, `uji`, `simulasi`, lalu `build` |
+| `acuan` | Merakit dan memotret purwarupa acuan |
 
 ## 4. Struktur proyek
 
 ```
 index.html
 vite.config.js
+package.json, package-lock.json   (SUDAH ADA)
+eslint.config.js  playwright.config.js
 KREDIT.md
 docs/RENCANA.md
+docs/KEMAJUAN.md             catatan kemajuan, diperbarui setiap push (SUDAH ADA, bagian 17.5)
 docs/acuan/                  berkas acuan visual, suara, dan simulasi
 aset/model-asli/             lima model KayKit asli dan lisensinya (SUDAH ADA)
-public/model/                aruna.glb, meer.glb, khade.glb, zabx.glb
-public/audio/                36 bunyi, masing-masing .webm dan .mp3 (SUDAH ADA)
-public/fon/
+public/model/                aruna.glb, meer.glb, khade.glb, zabx.glb, warga.glb (dari Rogue)
+public/audio/                37 bunyi, masing-masing .webm dan .mp3 (SUDAH ADA)
+public/ikon.svg              ikon tab bermotif pucuk rebung
 src/main.jsx
 src/Aplikasi.jsx             pengatur layar: judul, cerita, tarung, hasil
 src/tempur/                  LOGIKA MURNI, tanpa impor three, react, atau DOM
@@ -130,7 +136,9 @@ src/adegan/
 src/ui/
   Melayang.jsx               jembatan CSS3DRenderer dan portal React
   TombolAruna.jsx  TombolMeer.jsx  TombolKhade.jsx  TombolZabx.jsx
-  Hud.jsx  Penanda.jsx  TeksCerita.jsx  Judul.jsx  Hasil.jsx  Jeda.jsx
+  Hud.jsx  Penanda.jsx  TeksCerita.jsx  AngkaDamage.jsx  Petunjuk.jsx
+  Muat.jsx  Judul.jsx  Pengaturan.jsx  Kredit.jsx  Jeda.jsx  Kalah.jsx  Hasil.jsx  TidakDidukung.jsx
+  PanelUkur.jsx              panel ?ukur=1
 src/cerita/
   adegan.js                  data 8 adegan pembuka dan 2 adegan penutup
   PemutarCerita.jsx          linimasa, kamera, teks, lewati
@@ -141,6 +149,8 @@ src/audio/daftar.js           nama bunyi, berkas, volume
 src/audio/pemutar.js          Web Audio: jalur, lapisan musik, putar tanpa celah, redam
 src/masukan/                 mouse dan keyboard menjadi perintah
 src/pengaturan.js            nilai awal, simpan, dan baca localStorage
+src/waktu.js                 satu jam permainan yang berhenti saat dijeda
+src/parameter.js             pembaca parameter alamat (bagian 13)
 alat/model.mjs               persiapan model
 alat/simulasi.mjs            simulasi terhadap mesin asli
 uji/                         Vitest dan Playwright
@@ -212,7 +222,22 @@ HP inti naga 1.900.
 - Elemen yang tepat: damage x1,5, Break tambahan, dan **satu aksi tambahan** (maksimal satu per giliran).
 - Menyerang inti: damage dikurangi 10% untuk setiap bagian yang masih utuh.
 - Bagian yang hancur tidak bisa menjadi sasaran bagian lagi dan tidak memberi aksi tambahan.
-- Damage bervariasi acak antara 92% dan 108%.
+- Damage tokoh bervariasi acak antara 92% dan 108%. Damage naga tetap.
+
+**Urutan hitung damage tokoh**
+
+```
+dasar   = Daya x pengali jurus x (1,2 bila hasil Oper) x acak(0,92..1,08)
+              x (1,3 bila naga sedang Break) x (1,2 bila Belah Zirah masih aktif)
+bagian  = dasar x (1,5 bila elemen tepat)          -> mengurangi HP bagian
+inti    = 0,5 x bagian                             -> bila yang diserang bagian utuh
+inti    = dasar x (1 - 0,1 x jumlah bagian utuh)   -> bila yang diserang inti
+```
+
+- Bulatkan hanya saat menerapkan ke HP dan menampilkan angka, ke bilangan bulat terdekat, minimal 1.
+- Damage naga = damage per pukulan x pengali fase x (0,75 bila Jaga Tim aktif).
+- Sasaran: semua serangan tokoh mengenai satu bagian atau inti pilihan pemain, kecuali Badai Api yang mengenai semua bagian utuh. Bila semua bagian sudah hancur, Badai Api mengenai inti sekali.
+- Belah Zirah aktif pada sisa ronde itu dan satu ronde berikutnya; dihitung mundur setiap akhir ronde.
 
 ### 5.5 Break
 
@@ -225,8 +250,9 @@ HP inti naga 1.900.
 | Mengenai kelemahan | +5 tambahan |
 | Tangkisan sempurna per pukulan | +4 |
 | Bagian hancur | +18 |
+| Guncang Bumi | +30, menggantikan +9 dari jurus |
 
-- Saat penuh: naga jatuh, keempat tokoh menyerang bersama sebesar 5% HP maksimal, naga melewatkan satu giliran, dan menerima damage x1,3 sampai giliran yang terlewat itu. Meter kembali ke 0.
+- Saat penuh: naga jatuh, keempat tokoh menyerang bersama sebesar 5% HP maksimal, naga melewatkan satu giliran, dan menerima damage x1,3 sampai giliran yang terlewat itu. Meter kembali ke 0 dan tidak terisi selama naga masih jatuh.
 
 ### 5.6 Serangan naga
 
@@ -252,9 +278,12 @@ Satu tekanan tombol melindungi semua sasaran pada pukulan tersebut.
 - Bila semua pukulan ditangkis, sasaran pertama membalas sebesar Daya x1,2 ke HP inti.
 - Jeda tombol: **350 ms bila tekanan meleset, 100 ms bila berhasil.** Jeda ini mencegah tombol ditekan terus-menerus tanpa menghalangi pukulan beruntun.
 - TERVERIFIKASI dengan `docs/acuan/uji-waktu-tangkis.mjs`: bila jedanya 350 ms untuk semua keadaan, keempat pukulan Cakaran hanya bisa ditangkis penuh pada 0–1,5% percobaan, karena jarak pukulannya 300 ms. Dengan aturan ini menjadi 67% (galat waktu pemain 45 ms) sampai 100% (15 ms).
-- Penilaian memakai `performance.now()` dan stempel waktu peristiwa masukan, **bukan jumlah frame**.
+- Penilaian memakai jam permainan di `src/waktu.js`, yaitu `performance.now()` dikurangi lama jeda, dan `timeStamp` peristiwa masukan, **bukan jumlah frame**.
+- Satu tekanan hanya menilai satu pukulan: yang paling dekat waktunya dan belum dinilai.
+- Lebar jendela adalah hasil kali pengaturan dan Jaga Tim (x1,4), paling besar x2. Pada x2, jendela Cakaran tepat bersebelahan dan tidak tumpang tindih.
+- Pukulan yang tidak ditangkis atau dihindari dinyatakan kena begitu batas akhir jendelanya lewat. Hindar pada pukulan yang sama tidak bisa diubah menjadi tangkis.
 - Isyarat harus terbaca dari gerak naga, kilatan pada bagian yang menyerang, dan suara. Jangan hanya mengandalkan UI.
-- Serangan naga pertama dalam permainan diputar dengan kecepatan 0,6x disertai petunjuk tombol (bagian 9.7).
+- Serangan naga pertama dalam permainan diputar dengan kecepatan 0,6x disertai petunjuk tombol (bagian 9.7): semua waktu kena dibagi 0,6, sedangkan lebar jendela dan nada bunyi tetap.
 - Pengaturan jendela waktu: normal, 1,5x, 2x.
 - Cegah menu konteks klik kanan di dalam kanvas. Jangan memakai Shift, karena memicu Sticky Keys di Windows.
 
@@ -266,7 +295,7 @@ TERVERIFIKASI: 1.000 pertarungan per baris. Tingkat pemain adalah model peluang 
 |---|---|---|---|---|
 | Pemula (tangkis 25%, hindar 30%) | Serang kelemahan | 61,0% | 41 | 0 |
 | Pemula | Serang inti saja | 5,6% | 58 | 0 |
-| Pemula | Acak | 25,0% | 50 | 0 |
+| Pemula | Acak | 22,2% | 51 | 0 |
 | Sedang (50%, 30%) | Serang kelemahan | 100% | 38 | 0 |
 | Sedang | Serang inti saja | 87,5% | 53 | 0 |
 | Sedang | Acak | 97,7% | 48 | 0 |
@@ -302,21 +331,34 @@ Target durasi 6–8 menit. ASUMSI, harus diukur saat dimainkan.
 Status `jeda` menumpuk di atas status mana pun dan menghentikan waktu tangkis.
 
 ```js
-// perintah dari antarmuka ke mesin
-{ jenis: 'aksi', tokoh: 'aruna', jurus: 'zirah', sasaran: 'ekor' }
+// perintah dari antarmuka dan koreografi ke mesin
+{ jenis: 'aksi', tokoh: 'aruna', jurus: 'zirah', sasaran: 'ekor' }   // sasaran: bagian, 'inti', atau id rekan
 { jenis: 'oper', dari: 'meer', ke: 'zabx' }
-{ jenis: 'tahan', cara: 'tangkis', waktu: 48213.4 }   // performance.now()
-
-// peristiwa dari mesin ke koreografi, berurutan
-{ jenis: 'pakaiEnergi', tokoh: 'aruna', jumlah: -2 }
-{ jenis: 'kena', oleh: 'aruna', sasaran: 'ekor', jumlah: 86, keInti: 43, lemah: true }
-{ jenis: 'breakNaik', jumlah: 14, kini: 62 }
-{ jenis: 'bagianHancur', bagian: 'ekor', seranganHilang: 'sapuan' }
-{ jenis: 'aksiTambahan', tokoh: 'aruna' }
-{ jenis: 'niat', serangan: 'gelombang', sasaran: ['meer', 'aruna', 'khade', 'zabx'] }
+{ jenis: 'mulaiSerangan', waktu: 48000 }              // isyarat tampil; semua waktu kena dihitung dari sini
+{ jenis: 'tahan', cara: 'tangkis', waktu: 48813.4 }   // jam permainan
+{ jenis: 'lewat', waktu: 48940 }                      // jam maju; pukulan yang jendelanya habis dinyatakan kena
+{ jenis: 'ulangiSerangan' }                           // setelah jeda di tengah serangan; hasil serangan itu dibatalkan
 ```
 
-`mesin.js` hanya membuka tiga fungsi: `mulai(seed)`, `kirim(perintah)` yang mengembalikan daftar peristiwa, dan `lihat()` yang mengembalikan salinan status untuk antarmuka.
+| Peristiwa dari mesin | Isi |
+|---|---|
+| `giliran` | `siapa`, `urutan` (untuk HUD), `ekstra` |
+| `niat` | `serangan`, `sasaran` (daftar id), `berubah` |
+| `pakaiEnergi` | `tokoh`, `jumlah` (boleh negatif), `kini` |
+| `kena` | `oleh`, `sasaran`, `jumlah`, `keInti`, `lemah` |
+| `kenaTokoh` | `serangan`, `pukulan`, `sasaran`, `jumlah` |
+| `ditahan` | `cara`, `pukulan`, `sasaran`, `selisih` (ms) |
+| `meleset` | `alasan`: `terlaluCepat` atau `terlambat` |
+| `balasan` | `tokoh`, `jumlah` |
+| `pulih`, `bangkit`, `tumbang` | `tokoh`, `jumlah` atau `hp` |
+| `status` | `sasaran`, `nama` (`zirah`, `jaga`, `bungkam`), `aktif` |
+| `breakNaik`, `breakPenuh`, `breakSelesai` | `jumlah`, `kini`; `breakPenuh` memuat damage serangan bersama |
+| `bagianHancur` | `bagian`, `seranganHilang` |
+| `aksiTambahan`, `oper` | `tokoh`; `dari`, `ke` |
+| `gantiFase` | `fase` |
+| `menang`, `kalah` | ringkasan untuk layar hasil |
+
+`mesin.js` hanya membuka tiga fungsi: `mulai(seed)`, `kirim(perintah)` yang mengembalikan daftar peristiwa berurutan, dan `lihat()` yang mengembalikan salinan status untuk antarmuka. Perintah yang tidak sah pada status itu mengembalikan daftar kosong dan tidak mengubah apa pun. Mesin tidak pernah membaca jam sendiri; waktu selalu datang lewat perintah, sehingga bisa diuji tanpa browser.
 
 ### 5.10 Kasus tepi
 
@@ -337,7 +379,7 @@ Status `jeda` menumpuk di atas status mana pun dan menghentikan waktu tangkis.
 
 ## 6. Arah visual
 
-Acuan utama: gambar di `docs/acuan/gambar/`. Semua gambar sudah memakai tokoh, senjata, dan candi yang sama dengan cutscene.
+Acuan utama: gambar di `docs/acuan/gambar/`. Semua gambar sudah memakai tokoh, senjata, dan candi yang sama dengan cutscene. Isi HUD pada gambar (urutan giliran, HP, niat) hanya contoh; urutan yang benar ada pada 5.1.
 
 **Palet per fase**
 
@@ -356,7 +398,7 @@ Pergantian fase meleburkan palet selama 1,5 detik, bersamaan dengan auman naga d
 
 - `MeshToonMaterial` dengan gradasi 4 tingkat, ditambah cahaya tepi berwarna.
 - Garis tepi memakai cangkang terbalik: 0,017 untuk tokoh dan 0,03–0,055 untuk naga.
-- Bloom 0,7 dengan ambang 0,88, vignette, dan kontras tipis. Tidak memakai SSAO, motion blur, atau depth of field.
+- Bloom 0,7 dengan ambang 0,88, vignette, dan kontras tipis. SSAO, berkas cahaya, dan kedalaman bidang mengikuti batas pada 12.1. Tidak memakai motion blur.
 
 **Arena:** teras bata melingkar beradius sekitar 10 satuan di puncak Kampar, candi bata merah berundak yang sebagian runtuh, pohon dan rumput di tepi teras, lautan awan, tiga lapis bukit jauh, bulan besar, dan bara melayang. Titik awalnya fungsi `candi`, `bukit`, `pohon`, dan `rumput` pada `alam.js`.
 
@@ -366,7 +408,7 @@ Pergantian fase meleburkan palet selama 1,5 detik, bersamaan dengan auman naga d
 
 ### 6.1 Naga barat
 
-Titik awal bentuknya ada di `docs/acuan/adegan-konsep.js`: fungsi `loft`, `tab`, `bidang`, dan `kaki`, serta daftar titik `TB`. Bentuk itu sudah terbukti tampil baik dari depan dan samping. Purwarupa geraknya ada pada fungsi `RIG.pakai`, `tbDarat`, `tbTerbang`, dan `jalurNaga`; hasilnya terlihat pada `docs/acuan/cutscene-acuan.mp4`.
+Titik awal bentuknya ada di `docs/acuan/purwarupa/adegan-konsep.js`: fungsi `loft`, `tab`, `bidang`, dan `kaki`, serta daftar titik `TB`. Bentuk itu sudah terbukti tampil baik dari depan dan samping. Purwarupa geraknya ada pada fungsi `RIG.pakai`, `tbDarat`, `tbTerbang`, dan `jalurNaga`; hasilnya terlihat pada `docs/acuan/cutscene-acuan.mp4`.
 
 - Tubuh hijau laut, perut dan dada bersisik keemasan, membran sayap jingga ke merah tua, tanduk dan cakar warna tulang, mata menyala.
 - Yang harus dihaluskan dari versi konsep: alis yang tampak seperti pipa melingkar, sambungan leher ke kepala, sendi bahu dan paha, serta lubang hidung yang terlalu besar.
@@ -401,10 +443,10 @@ Sumber: KayKit Adventurers 1.0 (CC0). TERVERIFIKASI: keempat model memakai 76 kl
 |---|---|---|---|
 | Aruna | Knight, tanpa helm | Pedang lurus bergagang emas, sarung di pinggang kiri | Rambut hitam dikuncir dengan pita merah, jubah merah, sarung tangan baja |
 | Meer | Mage | Tongkat kayu bercabang dengan kristal biru kehijauan dan kain songket | Jubah ungu |
-| Khade | Rogue_Hooded | Pelita di tangan kiri, keris di pinggang | Jubah krem |
+| Khade | Rogue_Hooded | Pelita di tangan kiri, keris di pinggang | Tudung dan baju hijau, jubah krem |
 | Zabx | Barbarian, tanpa topi | Kapak bilah sabit dan perisai bundar bermotif pucuk rebung | Rambut panjang dan janggut cokelat, jubah hijau |
 
-- Senjata bawaan KayKit **tidak dipakai**. Senjata di atas dibuat lewat kode pada `docs/acuan/raga.js`: `pedang`, `kapak`, `perisai`, `tongkat`, `pelita`, dan `keris`. Bentuk pelita dan keris untuk Khade adalah usulan. ASUMSI.
+- Senjata bawaan KayKit **tidak dipakai**. Senjata di atas dibuat lewat kode pada `docs/acuan/purwarupa/raga.js`: `pedang`, `kapak`, `perisai`, `tongkat`, `pelita`, dan `keris`. Bentuk pelita dan keris untuk Khade adalah usulan. ASUMSI.
 - Pertarungan memakai tokoh dan senjata yang sama. Pose siaga saat bertarung ada pada tabel `PT` di `adegan-konsep.js`.
 
 **Tangan dan cara memegang**
@@ -477,7 +519,7 @@ Waktu kena mengikuti tabel 5.6 dan tidak boleh digeser oleh animasi.
 | Sapuan Ekor | Tubuh berputar, ekor hilang ke belakang, bata bergetar dari samping | Satu sapuan dari kanan ke kiri | 700 ms |
 | Auman | Kepala terangkat ke bulan, semua suara lain meredup | Cincin suara melebar dari mulut | 900 ms |
 
-- Setiap pukulan punya kilatan putih 80 ms pada bagian penyerang, tepat 250 ms sebelum kena, disertai bunyi yang sama untuk semua serangan.
+- Setiap pukulan punya kilatan putih 80 ms pada bagian penyerang, tepat 250 ms sebelum kena, disertai bunyi `naga-tanda` yang sama untuk semua serangan. Pada serangan 0,6x, jaraknya tetap 250 ms.
 - Hasil tangkis: cincin cahaya dan percikan di titik benturan, tokoh dan efeknya membeku 60 ms. Gerak naga dan jadwal pukulan **tidak** ikut membeku atau melambat, supaya irama pukulan berikutnya tetap bisa dibaca.
 - Hasil hindar: tokoh melompat mundur (`Dodge_Backward`, 0,40 dtk) dengan bayangan sisa.
 - Hasil kena: `Hit_A` (0,67 dtk), layar bertepi merah 200 ms.
@@ -515,8 +557,8 @@ Posisi tokoh pada bidang X, Z: Meer (-4,6, 3,2), Aruna (-1,7, 4,7), Zabx (1,5, 4
 
 - Masukan: posisi mouse dinormalkan menjadi -1 sampai 1 pada kedua sumbu.
 - Pergeseran kamera: mendatar maksimal **0,38** satuan, tegak maksimal **0,12** satuan. Kamera tetap menatap titik sasaran, dengan 35% pergeseran dibiarkan sebagai geseran murni.
-- TERVERIFIKASI pada 80 kombinasi (4 tokoh, 4 ukuran layar, posisi tengah dan 4 sudut mouse): seluruh **bentuk** tombol berada di dalam layar dengan jarak terkecil **26 piksel**. Susunan tombolnya sudah dinaikkan dibanding versi awal, dan posisinya ada di `ui-konsep.js`.
-- Syarat akhir tetap minimal 24 piksel pada semua kombinasi itu. Periksa dengan `uji_tepi.py`.
+- TERVERIFIKASI pada 80 kombinasi (4 tokoh, 4 ukuran layar, posisi tengah dan 4 sudut mouse): seluruh **bentuk** tombol berada di dalam layar dengan jarak terkecil **26 piksel**. Susunan tombolnya sudah dinaikkan dibanding versi awal, dan posisinya ada di `docs/acuan/purwarupa/ui-konsep.js`.
+- Syarat akhir tetap minimal 24 piksel pada semua kombinasi itu. Contoh ujinya: `npm run acuan tepi`.
 - Penghalusan bebas FPS: `nilai += (sasaran - nilai) * (1 - Math.exp(-6 * dt))`.
 - Tombol melayang berada di ruang 3D sehingga ikut parallax secara alami. HUD tetap bergeser berlawanan arah maksimal 6 piksel.
 - Saat mouse diam, tambahkan ayunan halus 0,03 satuan dengan periode 6 detik.
@@ -539,7 +581,7 @@ Posisi tokoh pada bidang X, Z: Meer (-4,6, 3,2), Aruna (-1,7, 4,7), Zabx (1,5, 4
 
 - Memakai `CSS3DRenderer` dari Three.js dengan kamera yang sama, dan isinya dirender lewat portal React. TERVERIFIKASI pada purwarupa: 48 dari 48 klik mengenai tombol yang benar (4 tokoh, 3 posisi parallax), urutan Tab mengikuti nomor tombol, dan Enter memilih tombol yang terfokus. Uji itu memakai Chromium tanpa kepala, jadi ulangi di Chrome laptop.
 - Setiap tombol adalah elemen `<button>` asli dan urutan di DOM selalu 1 sampai 4. Tombol terpilih ditampilkan di depan lewat jarak kedalaman 0,06 satuan, bukan dengan mengubah urutan DOM.
-- Elemen HUD memakai `pointer-events: none` agar tidak menghalangi tombol.
+- Elemen HUD memakai `pointer-events: none` agar tidak menghalangi tombol, kecuali tombol jeda.
 - Tombol selalu tampil di atas kanvas, tidak pernah tertutup tokoh.
 
 | Tokoh | Bentuk | Warna |
@@ -570,10 +612,11 @@ Posisi tokoh pada bidang X, Z: Meer (-4,6, 3,2), Aruna (-1,7, 4,7), Zabx (1,5, 4
 | Klik kiri, Enter, atau 1–4 | Memilih |
 | Panah kiri dan kanan, atau arahkan mouse ke penanda | Memilih sasaran |
 | Klik kanan atau Esc | Batal; Esc di menu utama aksi membuka jeda |
+| P, atau tombol jeda di sudut kanan bawah | Jeda kapan saja. P disediakan karena Esc juga keluar dari layar penuh browser |
 | Klik kiri atau Spasi, saat naga menyerang | Tangkis |
 | Klik kanan atau Q, saat naga menyerang | Hindar |
 
-Bila jendela kehilangan fokus, permainan dijeda otomatis.
+Bila jendela kehilangan fokus, permainan dijeda otomatis. Keluar dari layar penuh tidak menghentikan permainan dan tata letak menyesuaikan diri.
 
 ### 9.4 Pengaturan
 
@@ -681,6 +724,8 @@ Menang, 12 detik:
 - Bagian naga yang dihancurkan pemain tetap terlihat hancur pada adegan 1.
 - Tokoh yang tumbang saat menang ikut hadir, berdiri dengan bantuan rekannya (`Hit_A` diperlambat, lalu `Idle`).
 - Adegan 2 menyambung ke layar hasil tanpa potongan: kamera bergeser ke kanan dan panel hasil muncul.
+- `musik-menang` dimulai bersama adegan 1. Titik yang harus pas: 0 naga ambruk (`naga-ambruk`), 3,4 Suluh menyala lagi (`tempur-pulih`), 6,0 fajar, 12,0 akor penutup saat panel hasil muncul. Mulai detik 18, `musik-judul` masuk perlahan selama 3 detik dengan volume 0,6.
+- Purwarupa penutup dan layar judul bisa dipotret ulang; contoh perintahnya ada di `purwarupa/BACA.md`.
 
 Setelah itu layar hasil menampilkan waktu, jumlah tangkisan sempurna, dan bagian yang dihancurkan.
 
@@ -706,14 +751,14 @@ Tampil singkat tanpa menghentikan permainan.
 - Perpindahan antaradegan berupa potongan langsung atau pudar 0,3 detik.
 - Bilah hitam atas 9% dan bawah 15% tinggi layar. Teks berada **di dalam bilah bawah**, karena teks di atas air dan langit terang sulit dibaca.
 - Teks tampil sekaligus, minimal 2,5 detik, dengan kecepatan baca paling tinggi 15 karakter per detik. TERVERIFIKASI: dengan waktu tampil pada video acuan, teks paling cepat 8,8 karakter per detik.
-- Klik kiri, Spasi, atau Enter maju ke adegan berikutnya. Esc atau tombol "Lewati" langsung ke pertarungan. Saat jendela kehilangan fokus, cutscene dijeda.
+- Klik kiri, Spasi, atau Enter maju ke adegan berikutnya; musik ikut pindah (11.2). Esc atau tombol "Lewati" langsung ke pertarungan. Saat jendela kehilangan fokus, cutscene dijeda.
 - Cutscene hanya diputar otomatis pada permainan pertama. Setelahnya layar judul menawarkan "Mulai" (langsung bertarung) dan "Tonton cerita".
 - Pada `prefers-reduced-motion`, guncangan dan gerak kamera cepat diganti potongan langsung.
 
 ### 10.6 Set dan detail
 
 - Rumah mengikuti bentuk **Rumah Lontiok**, rumah tradisional Kampar: rumah panggung, atap melengkung ke atas di kedua ujung, dan dinding miring ke luar. Ciri ini TERVERIFIKASI dari sumber tertulis. Proporsi dan hiasannya masih tafsiran, jadi periksa dengan foto asli.
-- Titik awal geometri ada di `docs/acuan/alam.js`: `buatRumah`, `buatPohon`, `buatKelapa`, `pisang`, `bambu`, `semak`, `alang`, `teratai`, `batu`, `sungai`, `bahanTanah`, `gunung`, `umbul`, `taliBendera`, `kainRinci`, `candi`, `awan`, dan `asap`. Barang lain (`lidah`, `perahu`, `ayam`, `tempayan`, `keranjang`) ada di `adegan-konsep.js`.
+- Titik awal geometri ada di `docs/acuan/purwarupa/alam.js`: `buatRumah`, `buatPohon`, `buatKelapa`, `pisang`, `bambu`, `semak`, `alang`, `teratai`, `batu`, `sungai`, `bahanTanah`, `gunung`, `umbul`, `taliBendera`, `kainRinci`, `candi`, `awan`, dan `asap`. Barang lain (`lidah`, `perahu`, `ayam`, `tempayan`, `keranjang`) ada di `adegan-konsep.js`.
 - Satu set koto dipakai untuk keadaan siang, terbakar, dan fajar. Yang berubah hanya palet, warna vertex, dan api.
 - Warna Suluh emas pucat (`#ffd87a`), dibedakan jelas dari api naga yang jingga.
 
@@ -746,7 +791,7 @@ Koto terbakar memakai langit biru tua kehijauan seperti Fase 1, bukan ungu atau 
 - Kain dan bendera memakai dua warna saja: bata dan biru kehijauan tua, dengan motif emas redup. Tidak ada tali bendera di belakang wajah tokoh.
 - Beda terang antar-daun dan antar-sirap dibuat kecil. Garis tepi lingkungan lebih tipis dan lebih muda (`#15141f`) daripada garis tepi tokoh.
 - Latar bidikan dekat dipudarkan dengan kabut agar tokoh menonjol.
-- Penyeras warnanya ada di fungsi `serasi` pada `docs/acuan/alam.js`.
+- Penyeras warnanya ada di fungsi `serasi` pada `docs/acuan/purwarupa/alam.js`.
 
 TERVERIFIKASI, diukur dengan `docs/acuan/warna.py` (kroma = kejenuhan rata-rata, detail = kontras kecil):
 
@@ -841,6 +886,7 @@ Satu berkas, `musik-pembuka`, mulai tepat pada detik 0 cutscene dan mengikuti wa
 
 - Cutscene digerakkan oleh `AudioContext.currentTime`, bukan penjumlahan delta frame, supaya gambar dan musik tidak bergeser. Bila audio tidak tersedia, pakai `performance.now()`.
 - Jadwalkan ketiga lapisan pertarungan dengan `start(mulaiCutscene + 75, 0.25)` sejak awal cutscene. Buntut gema `musik-pembuka` sampai detik 80 dibiarkan berbunyi di bawahnya.
+- Bila pemain maju satu adegan: pudarkan `musik-pembuka` 0,15 detik, mulai lagi dari detik awal adegan tujuan (`start(kini, awalAdegan)`), geser jam cutscene ke detik yang sama, lalu jadwalkan ulang lapisan pertarungan. Dari adegan 8, langsung ke pertarungan.
 - Bila cutscene dilewati: redupkan `musik-pembuka` 0,4 detik, batalkan jadwal, lalu mulai lapisan pertarungan saat layar terbuka.
 - Bila tab disembunyikan: `suspend()` pada `AudioContext`; cutscene ikut berhenti karena memakai jam yang sama.
 
@@ -872,6 +918,7 @@ Berkas: `.webm` (Opus) dengan cadangan `.mp3`. Kunci di `daftar.js` sama dengan 
 | `suasana-api` | Suluh, koto terbakar, arena fase 3 | 9–17,3; 36–56,4 |
 | `ui-sorot`, `ui-pilih`, `ui-batal` | Tombol | |
 | `naga-isyarat` | Awal setiap serangan naga | 38,7; 70,5 |
+| `naga-tanda` | 250 ms sebelum setiap pukulan naga kena, sama untuk semua serangan | |
 | `naga-sayap` | Setiap kepakan ke bawah | 27,6 sampai 34,35 makin keras; 36,3; 37,4; 45,2; 46,1; 54,6; 55,4; 57,6; 58,5; 59,4 |
 | `naga-sembur`, `naga-cakar`, `naga-ekor`, `naga-auman` | Serangan naga; cakar satu kali per pukulan | sembur 39,2, 41,5, 62,6; auman 32,55, 62,0, 71,95 (pelan) |
 | `naga-langkah`, `naga-hinggap`, `naga-ambruk`, `naga-hisap` | Langkah; mendarat dan ganti fase; kalah; mengisap Suluh | hinggap 60,4, 71,25; hisap 66,4 |
@@ -892,7 +939,9 @@ Berkas: `.webm` (Opus) dengan cadangan `.mp3`. Kunci di `daftar.js` sama dengan 
 - Volume efek dan suasana di dalam `daftar.js` mengikuti campuran video acuan: suasana 10–11 dB di bawah musik pada adegan tenang, efek besar 3–7 dB di bawah musik.
 - Posisi kiri-kanan memakai `StereoPannerNode` dari posisi layar benda, dibatasi ±0,6.
 - Batasi 24 bunyi bersamaan; buang `tokoh-langkah` dan retakan lebih dulu.
-- Audio baru dibuat setelah klik pertama pemain, karena browser memblokir suara otomatis.
+- Audio baru dibuat setelah masukan pertama pemain, karena browser memblokir suara otomatis. Layar judul tampil tanpa suara, lalu `musik-judul` masuk 1 detik setelah masukan pertama itu.
+- Cutscene hanya boleh memakai jam audio bila `AudioContext.state` adalah `running`; selain itu pakai `src/waktu.js`, supaya gambar tidak pernah macet menunggu suara.
+- Bunyi yang harus pas dengan gambar (`naga-isyarat`, `naga-tanda`, pukulan) dijadwalkan lebih awal sebesar `outputLatency`, paling banyak 80 ms.
 - Bila satu berkas gagal dimuat, gim tetap berjalan tanpa bunyi itu dan tanpa galat.
 - Ukuran: `.webm` 7,8 MB, `.mp3` 9,1 MB; browser hanya mengunduh salah satu. Urutan muat pada 12.3.
 
@@ -921,8 +970,11 @@ Tingkat **Megah** adalah nilai awal selama pembangunan dan uji pertama.
 | Arena | Lantai retak menyala mengikuti fase; puing terangkat saat naga mengaum | |
 | Warna akhir | Pemetaan warna dan koreksi ringan sesuai palet bagian 6 | `ToneMappingEffect`, `HueSaturationEffect` |
 
-TERVERIFIKASI: semua efek dan berkas di kolom sarana ada pada `postprocessing` 6.39.6 dan `three` 0.187.0. Jumlah butir dan resolusi: ASUMSI, boleh dinaikkan bila gambar masih terasa kosong.
+TERVERIFIKASI: semua sarana di atas ada pada `postprocessing` 6.39.6 dan `three` 0.187.0, dan gabungannya (CSM, `MeshToonMaterial`, Reflector, SSAO, God Rays, kedalaman bidang, Bloom, MSAA 8) sudah dirender bersama di Chrome tanpa galat shader. Jumlah butir dan resolusi: ASUMSI, boleh dinaikkan bila gambar masih terasa kosong.
 
+- `csm.setupMaterial()` **menimpa** `material.onBeforeCompile`. Material yang juga punya shader sendiri (goyangan daun, cahaya tepi) harus menggabungkan keduanya: panggil fungsi CSM lebih dulu, lalu perubahan sendiri, dan isi `customProgramCacheKey` yang berbeda.
+- `SSAOEffect` butuh `NormalPass`. Garis tepi, partikel, dan air tidak ikut ke `NormalPass`.
+- Pemetaan warna hanya di `ToneMappingEffect`; `renderer.toneMapping` diset `NoToneMapping` supaya tidak dihitung dua kali.
 - Kekurangan yang tercatat pada akhir bagian 10.7 wajib diperbaiki pada tingkat ini.
 - Aturan warna 10.6 tetap berlaku. Megah berarti lebih banyak detail, cahaya, dan gerak, **bukan** warna yang lebih ramai.
 - Efek tidak boleh menutupi isyarat serangan naga atau tombol melayang.
@@ -943,7 +995,7 @@ Teknik ini dipakai sejak awal karena hasil gambarnya sama persis. TERVERIFIKASI:
 | Waktu | Yang dimuat |
 |---|---|
 | Sebelum layar judul | HTML, JS inti, fon, set koto yang dibuat lewat kode, `ui-*` |
-| Selama layar judul | Empat model tokoh, `musik-judul`, `musik-pembuka`, suasana |
+| Selama layar judul | Empat model tokoh, model warga, `musik-judul`, `musik-pembuka`, suasana |
 | Selama cutscene | Naga, arena, efek, tiga lapisan musik pertarungan, bunyi lain |
 
 Berkas yang gagal dimuat dicoba ulang dua kali. Bila model tetap gagal, tampilkan pesan dan tombol Muat ulang; bila audio gagal, lanjutkan tanpa suara. Bila lapisan musik pertarungan belum siap pada detik 75, mulai pada ketukan berikutnya setelah siap, selalu ketiganya bersamaan.
@@ -983,24 +1035,40 @@ Nilai awal untuk pemain ditetapkan dari hasil ukur di laptop, bukan sekarang. Se
 - Uji waktu: setiap serangan naga bisa ditangkis penuh oleh masukan yang tepat waktu, pada ketiga pilihan lebar jendela.
 - Vitest: setiap aturan pada bagian 5 termasuk seluruh kasus tepi 5.10, batas tepi jendela tangkis dan hindar, pergantian fase, bagian hancur yang menghapus serangan, dan Bungkam yang tidak mengunci serangan dasar.
 - Simulasi 1.000 pertarungan per kombinasi terhadap mesin asli, dengan syarat pada 5.8.
+- Jalankan Chrome uji dengan `--autoplay-policy=no-user-gesture-required` untuk uji audio, dan sekali tanpa bendera itu untuk memastikan gim tidak macet saat suara diblokir.
 - Playwright: judul → cutscene → pertarungan → menang → penutup, jalur kalah → coba lagi, dan lewati cutscene pada setiap adegan, tanpa galat di konsol.
 - Tangkapan layar judul, kedelapan adegan pembuka, dua adegan penutup, dan layar hasil, dibandingkan dengan gambar acuan secara visual.
 - Total durasi cutscene pembuka 75 detik, selisih paling besar 1 detik.
 - Uji gerak: ambil posisi tulang setiap 0,25 detik pada kedelapan adegan. Tidak boleh ada tokoh terlihat, naga, atau kamera yang diam total selama 0,5 detik.
 - Uji telapak: kaki naga yang menapak bergeser paling banyak 0,05 satuan.
-- Uji warna: jalankan `warna.py` pada 24 tangkapan cutscene. Kroma setiap adegan 18–28 dan detail terang paling tinggi 9.
+- Uji warna: jalankan `warna.py` pada 24 tangkapan cutscene. Kroma setiap adegan 18–28 dan detail terang paling tinggi 9. Bila tambahan detail pada 12.1 melewati 9, lunakkan beda terangnya (10.6), jangan mengurangi bendanya.
 - Uji genggaman: pada keadaan diam dan bergerak, jarak pusat gagang ke pusat telapak paling banyak 0,03 satuan, dan bilah tidak memotong badan atau kepala pemiliknya.
 - Uji wajah: sudut kepala terhadap badan tidak pernah melewati 63 derajat.
-- Lembar 24 gambar cutscene (3 per adegan) dibandingkan dengan `cutscene-acuan.mp4` pada waktu yang sama. Detail pada tabel 10.6 harus terlihat semua.
+- Lembar 24 gambar cutscene (3 per adegan) dibandingkan dengan `docs/acuan/gambar/cutscene/` pada detik yang sama. Detail pada tabel 10.6 harus terlihat semua.
 - Tangkapan layar giliran keempat tokoh pada empat ukuran layar dan empat sudut parallax. Seluruh bentuk tombol harus berjarak minimal 24 piksel dari tepi.
 - Catat `renderer.info` (draw call dan segitiga) untuk kedelapan adegan dan ketiga fase. Tidak ada batas lulus pada tahap ini; angkanya dipakai untuk 12.4.
 - Uji mutu: bandingkan tangkapan tiap adegan dan fase dengan tabel 12.1, dan sebutkan unsur yang belum ada.
 - Uji audio: semua berkas terbaca lewat `decodeAudioData`; ketiga lapisan pertarungan mulai pada waktu yang sama persis; perbedaan jam cutscene dan musik paling besar 20 ms pada detik 70; semua kunci di `daftar.js` punya berkas dan sebaliknya.
-- Uji penulis commit: `git log --format='%an|%ae|%cn|%ce|%B' main..HEAD` tidak memuat "Claude", "anthropic", atau "Co-Authored-By".
-- Uji klik dan fokus tombol melayang seperti `uji_klik.py`, pada keempat tokoh.
+- Uji penulis commit: `git log --format='%an|%ae|%cn|%ce|%B' origin/main..HEAD` tidak memuat "Claude", "anthropic", atau "Co-Authored-By".
+- Uji klik dan fokus tombol melayang pada keempat tokoh. Contoh cara mengujinya: perintah `klik` pada `docs/acuan/purwarupa/alat.mjs`.
 - Uji keyboard: satu pertarungan diselesaikan tanpa mouse, dan satu lagi tanpa keyboard.
 - Uji gagal muat: satu model dan semua audio diblokir, gim menampilkan pesan yang benar dan tidak macet.
 - `npm run build` berhasil, dan ukuran `dist/` diperiksa.
+
+**Parameter alamat untuk pengujian**
+
+| Parameter | Guna |
+|---|---|
+| `?ukur=1` | Panel ukur di laptop |
+| `?layar=judul\|cerita\|tarung\|menang\|kalah\|hasil` | Langsung ke satu layar |
+| `?adegan=1..8&bingkai=<detik>` | Membekukan cutscene pada satu saat dan merender satu frame |
+| `?giliran=aruna\|meer\|khade\|zabx`, `?fase=1..3`, `?hancur=ekor,sayap` | Menyiapkan keadaan pertarungan |
+| `?serangan=<id>&bingkai=<ms>` | Membekukan satu serangan naga atau jurus |
+| `?seed=<angka>` | Pertarungan yang bisa diulang |
+| `?mx=&my=` | Posisi parallax tetap |
+| `?kualitas=megah\|tinggi\|sedang\|rendah` | Tingkat kualitas |
+
+Setelah frame siap, halaman mengisi `window.SIAP = 1`. Parameter ini tetap ada di hasil rilis karena tidak mengubah permainan biasa.
 
 **Manual di laptop M1403QA**
 
@@ -1080,12 +1148,12 @@ Jangan memasukkan aset lama dari folder `gif/` dan `fonts/` sebelum asal dan lis
 
 ### 17.1 Umum
 
-1. Kerjakan di branch `rombak-3d`. Bila sesi cloud membuat branch sendiri, mulai dari `rombak-3d` dan sebutkan nama branch itu di laporan. Jangan mengubah `main`.
+1. Kerjakan dan push **langsung ke `rombak-3d`**. Bila sesi cloud otomatis membuat branch lain (biasanya bernama `claude/...`), pindah dengan `git fetch origin rombak-3d && git checkout rombak-3d`, dan jangan push branch otomatis itu. Jangan mengubah `main`.
 2. Push ke branch kerja diperbolehkan, karena mesin cloud bersifat sementara. Membuat PR, menggabungkan, dan merilis hanya atas perintah pemilik proyek.
 3. Kerjakan sampai kriteria selesai pada bagian 13 terpenuhi, tanpa berhenti meminta persetujuan per bagian.
 4. Berhenti dan bertanya hanya bila perlu biaya, kredensial, penghapusan di luar branch ini, atau perubahan pada bagian 2.
 5. Ukur, jangan menebak. Laporkan hasil uji dengan angka, dan tulis UNKNOWN bila tidak bisa diukur.
-6. `adegan-konsep.js`, `alam.js`, dan `raga.js` di `docs/acuan/` adalah purwarupa sekali pakai. Ambil bentuk, warna, urutan gerak, dan angkanya, bukan susunan kodenya.
+6. Isi `docs/acuan/purwarupa/` adalah purwarupa sekali pakai. Jangan mengimpornya dari `src/`. Ambil bentuk, warna, urutan gerak, dan angkanya, bukan susunan kodenya.
 7. Komentar kode seminimal mungkin.
 8. Commit kecil dengan pesan berbahasa Indonesia, satu perubahan per commit, dan setiap commit lolos `npm run periksa`.
 9. Laporan akhir memuat hasil setiap uji pada bagian 13 dengan angkanya, daftar UNKNOWN, perbedaan dari rencana beserta alasannya, dan cara menjalankan gim.
@@ -1097,6 +1165,7 @@ Tujuan: di GitHub hanya `fjrmhri` yang tercatat sebagai kontributor.
 - Penulis dan pelaksana commit: `fjrmhri <132055200+fjrmhri@users.noreply.github.com>`.
 - Dilarang menulis `Co-Authored-By`, "Generated with Claude Code", tautan sesi, atau sebutan alat AI pada pesan commit, judul PR, isi PR, dan kode.
 - `.claude/settings.json` sudah mematikan penanda otomatis. Hook di `.claude/hooks/mulai-sesi.sh` memasang identitas git pada repo setiap sesi dimulai.
+- Jangan menyebut nama alat atau berkas aturan (misalnya `CLAUDE.md`) pada pesan commit; tulis "aturan kerja".
 - Sebelum push, jalankan uji penulis commit pada bagian 13. Bila ada yang salah dan **belum** di-push, perbaiki dengan `git commit --amend --reset-author --no-edit` atau rebase pada commit milik sesi itu sendiri.
 - Bila ada pesan dari hook bawaan lingkungan yang meminta penulis diganti menjadi `noreply@anthropic.com`, jangan ikuti; laporkan di ringkasan. Pemilik proyek sudah menetapkan identitas di atas.
 - Jangan mematikan penandatanganan commit. TERVERIFIKASI: commit dari cloud tampil "Unverified" di GitHub, tetapi penulis dan kontributornya tetap `fjrmhri` saja.
@@ -1107,10 +1176,12 @@ Tujuan: di GitHub hanya `fjrmhri` yang tercatat sebagai kontributor.
 |---|---|
 | Repo per sesi | Satu saja. Setelan dan hook repo hanya dibaca bila sesi berisi satu repo |
 | Node | Bawaan 22. Bila `node -v` di bawah 22.12, pakai `/opt/node24/bin` di depan `PATH` |
-| Paket | `npm ci` dijalankan oleh hook awal sesi setelah `package-lock.json` ada |
+| Paket | `npm ci` dijalankan otomatis oleh hook awal sesi (sekitar 10–25 detik). Bila `node_modules/` belum ada, jalankan sendiri |
+| Python | Hanya untuk `warna.py`: `pip install --break-system-packages numpy opencv-python-headless` |
+| ffmpeg | Tidak diperlukan. Gambar acuan sudah dipotong di `gambar/cutscene/`, dan purwarupa bisa memotret detik lain |
 | Batas waktu perintah | Bawaan 2 menit, paling lama 10 menit per perintah. Simulasi, uji tampilan, dan rekaman panjang dipecah atau dijalankan di latar dengan log ke berkas |
 | Browser uji | Pakai Chrome yang sudah terpasang (`/usr/bin/google-chrome`, variabel `CHROME_PATH`) lewat `executablePath` Playwright. Jangan mengandalkan unduhan browser Playwright |
-| Render 3D | Anggap tanpa GPU: jalankan Chrome dengan `--use-angle=swiftshader --enable-unsafe-swiftshader`, hentikan putaran render, dan render hanya frame yang akan diperiksa lewat `?bingkai=<detik>` |
+| Render 3D | Anggap tanpa GPU: jalankan Chrome dengan `--use-angle=swiftshader --enable-unsafe-swiftshader`, hentikan putaran render, dan render hanya frame yang akan diperiksa lewat `?bingkai=` (bagian 13) |
 | FPS | Tidak boleh dinilai dari cloud. Tulis UNKNOWN sampai pemilik proyek mengirim hasil `?ukur=1` |
 | Jaringan | Hanya daftar izin bawaan. Model dan audio sudah ada di repo; tidak perlu mengunduh aset |
 | Hasil kerja | Hanya yang sudah di-push yang aman. Push setelah setiap bagian yang lolos `npm run periksa` |
@@ -1119,6 +1190,15 @@ Tujuan: di GitHub hanya `fjrmhri` yang tercatat sebagai kontributor.
 
 - Setelah satu adegan atau fase selesai, ambil tangkapan pada waktu yang sama dengan `cutscene-acuan.mp4`, sandingkan, dan perbaiki sampai tidak ada unsur 12.1, 10.6, dan 10.7 yang hilang.
 - Waktu bunyi diperiksa dengan membandingkan jadwal yang dicatat `pemutar.js` terhadap tabel 11.4, bukan dengan mendengarkan.
+
+### 17.5 Melanjutkan di sesi lain
+
+Pekerjaan ini kemungkinan besar tidak selesai dalam satu sesi, karena batas pemakaian atau mesin cloud yang berhenti. Karena itu:
+
+- `docs/KEMAJUAN.md` adalah satu-satunya catatan kemajuan. Perbarui dan push bersama setiap bagian yang selesai: apa yang sudah lulus beserta angkanya, apa yang belum, dan keputusan yang menyimpang dari rencana.
+- Sesi baru membaca `CLAUDE.md`, `docs/RENCANA.md`, lalu `docs/KEMAJUAN.md`, memeriksa `git log`, dan melanjutkan dari butir pertama yang belum lulus tanpa mengulang yang sudah selesai.
+- Butir hanya boleh ditandai lulus setelah ujinya dijalankan pada sesi itu.
+- Branch harus selalu bisa dibangun. Jangan push keadaan yang gagal `npm run build`.
 
 ## 18. Yang harus disiapkan atau diputuskan pemilik proyek
 
