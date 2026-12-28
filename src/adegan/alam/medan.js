@@ -87,7 +87,7 @@ const kaitDuaWarna = (s) => {
   s.uniforms.uKabutB = seragam.tengah;
   s.vertexShader = `attribute vec3 aMalam;attribute float aKabur;varying vec3 vMalam;varying float vKabur;\n${sisipkan(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\nvMalam=aMalam;vKabur=aKabur;')}`;
   s.fragmentShader = `varying vec3 vMalam;varying float vKabur;uniform vec3 uKabutA,uKabutB;\n${sisipkan(s.fragmentShader, '#include <color_fragment>',
-    'diffuseColor.rgb=mix(mix(vColor,vMalam,uGelap),mix(uKabutA,uKabutB,.45),mix(vKabur,.2,uGelap));')}`;
+    'diffuseColor.rgb=mix(mix(vColor.rgb,vMalam,uGelap),mix(uKabutA,uKabutB,.45),mix(vKabur,.2,uGelap));')}`;
 };
 
 export function gunung(acak) {

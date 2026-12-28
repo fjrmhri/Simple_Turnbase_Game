@@ -46,9 +46,9 @@ class Percik {
     this.n = 0;
     this.mesh = polos(new T.Mesh(g, new T.ShaderMaterial({
       transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uTx: { value: teksturTitik() } },
-      vertexShader: `attribute vec4 aP;attribute vec3 aC,aL;varying vec2 vU;varying vec3 vC;
-void main(){vU=uv;vC=aC;vec4 e=viewMatrix*vec4(aP.xyz,1.);vec2 d=position.xy*aP.w;vec2 a=(viewMatrix*vec4(aL,0.)).xy;float l=length(a);if(l>.0001){a/=l;d=vec2(-a.y,a.x)*position.x*aP.w+a*position.y*(aP.w+l);}e.xy+=d;gl_Position=projectionMatrix*e;}`,
-      fragmentShader: 'uniform sampler2D uTx;varying vec2 vU;varying vec3 vC;void main(){gl_FragColor=vec4(vC*texture2D(uTx,vU).a,1.);\n#include <colorspace_fragment>\n}',
+      vertexShader: `attribute vec4 aP;attribute vec3 aC,aL;varying vec3 vU;varying vec3 vC;
+void main(){vU=vec3(uv,smoothstep(1.4,2.8,aP.w));vC=aC*(1.+.7*vU.z);vec4 e=viewMatrix*vec4(aP.xyz,1.);vec2 d=position.xy*aP.w;vec2 a=(viewMatrix*vec4(aL,0.)).xy;float l=length(a);if(l>.0001){a/=l;d=vec2(-a.y,a.x)*position.x*aP.w+a*position.y*(aP.w+l);}e.xy+=d;gl_Position=projectionMatrix*e;}`,
+      fragmentShader: 'uniform sampler2D uTx;varying vec3 vU;varying vec3 vC;void main(){float j=max(0.,1.-2.*length(vU.xy-.5));gl_FragColor=vec4(vC*mix(texture2D(uTx,vU.xy).a,j*j*sqrt(j),vU.z),1.);\n#include <colorspace_fragment>\n}',
     })));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 5;
@@ -130,7 +130,7 @@ k+=uNyala*vL.w*smoothstep(.1,-.75,nr.y+.4*(n-.5))*(1.-vL.x)*.9;k=mix(k,fk,1.-exp
 class Lidah {
   constructor(maks) {
     this.maks = maks;
-    const g = new T.LatheGeometry([[0, 0], [0.42, 0.06], [0.68, 0.22], [0.7, 0.36], [0.5, 0.58], [0.36, 0.72], [0.2, 0.88], [0, 1]].map((a) => new T.Vector2(...a)), 14);
+    const g = new T.LatheGeometry(new T.SplineCurve([[0, 0], [0.42, 0.06], [0.68, 0.22], [0.7, 0.36], [0.5, 0.58], [0.36, 0.72], [0.2, 0.88], [0, 1]].map((a) => new T.Vector2(...a))).getPoints(22).map((p) => p.setX(Math.max(0, p.x))), 26);
     const ig = new T.InstancedBufferGeometry();
     ig.index = g.index;
     ig.attributes.position = g.attributes.position;
@@ -147,12 +147,13 @@ float ns(float t,float k){return (sin(t*1.7+k)+sin(t*2.9+k*2.3)*.6+sin(t*5.3+k*3
 void main(){float n=ns(uW*3.4,aH.y*30.);float a=aH.y*40.+uW*.9;vec3 q=position;q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;
 vF=vec3(q.x*aP.w,q.y,q.z*aP.w);vC=aC;vS=aH.y*20.;vec3 l=vec3(q.x*aP.w*(1.-.12*n),q.y*aH.x*(1.+.34*n),q.z*aP.w*(1.-.12*n))*aH.z;
 float ph=aP.x*2.3+aP.z;l.x+=sin(l.y*2.6-uW*7.+ph)*l.y*.13+aH.w*l.y*l.y*.35;l.z+=cos(l.y*2.1-uW*6.+ph)*l.y*.1;
+float sd=atan(q.z,q.x);l.xz*=1.+(.16*sin(sd*3.+q.y*7.-uW*5.+ph)+.10*sin(sd*5.-q.y*11.+uW*7.))*smoothstep(.08,.5,q.y);
 vec2 j=aP.xz-uHembus.xy;l.xz+=normalize(j+vec2(.001))*uHembus.w*exp(-dot(j,j)/(uHembus.z*uHembus.z))*l.y*.35;
 gl_Position=projectionMatrix*viewMatrix*vec4(aP.xyz+l,1.);}`,
       fragmentShader: `${NOISE}uniform float uW;varying vec3 vF,vC;varying float vS;
 void main(){float y=clamp(vF.y,0.,1.);float u=atan(vF.z,vF.x);float n=fb(vec2(u*1.1+vS,y*2.6-uW*1.9+vS));float n2=fb(vec2(u*1.9-vS,y*4.6-uW*2.7));
 if(n+.16<y*.86||(y>.3&&n2+.34<y*.92))discard;float b=y+.62*(n-.5);vec3 pn=vC*1.12+vec3(.30,.27,.08);
-gl_FragColor=vec4(b<.17?pn*1.12:b<.40?mix(pn,vC,.52):b<.66?vC:vC*vec3(.86,.62,.55),1.);
+gl_FragColor=vec4(b<.17?pn*1.12:b<.40?mix(pn,vC,.52):b<.66?vC:vC*mix(vec3(.86,.62,.55),vec3(.97,.82,.66),smoothstep(.45,.6,vC.g/max(vC.r,.01))),1.);
 #include <colorspace_fragment>
 }`,
     })));

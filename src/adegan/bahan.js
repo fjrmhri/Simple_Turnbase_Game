@@ -8,6 +8,9 @@ export const U = {
   nyala: { value: new T.Color('#ff8a2e') },
   gelap: { value: 0 },
   corak: { value: new T.Color('#ffffff') },
+  siluet: { value: 0 },
+  terangKain: { value: 0 },
+  warnaSiluet: { value: new T.Color('#0a0610') },
   hembus: { value: new T.Vector4(0, 0, 1, 0) },
 };
 
@@ -48,7 +51,9 @@ export function toon({ kunci = '', rim = 0.55, datar = false, malamkan = false, 
     s.uniforms.uRim = { value: rim };
     s.uniforms.uGelap = U.gelap;
     s.uniforms.uCorak = U.corak;
-    s.fragmentShader = `uniform vec3 uTepi,uCorak;uniform float uKuatTepi,uRim,uGelap;\n${GLSL_GELAP}${s.fragmentShader}`;
+    s.uniforms.uSiluet = U.siluet;
+    s.uniforms.uWarnaSiluet = U.warnaSiluet;
+    s.fragmentShader = `uniform vec3 uTepi,uCorak,uWarnaSiluet;uniform float uKuatTepi,uRim,uGelap,uSiluet;\n${GLSL_GELAP}${s.fragmentShader}`;
     if (datar) {
       s.fragmentShader = sisipkan(s.fragmentShader, '#include <normal_fragment_maps>',
         '#include <normal_fragment_maps>\nnormal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal*=sign(dot(normal,normalize(vViewPosition)));');
@@ -60,6 +65,7 @@ export function toon({ kunci = '', rim = 0.55, datar = false, malamkan = false, 
       `float rm=1.-saturate(dot(normalize(vViewPosition),normal));outgoingLight+=uTepi*uRim*uKuatTepi*smoothstep(.58,.72,rm)*(.35+.65*smoothstep(-.3,.7,normal.y));
 #include <opaque_fragment>`);
     for (const k of kait) k(s);
+    s.fragmentShader = sisipkan(s.fragmentShader, '#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,uWarnaSiluet,uSiluet);\n#include <opaque_fragment>');
   };
   const kunciPenuh = `toon|${datar ? 1 : 0}|${malamkan ? 1 : 0}|${kunci}`;
   m.customProgramCacheKey = () => kunciPenuh;

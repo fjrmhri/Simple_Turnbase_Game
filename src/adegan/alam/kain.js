@@ -87,6 +87,8 @@ transformed.x+=q*.05*sin(uW*1.9+f0);`;
     kait: [(s) => {
       s.uniforms.uW = U.waktu;
       s.uniforms.uUkur = { value: new T.Vector2(w, h) };
+      s.uniforms.uTerangKain = U.terangKain;
+      s.fragmentShader = `uniform float uTerangKain;\n${sisipkan(s.fragmentShader, '#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*uTerangKain;\n#include <opaque_fragment>')}`;
       s.vertexShader = `uniform float uW;uniform vec2 uUkur;\n${sisipkan(s.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>\n${kode}`)}`;
     }],
   });

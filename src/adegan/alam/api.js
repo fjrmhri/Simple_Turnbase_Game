@@ -99,10 +99,17 @@ export function buatAliran(acak, n = 230) {
 /** Api Suluh: emas pucat, dibedakan jelas dari api naga yang jingga. */
 export function buatApiSuluh(acak, n = 46) {
   const butir = Array.from({ length: n }, () => ({ a: acak() * 6.28, f: acak(), r: acak.antara(0.5, 1.8) }));
-  const LAPIS = [['#e8963a', 0.98, 3.1, 1, 0, -0.1], ['#ffc65a', 0.86, 2.9, 1.15, 0, 0], ['#ffd87a', 0.6, 2.1, 1.3, 0.42, 0], ['#ffd87a', 0.56, 1.9, 1.3, -0.44, 0], ['#fff3c8', 0.5, 1.7, 1.7, 0.02, 0.25]];
+  const LAPIS = [['#f2a844', 0.94, 3.0, 1.05, 0.04, -0.12], ['#ffc65a', 0.86, 2.9, 1.15, 0, 0], ['#ffd87a', 0.6, 2.1, 1.3, 0.42, 0], ['#ffd87a', 0.56, 1.9, 1.3, -0.44, 0], ['#fff3c8', 0.5, 1.7, 1.7, 0.02, 0.25]];
   return (P, lampu, t, x, y, z, s, besar, { terang = 34, utama = true } = {}) => {
     if (besar <= 0.01) return;
     LAPIS.forEach(([w, r, h, k, dx, dz], i) => P.lidah.tambah(x + dx * s, y, z + dz * s, r * s, h * s, w, k, 0.13 + i * 0.17, besar));
+    // lidah kecil yang lepas ke atas supaya kobaran tidak tampak sebagai satu bongkah
+    for (let i = 0; i < 7; i += 1) {
+      const l = pecahan(t * 0.62 + i / 7);
+      const a = i * 2.4 + t * 0.7;
+      const r = (0.5 - 0.28 * l) * s;
+      P.lidah.tambah(x + Math.cos(a) * r, y + (0.5 + l * 2.5) * s, z + Math.sin(a) * r * 0.8, (0.3 - 0.12 * l) * s, (0.95 - 0.35 * l) * s, i % 2 ? '#ffc65a' : '#ffdf90', 1.25, i * 0.13, besar * Math.min(1, l * 5) * (1 - l) ** 0.6);
+    }
     P.percik.tambah(x, y + 1.1 * s, z, 7.5 * s * besar * (1 + 0.07 * kedip(t * 2.6, 3)), '#ffd070', 0.42);
     P.percik.tambah(x, y + 0.9 * s, z, 3.2 * s * besar * (1 + 0.09 * kedip(t * 3.1, 1)), '#ffe9b0', 0.42);
     for (const q of butir) {

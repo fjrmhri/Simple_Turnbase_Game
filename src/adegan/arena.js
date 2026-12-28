@@ -2,7 +2,7 @@ import * as T from 'three';
 import { NOISE, U, garis, polos, sisipkan, teksturBata, tekstur, toon } from './bahan.js';
 import { seragam } from './palet.js';
 import { buatApiSuluh } from './alam/api.js';
-import { lautanAwan, awanPadat } from './alam/awan.js';
+import { awanPadat, lautanAwan, papanKabut } from './alam/awan.js';
 import { candi } from './alam/candi.js';
 import { Kumpulan, W, bahanAlam, jadikanMesh, pasang, pengacak, putaran, sebar } from './alam/dasar.js';
 import { umbul } from './alam/kain.js';
@@ -238,5 +238,15 @@ export function bangunLangitMalam() {
   jauh.warnai([['#1d3a52', '#24485f'], ['#28506a', '#31607a'], ['#3c6a82', '#47788e']]);
   akar.add(jauh.akar);
   const gerak = [awanPadat(akar, acak, 12, [-3, 2], [-120, -60], '#a9c0d2', '#35557a', 2.3), awanPadat(akar, acak, 10, [-1.5, 1.5], [-52, -30], '#c4d6e2', '#466a90', 1.9), awanPadat(akar, acak, 5, [-3.4, -1.8], [-22, -12], '#c9d9e4', '#4c7096', 1.5)];
-  return { akar, acak, tik: (t) => { for (const g of gerak) g(t); } };
+  for (const [n, y, z, a, b, s] of [[9, [-2.5, 1.5], [-70, -48], '#b4c9da', '#3d6086', 2.1], [7, [-3, -0.6], [-34, -24], '#c4d6e2', '#466a90', 1.7]]) {
+    const kiri = new T.Group();
+    kiri.position.x = -26;
+    akar.add(kiri);
+    gerak.push(awanPadat(kiri, acak, n, y, z, a, b, s));
+  }
+  // awan tipis yang melintas di depan dan di belakang naga
+  const d = Array.from({ length: 16 }, (_, i) => { const z = i < 9 ? acak.antara(-78, -40) : acak.antara(-26, -9); const l = acak.antara(9, 20) * (0.35 + -z / 60); return { x: acak.antara(-0.55, 0.62) * (18 - z), y: 6 + acak.antara(-3, 6.5) * (0.4 + -z / 55), z, l, t: l * acak.antara(0.13, 0.2), op: acak.antara(0.3, 0.55), a: 0.25, k: 1.15, laju: 0.25 + 8 / -z }; });
+  const tipis = papanKabut(acak, d, { warnaA: { value: new T.Color('#7f9bb8') }, warnaB: { value: new T.Color('#3f5f80') } });
+  akar.add(tipis.mesh);
+  return { akar, acak, tik: (t) => { for (const g of gerak) g(t); tipis.tik(t - 20); } };
 }

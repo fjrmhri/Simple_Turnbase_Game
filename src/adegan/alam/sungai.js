@@ -28,7 +28,7 @@ export function sungai(sg, resolusi = 1) {
     a0, a0m, a1, a1m, a2, a2m, bs, bsm, lg, lgm,
     uP: { value: Array.from({ length: API_MAKS }, () => new T.Vector3(99, 99, 0)) },
     uA: { value: W('#ff8a34') },
-    uPantul: { value: 0.62 },
+    uPantul: { value: 0.5 },
   };
   const air = new Reflector(g, {
     textureWidth: Math.round(1280 * resolusi), textureHeight: Math.round(720 * resolusi), clipBias: 0.02, multisample: 4,
@@ -47,7 +47,7 @@ vec2 riak=vec2((r1-.5)*.075+(r2-.5)*.03,(r2-.5)*.05+.012*sin(vW.z*5.-uW*2.6+r1*6
 vec3 cermin=texture2D(tDiffuse,vR.xy/vR.w+riak*(.35+.65*smoothstep(4.,30.,vZ))).rgb;
 float kuat=uPantul*smoothstep(.0,.3,dl)*(.30+.70*pow(1.-hadap,1.6));
 k=mix(k,lgt,clamp(fr*.42*(.7+.6*r1),0.,.4)*(1.-.6*uPantul));
-k=mix(k,cermin*mix(vec3(.80,.93,.92),vec3(.86,.94,1.),uGelap),kuat);
+k=mix(k,cermin*mix(vec3(1.02,1.12,1.10),vec3(.86,.94,1.),uGelap)+mix(vec3(.03,.045,.045),vec3(0.),uGelap),kuat);
 float pt=smoothstep(.60,.63,r1)*.24+smoothstep(.40,.375,r2)*-.10;k+=pt*mix(vec3(.30,.36,.33),vec3(.12,.18,.2),uGelap);
 vec2 cv=vor(vec2(vD*1.5+.25*sin(uW*.8+vW.z),vW.z*1.05-uW*.55)+.35*r1);float jr=1.-smoothstep(.03,.085,cv.y-cv.x);k=mix(k,buih,jr*.11*smoothstep(-.02,.2,dl)*(1.-smoothstep(14.,38.,vZ)));
 float gr=.055+.03*sin(uW*1.3+vW.z*1.7+nb*6.)+.03*vn(vW.xz*6.+uW*.4);float bu=1.-smoothstep(gr,gr+.012,dl);float g2=smoothstep(.02,.0,abs(dl-(.15+.05*sin(uW*.9+vW.z*.8+nb*5.)))-.012*vn(vW.xz*5.));k=mix(k,buih,max(bu*.92,g2*.6));
