@@ -3,11 +3,13 @@ import { TINGKAT } from '../adegan/kualitas.js';
 import { keTarung } from '../alur.js';
 import { alurCerita } from '../cerita/alurCerita.js';
 import { ukuran } from '../ukur.js';
+import { daftarRinci } from '../ukurRinci.js';
+import { dunia } from '../adegan/dunia.js';
 import { gudang, useGudang } from '../gudang.js';
 
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
-const [LAMA_SIAP, LAMA_UKUR] = [4000, 7000];
-/** Mengukur keempat tingkat bergantian pada giliran tokoh yang sama, lalu mengembalikan tingkat semula. */
+const [LAMA_SIAP, LAMA_UKUR, LAMA_COBA] = [4000, 7000, 1600];
+/** Mengukur keempat tingkat bergantian pada giliran tokoh yang sama, lalu mematikan satu hal demi satu pada tingkat Tinggi untuk mencari yang paling berat. */
 async function ujiSemua(kabari) {
   if (gudang().layar !== 'tarung') { kabari('Membuka pertarungan…'); keTarung(); }
   while (gudang().layar !== 'tarung' || gudang().tahap !== 'pilihAksi') await tidur(300);
@@ -20,6 +22,24 @@ async function ujiSemua(kabari) {
     await tidur(LAMA_SIAP);
     ukuran.tahan(false);
     await tidur(LAMA_UKUR);
+  }
+  if (ukuran.adaGpu()) {
+    ukuran.tahan(true);
+    gudang().atur({ kualitas: 'tinggi' });
+    await tidur(LAMA_SIAP);
+    const daftar = daftarRinci(dunia.renderer);
+    for (const [i, [nama, matikan]] of daftar.entries()) {
+      kabari(`Uji rinci (${i + 1} dari ${daftar.length}): ${nama}`);
+      const pulihkan = matikan();
+      await tidur(300);
+      ukuran.percobaan(nama);
+      ukuran.tahan(false);
+      await tidur(LAMA_COBA);
+      ukuran.tahan(true);
+      pulihkan();
+      await tidur(200);
+      ukuran.percobaan(null);
+    }
   }
   ukuran.tahan(true);
   gudang().atur({ kualitas: semula });
@@ -54,7 +74,7 @@ export function PanelUkur() {
       <pre ref={el}>Mengukur…</pre>
       {uji && <p role="status">{uji}</p>}
       <div>
-        <button type="button" className="on" disabled={sibuk} onClick={mulaiUji}>Uji 4 tingkat (45 detik)</button>
+        <button type="button" className="on" disabled={sibuk} onClick={mulaiUji}>Uji lengkap (90 detik)</button>
         {TINGKAT.map((k) => <button type="button" key={k} disabled={sibuk} className={k === kualitas ? 'on' : ''} onClick={() => { gudang().atur({ kualitas: k }); ukuran.ulang(); }}>{k}</button>)}
         <button type="button" onClick={() => ukuran.ulang()}>Ulang</button>
         <button type="button" onClick={salin}>{pesan}</button>

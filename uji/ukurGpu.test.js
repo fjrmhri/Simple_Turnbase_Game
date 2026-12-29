@@ -27,3 +27,11 @@ test('waktu GPU dipisah per tahap tanpa kueri bertumpuk', () => {
   g.mulai(''); benda.render(); g.selesai();
   expect(g.ringkas('rendah')).toBe(null);
 });
+test('mode utuh memakai satu kueri untuk seluruh frame', () => {
+  const { renderer, kerja } = tiruan();
+  const benda = { render: () => { renderer.shadowMap.render([{ isPointLight: true }, {}]); kerja(7); } };
+  const g = buatUkurGpu(renderer, [['benda', benda]]);
+  g.utuh(true);
+  for (let i = 0; i < 10; i += 1) { g.mulai('naga'); benda.render(); g.selesai(); }
+  expect(g.ringkas('naga')).toEqual([['utuh', 14]]);
+});

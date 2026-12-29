@@ -8,6 +8,7 @@ function buatUkuran() {
   let renderer = null;
   let gpu = null;
   let ditahan = false;
+  let rinci = null; // { nama, hasil: [[nama, ms]] } selama dan sesudah uji rinci
   let kunci = '';
   let lalu = null;
   const data = new Map();
@@ -17,10 +18,17 @@ function buatUkuran() {
     pasangGpu(tahap) { gpu = buatUkurGpu(renderer, tahap); },
     /** Menghentikan pencatatan sementara, misalnya selama shader dikompilasi sesudah kualitas berganti. */
     tahan(ya) { ditahan = ya; lalu = null; },
-    mulai(bagian) { gpu?.mulai(ditahan ? '' : bagian); },
+    mulai(bagian) { gpu?.mulai(ditahan ? '' : rinci?.nama ?? bagian); },
+    adaGpu: () => !!gpu,
+    /** Mengukur waktu GPU seluruh frame selama satu percobaan; tanpa nama berarti selesai. */
+    percobaan(nama) {
+      if (rinci?.nama) { const [[, ms] = []] = gpu.ringkas(rinci.nama) ?? []; if (ms !== undefined) rinci.hasil.push([rinci.nama, ms]); }
+      rinci = { nama: nama ?? null, hasil: rinci?.hasil ?? [] };
+      gpu.utuh(!!nama);
+    },
     catat(kini, bagian) {
       gpu?.selesai();
-      if (ditahan) return;
+      if (ditahan || rinci?.nama) return;
       if (lalu !== null) {
         const ms = kini - lalu;
         if (ms < 1000) {
@@ -36,7 +44,7 @@ function buatUkuran() {
       }
       lalu = kini;
     },
-    ulang() { data.clear(); gpu?.ulang(); lalu = null; },
+    ulang() { data.clear(); rinci = null; gpu?.ulang(); lalu = null; },
     teks(g) {
       const d = data.get(kunci);
       if (!d) return 'Mengukur…';
@@ -50,8 +58,10 @@ function buatUkuran() {
       const x = gl.getExtension('WEBGL_debug_renderer_info');
       const kepala = [`Kampar Clash 3D, hasil ukur ${new Date().toISOString()}`, `GPU: ${x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'tidak diketahui'}`, `Browser: ${navigator.userAgent}`, `Kanvas: ${renderer.domElement.width}x${renderer.domElement.height}, DPR ${window.devicePixelRatio}`, '', 'bagian | frame | lama (dtk) | p50 | p95 | p99 | draw call maks | segitiga maks'];
       const baris = [...data].map(([k, d]) => { const u = [...d.ms].sort((a, b) => a - b); return [k, d.ms.length, ((d.akhir - d.mulai) / 1000).toFixed(0), ...[50, 95, 99].map((p) => persentil(u, p).toFixed(1)), d.panggil, d.segitiga].join(' | '); });
+      const dasar = rinci?.hasil[0]?.[1];
+      const uraian = dasar ? ['', 'uji rinci pada Tinggi: waktu GPU seluruh frame (ms) bila satu hal dimatikan', ...rinci.hasil.map(([n, ms], i) => (i ? `${n}: ${ms.toFixed(1)} (${(ms - dasar).toFixed(1)})` : `${n}: ${ms.toFixed(1)}`))] : [];
       const waktuGpu = [...data.keys()].map((k) => [k, gpu?.ringkas(k)]).filter(([, r]) => r).map(([k, r]) => `${k}: total ${r.reduce((a, [, ms]) => a + ms, 0).toFixed(1)} | ${r.map(([n, ms]) => `${n} ${ms.toFixed(1)}`).join(' | ')}`);
-      return [...kepala, ...baris, '', gpu ? 'waktu GPU per tahap (ms, median)' : 'waktu GPU: tidak disediakan browser ini', ...waktuGpu].join('\n');
+      return [...kepala, ...baris, '', gpu ? 'waktu GPU per tahap (ms, median)' : 'waktu GPU: tidak disediakan browser ini', ...waktuGpu, ...uraian].join('\n');
     },
   };
 }

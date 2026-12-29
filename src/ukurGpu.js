@@ -12,15 +12,16 @@ export function buatUkurGpu(renderer, tahap) {
   let berjalan = false;
   let bingkaiKe = 0;
   let mengukur = false;
+  let utuh = false; // satu kueri untuk seluruh frame, tanpa pembagian tahap
   const tutup = () => { if (berjalan) { gl.endQuery(x.TIME_ELAPSED_EXT); berjalan = false; } };
-  const tanda = (nama) => {
-    if (!mengukur) return;
+  const buka = (nama) => {
     tutup();
     const q = gl.createQuery();
     gl.beginQuery(x.TIME_ELAPSED_EXT, q);
     berjalan = true;
     tunggu.push({ q, nama, kunci, bingkai: bingkaiKe });
   };
+  const tanda = (nama) => { if (mengukur && !utuh) buka(nama); };
   const panen = () => {
     if (gl.getParameter(x.GPU_DISJOINT_EXT)) { for (const t of tunggu) gl.deleteQuery(t.q); tunggu.length = 0; return; }
     while (tunggu.length && gl.getQueryParameter(tunggu[0].q, gl.QUERY_RESULT_AVAILABLE)) {
@@ -50,7 +51,8 @@ export function buatUkurGpu(renderer, tahap) {
     tanda('benda');
   };
   return {
-    mulai(k) { bingkaiKe += 1; kunci = k; mengukur = !!k && bingkaiKe % SELANG === 0; },
+    utuh(ya) { utuh = ya; },
+    mulai(k) { bingkaiKe += 1; kunci = k; mengukur = !!k && bingkaiKe % (utuh ? 2 : SELANG) === 0; if (mengukur && utuh) buka('utuh'); },
     selesai() { tutup(); mengukur = false; if (tunggu.length) panen(); },
     ulang() { data.clear(); },
     /** Median waktu tiap tahap dalam milidetik untuk satu kunci. */
