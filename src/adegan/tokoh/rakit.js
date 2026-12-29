@@ -46,7 +46,7 @@ const kaitTokoh = (u) => (s) => {
   s.fragmentShader = sisipkan(s.fragmentShader, '#include <color_fragment>', `#include <color_fragment>
 if(vJ.z>.5){float h=1.-vJ.y;float tr=1.-abs(fract(vJ.x*7.)-.5)*2.;float isi=1.-abs(fract(vJ.x*7.)-.5)*3.6;if((h>.055&&h<.055+.17*tr&&!(h>.07&&h<.07+.085*isi))||(h>.018&&h<.040)||(vJ.x<.028||vJ.x>.972))diffuseColor.rgb=vec3(.95,.62,.16);}`);
   s.fragmentShader = sisipkan(s.fragmentShader, '#include <opaque_fragment>', `
-if(vN2.x>.5)outgoingLight=vColor.rgb;outgoingLight+=uTepi*vN2.y*uKuatTepi*smoothstep(.58,.72,rm)*(.35+.65*smoothstep(-.3,.7,normal.y));
+if(vN2.x>.5)outgoingLight=vColor.rgb;outgoingLight+=uTepi*vN2.y*uKuatTepi*smoothstep(.62,.9,rm)*.8*(.35+.65*smoothstep(-.3,.7,nTepi.y));
 outgoingLight+=uAuraWarna*uAura*(.12+.9*smoothstep(.42,.8,rm));outgoingLight=mix(outgoingLight,uKenaWarna,uKena);outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.3,.6,.1)))*.6,uRedup);
 #include <opaque_fragment>`);
 };

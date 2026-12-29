@@ -6,7 +6,7 @@ export function Tulisan() {
   const k = useGudang((s) => s.kalimat);
   return (
     <>
-      {t && <div key={t.k} className={`tulisan ${t.jenis}`} style={t.warna ? { '--w': t.warna } : undefined} role="status"><b>{t.isi}</b>{t.anak && <span>{t.anak}</span>}</div>}
+      {t && <div key={t.k} className={`tulisan ${t.jenis}`} style={{ '--w': t.warna ?? undefined, '--x': t.x ? `${t.x}%` : undefined, '--y': t.y ? `${t.y}%` : undefined }} role="status"><b>{t.isi}</b>{t.anak && <span>{t.anak}</span>}</div>}
       {k && <div key={k.k} className="kalimat" role="status"><b>{k.oleh}</b><span>{k.isi}</span></div>}
     </>
   );

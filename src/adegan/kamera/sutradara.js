@@ -22,7 +22,7 @@ function buatSutradara() {
   let tujuan = null;
   let geser = null; // { t, lama, lengkung }
   const parallax = buatParallax();
-  const guncang = { v: 0, hentak: 0 };
+  const guncang = { v: 0, hentak: 0, dorong: 0 };
   const isi = {
     kini, parallax, guncang, goyang: 1, lebar: false, condong: V(), condongKini: V(),
     salin: (p) => ({ pos: p.pos.clone(), tatap: p.tatap.clone(), fov: p.fov, guling: p.guling ?? 0 }),
@@ -47,7 +47,9 @@ function buatSutradara() {
     /** Mengikuti titik yang bergerak saat serangan tokoh. */
     ikuti(f) { isi.pengikut = f; },
     hentak(v) { guncang.hentak = Math.max(guncang.hentak, v); },
-    tenangkan() { guncang.hentak = 0; guncang.v = 0; },
+    /** Dorongan singkat: sudut pandang menyempit beberapa derajat lalu kembali. */
+    dorong(v) { guncang.dorong = Math.max(guncang.dorong, v); },
+    tenangkan() { guncang.hentak = 0; guncang.v = 0; guncang.dorong = 0; },
     pengikut: null,
   };
 
@@ -70,6 +72,7 @@ function buatSutradara() {
     const p = parallax.langkah(dt, pengaturan);
     const kuatGuncang = KEKUATAN[pengaturan.guncangan];
     guncang.hentak *= Math.exp(-dt * 7);
+    guncang.dorong *= Math.exp(-dt * 9);
     const g = (guncang.v + guncang.hentak) * kuatGuncang;
     const y = isi.goyang * (pengaturan.guncangan === 'mati' && isi.lebar ? 0 : 1);
     kamera.position.copy(kini.pos);
@@ -98,7 +101,7 @@ function buatSutradara() {
       kamera.quaternion.slerp(q, 0.35);
     }
     kamera.rotateZ(kini.guling + (isi.lebar ? y * 0.006 * ns(t * 0.6, 6) : 0) + g * 0.12 * ns(t * 14, 9));
-    let fov = kini.fov;
+    let fov = kini.fov - guncang.dorong * kuatGuncang;
     if (isi.lebar && kamera.aspect < NISBAH_CERITA) fov = T.MathUtils.radToDeg(2 * Math.atan((Math.tan(T.MathUtils.degToRad(fov / 2)) * NISBAH_CERITA) / kamera.aspect));
     if (parameter.kamera) {
       const [a, b, c, d, e, f, z] = parameter.kamera;

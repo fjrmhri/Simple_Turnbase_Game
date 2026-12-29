@@ -173,6 +173,13 @@ export function buatPeranNaga() {
         return { ky: 1.1 * r, arahY: 0.5 * r, rahang: 0.6 * r, bx: 0.7 * Math.sin(t * 8) * Math.exp(-t * 2.4), miring: 0.2 * Math.sin(t * 9) * Math.exp(-t * 2.2), bz: -0.6 * r, sayapB: 0.3 * r, getar: 0.04 * r, tenang: -0.7 * r, mulut: 0.4 * r };
       });
     },
+    /** Terhuyung setelah seluruh pukulannya ditangkis; tidak ada bagian yang patah. */
+    hancurRingan() {
+      isi.lapisan(1.6, (t) => {
+        const r = lunak(t / 0.16) * (1 - lunak((t - 0.9) / 0.65));
+        return { ky: 0.8 * r, kz: -1.2 * r, arahY: 0.4 * r, bx: 0.5 * Math.sin(t * 9) * Math.exp(-t * 2.4), miring: 0.18 * Math.sin(t * 9) * Math.exp(-t * 2.2), bz: -0.9 * r, rahang: 0.35 * r, sayapB: 0.26 * r, tenang: -0.7 * r };
+      });
+    },
     jatuh() { st.rebah = [rebahPada(kini()), 1, kini()]; },
     bangkit() { st.rebah = [rebahPada(kini()), 0, kini()]; },
     segeraRebah(ya) { st.rebah = [ya ? 1 : 0, ya ? 1 : 0, -9]; },

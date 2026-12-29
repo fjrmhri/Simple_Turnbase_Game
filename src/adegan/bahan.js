@@ -56,16 +56,18 @@ export function toon({ kunci = '', rim = 0.55, datar = false, malamkan = false, 
     s.fragmentShader = `uniform vec3 uTepi,uCorak,uWarnaSiluet;uniform float uKuatTepi,uRim,uGelap,uSiluet;\n${GLSL_GELAP}${s.fragmentShader}`;
     if (datar) {
       s.fragmentShader = sisipkan(s.fragmentShader, '#include <normal_fragment_maps>',
-        '#include <normal_fragment_maps>\nnormal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal*=sign(dot(normal,normalize(vViewPosition)));');
+        // bidang yang dilihat tepat dari sisinya menghasilkan silang nol; tanpa penjaga, pembagian nol itu menjadi NaN dan bloom menyebarkannya ke seluruh layar
+        '#include <normal_fragment_maps>\nvec3 nBidang=cross(dFdx(vViewPosition),dFdy(vViewPosition));float pBidang=dot(nBidang,nBidang);normal=pBidang>1e-26?nBidang*inversesqrt(pBidang):normalize(vNormal);if(dot(normal,vViewPosition)<0.)normal=-normal;');
     }
     if (malamkan) {
       s.fragmentShader = sisipkan(s.fragmentShader, '#include <normal_fragment_begin>', 'diffuseColor.rgb=malam(diffuseColor.rgb,uGelap)*uCorak;\n#include <normal_fragment_begin>');
     }
     s.fragmentShader = sisipkan(s.fragmentShader, '#include <opaque_fragment>',
-      `float rm=1.-saturate(dot(normalize(vViewPosition),normal));outgoingLight+=uTepi*uRim*uKuatTepi*smoothstep(.58,.72,rm)*(.35+.65*smoothstep(-.3,.7,normal.y));
+      // cahaya tepi dihitung dari normal halus; bila memakai normal bidang, satu poligon penuh ikut memucat
+      `vec3 nTepi=normalize(vNormal);float rm=1.-abs(dot(normalize(vViewPosition),nTepi));outgoingLight+=mix(uTepi,uTepi*diffuseColor.rgb*3.2,.65)*uRim*uKuatTepi*.75*smoothstep(.66,.94,rm)*(.35+.65*smoothstep(-.3,.7,nTepi.y));
 #include <opaque_fragment>`);
     for (const k of kait) k(s);
-    s.fragmentShader = sisipkan(s.fragmentShader, '#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,uWarnaSiluet,uSiluet);\n#include <opaque_fragment>');
+    s.fragmentShader = sisipkan(s.fragmentShader, '#include <opaque_fragment>', 'outgoingLight=clamp(mix(outgoingLight,uWarnaSiluet,uSiluet),vec3(0.),vec3(24.));\n#include <opaque_fragment>');
   };
   const kunciPenuh = `toon|${datar ? 1 : 0}|${malamkan ? 1 : 0}|${kunci}`;
   m.customProgramCacheKey = () => kunciPenuh;

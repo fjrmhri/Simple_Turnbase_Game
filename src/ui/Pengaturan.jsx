@@ -3,6 +3,7 @@ import { audio } from '../audio/pemutar.js';
 import { gudang, ubah, useGudang } from '../gudang.js';
 import { Tombol, panahMenu } from './Tombol.jsx';
 
+const NYALA = [[true, 'Nyala'], [false, 'Mati']];
 const KUAT = [['mati', 'Mati'], ['setengah', 'Setengah'], ['penuh', 'Penuh']];
 
 function Pilihan({ nama, kunci, daftar, nilai, catatan }) {
@@ -21,7 +22,7 @@ function Pilihan({ nama, kunci, daftar, nilai, catatan }) {
     <div className="baris">
       <span id={`p-${kunci}`}>{nama}{catatan && <small>{catatan}</small>}</span>
       <div className="pilihan" role="radiogroup" aria-labelledby={`p-${kunci}`} onKeyDown={geser}>
-        {daftar.map(([v, t]) => <button type="button" role="radio" key={v} aria-checked={v === nilai} tabIndex={v === nilai ? 0 : -1} className={v === nilai ? 'on' : ''} onClick={() => { gudang().atur({ [kunci]: v }); audio.bunyikan('ui-pilih'); }}>{t}</button>)}
+        {daftar.map(([v, t]) => <button type="button" role="radio" key={String(v)} aria-checked={v === nilai} tabIndex={v === nilai ? 0 : -1} className={v === nilai ? 'on' : ''} onClick={() => { gudang().atur({ [kunci]: v }); audio.bunyikan('ui-pilih'); }}>{t}</button>)}
       </div>
     </div>
   );
@@ -43,10 +44,12 @@ export function Pengaturan() {
         <Geser nama="Volume musik" kunci="musik" nilai={p.musik} />
         <Geser nama="Volume efek dan suasana" kunci="efek" nilai={p.efek} />
         <Pilihan nama="Jendela tangkis" kunci="jendela" nilai={p.jendela} daftar={[[1, 'Normal'], [1.5, '1,5x'], [2, '2x']]} />
+        <Pilihan nama="Cincin penunjuk tangkis" kunci="penunjuk" nilai={p.penunjuk} daftar={NYALA} />
         <Pilihan nama="Parallax" kunci="parallax" nilai={p.parallax} daftar={KUAT} />
         <Pilihan nama="Guncangan kamera" kunci="guncangan" nilai={p.guncangan} daftar={KUAT} />
         <Pilihan nama="Kualitas grafis" kunci="kualitas" nilai={p.kualitas} daftar={TINGKAT.map((k) => [k, KUALITAS[k].nama])} />
         <Pilihan nama="Ukuran teks" kunci="teks" nilai={p.teks} daftar={[[100, '100%'], [115, '115%'], [130, '130%']]} />
+        <Pilihan nama="Pengukur FPS" kunci="fps" nilai={p.fps} daftar={NYALA} />
         <nav><Tombol utama batal autoFocus onClick={tutup}>Kembali</Tombol></nav>
       </div>
     </div>

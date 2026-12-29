@@ -1,6 +1,6 @@
 const KUNCI = 'kampar-clash-3d';
-export const BAWAAN = { musik: 80, efek: 80, jendela: 1, parallax: 'penuh', guncangan: 'penuh', kualitas: 'megah', teks: 100, sudahMain: false, sudahCerita: false, petunjuk: {}, jurusDilihat: {} };
-const BOLEH = { jendela: [1, 1.5, 2], parallax: ['mati', 'setengah', 'penuh'], guncangan: ['mati', 'setengah', 'penuh'], kualitas: ['rendah', 'sedang', 'tinggi', 'megah'], teks: [100, 115, 130] };
+export const BAWAAN = { musik: 80, efek: 80, jendela: 1, parallax: 'penuh', guncangan: 'penuh', kualitas: 'megah', teks: 100, fps: true, penunjuk: true, sudahMain: false, sudahCerita: false, petunjuk: {}, jurusDilihat: {} };
+const BOLEH = { jendela: [1, 1.5, 2], parallax: ['mati', 'setengah', 'penuh'], guncangan: ['mati', 'setengah', 'penuh'], kualitas: ['rendah', 'sedang', 'tinggi', 'megah'], teks: [100, 115, 130], fps: [true, false], penunjuk: [true, false] };
 export const KEKUATAN = { mati: 0, setengah: 0.5, penuh: 1 };
 
 export const gerakDikurangi = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;

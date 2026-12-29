@@ -9,7 +9,7 @@ import { WILAYAH } from './peranNaga.js';
 import { tarung } from './tarung.js';
 
 // seluruh tim terlihat dari belakang saat memilih rekan
-const POSE_REKAN = { pos: new Vector3(-0.2, 4, 12.6), tatap: new Vector3(0.1, 1.7, 1.2), fov: 50 };
+const POSE_REKAN = { pos: new Vector3(1.6, 4.6, 15), tatap: new Vector3(2, 1.7, 1.2), fov: 45 };
 
 /** Empat tombol aksi tokoh yang sedang mendapat giliran beserta alasan bila redup. */
 export function daftarTombol(p) {
@@ -24,7 +24,7 @@ export function daftarTombol(p) {
     return { id: j.id, nama: j.nama, biaya: j.energi ? `${j.energi} Energi` : '+1 Energi', alasan, jurus: j };
   });
   const bisaOper = p.ekstra && punyaTambahan() && penerimaOper(p).length > 0;
-  return [...jurus, { id: 'oper', nama: 'Oper giliran', biaya: '', alasan: bisaOper ? null : 'Butuh aksi tambahan' }];
+  return [...jurus, { id: 'oper', nama: 'Oper giliran', biaya: '', alasan: bisaOper ? null : 'Perlu aksi tambahan' }];
 }
 const punyaTambahan = () => tarung.mesin?.lihat()?.status === 'aksiTambahan';
 const penerimaOper = (p) => NAMA_TOKOH.filter((n) => n !== p.giliran && p.tokoh[n].hp > 0 && !p.tokoh[n].bungkam);
