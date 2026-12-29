@@ -20,6 +20,7 @@ import { JURUS, gerakkan, hentikanGerakan, langkahGerakan, serempak, siaga, titi
 import { lajuLambat, nyataUntuk, PULIH_LAMBAT } from './lambat.js';
 import { bersihkanEfek, buatCincinGiliran, buatCincinTangkis, buatPerisaiTim, cincin, debu, efek, kilat, percikan, retakLantai, sabitCakar, serpihan } from './efek.js';
 import { buatPeran } from './peran.js';
+import { PIJAK } from './ayunan.js';
 import { PULIH, WILAYAH, buatPeranNaga, waktuKena } from './peranNaga.js';
 import { kelompokkan, namaBagian, tampilDari, terapkanTampil } from './tampil.js';
 
@@ -547,6 +548,7 @@ function buatTarung() {
       const q = p.clone().addScaledVector(arah, 0.75);
       if (e.cara === 'tangkis') {
         o.putar('Block_Hit', { sekali: true, pudar: 0.05 });
+        o.lentur.mainkan(PIJAK.menahan);
         // tokoh membeku 60 ms di atas gerak lambat
         o.beku = 0.06;
         cincin(q, { hadap: arah, warna: '#bfe9ff', dari: 0.5, ke: 1.5, lama: 0.45, tebal: 0.055, kuat: 3 });
@@ -569,7 +571,7 @@ function buatTarung() {
     const p = o.akar.position.clone().add(V(0, 1.2, 0));
     if (!serangan.dicatat.has(e.pukulan)) { serangan.dicatat.add(e.pukulan); audio.bunyikan('tahan-kena'); sentuh.merah = 1; }
     angka.tambah({ teks: String(e.jumlah), titik: p.clone().add(V(0, 1, 0)), kelas: 'sakit' });
-    if (e.hp > 0) o.putar('Hit_A', { sekali: true, pudar: 0.05 });
+    if (e.hp > 0) { o.putar('Hit_A', { sekali: true, pudar: 0.05 }); o.lentur.mainkan(PIJAK.tersentak); }
     o.u.uKenaWarna.value.set('#ff4a30').multiplyScalar(1.6);
     efek(0.22, (u) => { o.u.uKena.value = 0.75 * (1 - u); }, { selesai: () => { o.u.uKena.value = 0; } });
     percikan(p, { n: 18, laju: 5, warna: ['#ff7a4a', '#ffd890'], lama: 0.4 });
@@ -858,6 +860,7 @@ function buatTarung() {
         o.sandang(false);
         o.hilang = false;
         o.pegang = null;
+        o.lemaskan();
         o.bertarung = true;
         o.u.uRedup.value = hidup ? 0 : 0.75;
         o.u.uKena.value = o.u.uAura.value = 0;
@@ -888,6 +891,7 @@ function buatTarung() {
       peran.kosongkan();
       if (pokok) pusatkan(null);
       atasiPenyerang(null);
+      for (const o of Object.values(dunia.tokoh)) o.lemaskan();
       hentikanGerakan();
       bersihkanEfek();
       if (serangan) bersihkanSerangan();

@@ -97,31 +97,49 @@ export function serpihan(p, { n = 16, warna = ['#26977f', '#186e6c'], besar = 0.
   });
 }
 
-/** Jejak senjata: pita dari 12 posisi terakhir ujung bilah yang memudar dalam 200 ms. */
+/**
+ * Jejak senjata: sabit tipis dari lintasan ujung bilah dalam 200 ms terakhir. Titik antarframe dihaluskan dengan kurva,
+ * jadi ayunan cepat tetap membentuk busur bulat, bukan patahan. Terang di tepi luar dan menghilang ke arah gagang.
+ */
 export function jejak(ambilUjung, ambilPangkal, warna, lama, { umur = 0.2, kuat = 2.2 } = {}) {
-  const N = 12;
+  const N = 40;
   const g = new T.BufferGeometry();
-  const pos = new Float32Array(N * 2 * 3);
-  const col = new Float32Array(N * 2 * 3);
+  const pos = new Float32Array(N * 3 * 3);
+  const col = new Float32Array(N * 3 * 3);
   g.setAttribute('position', new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage));
   g.setAttribute('color', new T.BufferAttribute(col, 3).setUsage(T.DynamicDrawUsage));
   const ix = [];
-  for (let i = 0; i < N - 1; i += 1) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  for (let i = 0; i < N - 1; i += 1) for (const k of [0, 1]) { const a = i * 3 + k; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
   g.setIndex(ix);
   const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false }));
   m.frustumCulled = false;
   const lepas = tambahBenda(m);
   const c = W(warna).multiplyScalar(kuat);
   const riwayat = [];
+  const [a, b, d] = [V(), V(), V()];
+  const kurva = (kunci, i, u, keluar) => {
+    const q = (n) => riwayat[Math.min(riwayat.length - 1, Math.max(0, n))][kunci];
+    const [p0, p1, p2, p3] = [q(i - 1), q(i), q(i + 1), q(i + 2)];
+    const [u2, u3] = [u * u, u * u * u];
+    return keluar.set(0, 0, 0).addScaledVector(p0, -0.5 * u3 + u2 - 0.5 * u).addScaledVector(p1, 1.5 * u3 - 2.5 * u2 + 1).addScaledVector(p2, -1.5 * u3 + 2 * u2 + 0.5 * u).addScaledVector(p3, 0.5 * u3 - 0.5 * u2);
+  };
   efek(lama + umur, (u, t) => {
     if (t < lama) riwayat.unshift({ a: ambilUjung(V()), b: ambilPangkal(V()), t });
-    while (riwayat.length > N || (riwayat.length && t - riwayat.at(-1).t > umur)) riwayat.pop();
+    while (riwayat.length && t - riwayat.at(-1).t > umur) riwayat.pop();
+    m.visible = riwayat.length > 1;
+    if (!m.visible) return;
     for (let i = 0; i < N; i += 1) {
-      const r = riwayat[Math.min(i, riwayat.length - 1)];
-      if (!r) { col.fill(0); break; }
-      pos.set([r.a.x, r.a.y, r.a.z, r.b.x, r.b.y, r.b.z], i * 6);
-      const k = i < riwayat.length ? Math.max(0, 1 - (t - r.t) / umur) ** 1.4 : 0;
-      col.set([c.r * k, c.g * k, c.b * k, c.r * k * 0.25, c.g * k * 0.25, c.b * k * 0.25], i * 6);
+      const x = (i / (N - 1)) * (riwayat.length - 1);
+      const n = Math.min(riwayat.length - 2, Math.floor(x));
+      kurva('a', n, x - n, a);
+      kurva('b', n, x - n, b);
+      const k = Math.max(0, 1 - (t - lerp(riwayat[n].t, riwayat[n + 1].t, x - n)) / umur);
+      // makin tua makin tipis: tepi dalam mendekati tepi luar
+      d.lerpVectors(a, b, 0.62 * k ** 0.8);
+      b.lerpVectors(a, d, 0.28);
+      pos.set([a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z], i * 9);
+      const h = k ** 1.5;
+      col.set([c.r * h, c.g * h, c.b * h, c.r * h * 0.42, c.g * h * 0.42, c.b * h * 0.42, 0, 0, 0], i * 9);
     }
     g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true;
   }, { selesai: lepas });

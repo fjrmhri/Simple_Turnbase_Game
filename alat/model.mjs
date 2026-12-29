@@ -21,6 +21,8 @@ const KLIP = ['Idle', 'Blocking', '1H_Melee_Attack_Slice_Diagonal', '1H_Melee_At
   'Jump_Full_Short', 'Spellcast_Shoot', 'Spellcasting', 'Spellcast_Long', 'Spellcast_Raise', 'Block_Attack', 'Block', 'Block_Hit',
   'Dodge_Backward', 'Hit_A', 'Interact', 'Cheer', 'Death_A', 'Running_A', 'Running_B', 'Walking_A', 'Walking_Backwards', 'PickUp'];
 const KLIP_WARGA = [...KLIP, 'Lie_Idle', 'Lie_StandUp', 'Walking_B', 'Use_Item'];
+// hanya keempat tokoh yang bertarung; warga tidak memerlukannya
+const KLIP_TARUNG = [...KLIP, 'Jump_Start', 'Jump_Idle'];
 const BAGIAN = [[/_Head/, 0], [/_Body/, 1], [/_Arm/, 2], [/_Leg/, 3], [/_Hat/, 4]];
 const PINGGUL_NAIK = 0.34;
 
@@ -133,7 +135,7 @@ async function siapkan(io, nama, { asal, buang }) {
     .setMaterial(d.createMaterial('badan').setRoughnessFactor(1).setMetallicFactor(0));
   adegan.addChild(d.createNode('Badan').setMesh(d.createMesh('Badan').addPrimitive(prim)).setSkin(kulitBaru));
 
-  const dipakai = nama === 'warga' ? KLIP_WARGA : KLIP;
+  const dipakai = nama === 'warga' ? KLIP_WARGA : KLIP_TARUNG;
   for (const klip of dipakai) {
     const a = akar.listAnimations().find((x) => x.getName() === klip);
     if (!a) throw new Error(`${asal}: klip ${klip} tidak ada`);

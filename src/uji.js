@@ -9,6 +9,7 @@ import { KALAH, PEMBUKA, PENUTUP } from './cerita/adegan.js';
 import { judul } from './cerita/judul.js';
 import { pemutar } from './cerita/pemutar.js';
 import { pilihan } from './koreografi/pilihan.js';
+import { titikBagian } from './koreografi/jurus.js';
 import { tarung } from './koreografi/tarung.js';
 import { gudang, ubah } from './gudang.js';
 import { bacaParameter, parameter } from './parameter.js';
@@ -145,7 +146,7 @@ function pikselRusak(l = 1024, t = 640) {
 }
 if (globalThis.window) {
   window.UJI = {
-    waktu, tarung, alurCerita, gudang, dunia, bingkai, pilihan, kamera, pikselRusak,
+    waktu, tarung, alurCerita, gudang, dunia, bingkai, pilihan, kamera, pikselRusak, titikBagian,
     mulaiAdegan: (no) => { pemutar.pasang(PEMBUKA[no - 1]); jamPanggung.lingkungan = 20; },
     keAdegan: (t, dt) => { pemutar.ke(t); jamPanggung.lingkungan = 20 + t - dt; bingkai(dt, false); },
     /** Membekukan saat lain tanpa memuat ulang halaman; hanya pada halaman yang dibuka dengan ?bingkai=. */
