@@ -115,6 +115,7 @@ Perintah kedua memotret 24 saat cutscene pada detik yang sama dengan gambar acua
 | `uji/tampilan/cerita.spec.js` | Durasi 75 detik dan selisih dengan musik |
 | `uji/tampilan/gerak*.spec.js` | Tidak ada yang diam, telapak, genggaman, wajah |
 | `uji/tampilan/tombol.spec.js` | Tidak ada antarmuka yang bertumpuk, jarak tepi, 48 klik, urutan Tab, sasaran |
+| `uji/tampilan/geser.spec.js` | Geseran HUD mengikuti mouse |
 | `uji/tampilan/tangkis.spec.js` | Gerak lambat, bunyi tetap pas, serangan balik, pengukur FPS |
 | `uji/tampilan/putih.spec.js` | Tidak ada piksel rusak, layar putih, atau kilatan putih |
 | `uji/tampilan/audio.spec.js`, `blokir.spec.js`, `gagal.spec.js` | Audio, suara diblokir, berkas gagal dimuat |

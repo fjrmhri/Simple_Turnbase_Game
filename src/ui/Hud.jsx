@@ -1,5 +1,8 @@
+import { useEffect } from 'react';
 import { DATA } from '../tempur/data.js';
 import { dunia } from '../adegan/dunia.js';
+import { sutradara } from '../adegan/kamera/sutradara.js';
+import { daftarkan } from '../adegan/panggung.js';
 import { jeda } from '../alur.js';
 import { useGudang } from '../gudang.js';
 import { Pucuk } from './ikon.jsx';
@@ -8,12 +11,28 @@ const BREAK_SEGITIGA = 25;
 const URUTAN_KARTU = ['meer', 'aruna', 'khade', 'zabx'];
 const namaDi = (id) => (id === 'naga' ? 'Naga' : DATA.tokoh[id].nama);
 
+const GESER = 6; // piksel paling banyak, berlawanan arah mouse
+const IKUT = '.tim, .bos, .niat, .tombol-jeda, .fps, .petunjuk';
+/** Menggeser HUD tipis mengikuti parallax yang sama dengan kamera, jadi ikut diam saat naga menyerang. */
+function geserHud() {
+  const { x, y } = sutradara.parallax.s;
+  const letak = `${(-x * GESER).toFixed(1)}px ${(-y * GESER).toFixed(1)}px`;
+  for (const el of document.querySelectorAll(IKUT)) if (el.dataset.geser !== letak) { el.dataset.geser = letak; el.style.translate = letak; }
+}
+function lepasGeser() { for (const el of document.querySelectorAll(IKUT)) { delete el.dataset.geser; el.style.translate = ''; } }
+
 /** HUD tetap: tim di kiri, naga di tengah, niat serangan di kanan. Tidak ada yang berada di tengah layar. */
 export function Hud() {
   const p = useGudang((s) => s.tarung);
   const layar = useGudang((s) => s.layar);
   const tahap = useGudang((s) => s.tahap);
-  if (layar !== 'tarung' || !p) return null;
+  const tampil = layar === 'tarung' && !!p;
+  useEffect(() => {
+    if (!tampil) return undefined;
+    const lepas = daftarkan(geserHud, 43);
+    return () => { lepas(); lepasGeser(); };
+  }, [tampil]);
+  if (!tampil) return null;
   const { naga, urutan, niat } = p;
   const hp = naga.hp / DATA.naga.hp;
   const s = DATA.serangan[niat.serangan];

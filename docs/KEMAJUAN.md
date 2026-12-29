@@ -42,6 +42,7 @@ Megah tidak dikurangi. Detail naga, tokoh, wajah, senjata, gerak, dan bunyi sama
 | Antarmuka sempit dan bertumpuk | Tombol, HP melayang, dan lima penanda berebut tempat di sekitar tokoh | Kartu tim di kiri, tombol berjarak di kanan bawah dengan keterangan jurus, daftar sasaran menggantikan tombol, dan hanya bagian lemah yang ditandai | 0 tumpang tindih pada 4 tokoh, 4 ukuran layar, 5 parallax, 3 ukuran teks, dan saat memilih sasaran; mata dan mulut naga serta tokoh aktif tidak tertutup |
 | Terlalu dekat dengan naga dan tokoh | Kamera giliran 4,35 satuan di belakang tokoh | Mundur ke 9,2 satuan dan lebih tinggi; kamera serangan dan jurus ikut mundur; saudara yang berada di balik tombol larut selama memilih, dan saudara yang terlalu dekat dengan lensa atau menutupi penyerang larut selama jurus | Dilihat pada tangkapan |
 | Pengukur FPS | Hanya ada di `?ukur=1` | Angka FPS kecil di kiri bawah pada semua layar, bisa dimatikan di Pengaturan | Uji tampil, berisi angka, dan tersimpan saat dimatikan |
+| HUD diam, padahal rencana bagian 8 meminta geseran tipis | Terlewat pada versi pertama | Kartu tim, bilah naga, niat serangan, tombol jeda, FPS, dan petunjuk bergeser paling banyak 6 piksel berlawanan arah mouse; diam saat naga menyerang dan mengikuti pengaturan Parallax | 6 piksel di keempat sudut dan 3 pada Setengah (toleransi 0,5), 0 pada Mati dan saat naga menyerang; tetap tidak ada yang bertumpuk |
 | Tangkisan kurang terasa | Tidak ada perubahan tempo, dan balasan hanya satu gerakan kecil | Gerak lambat 0,3x sesaat, 0,12x bila seluruh serangan ditangkis; gelombang kejut, dorongan kamera, cincin penunjuk waktu, dan serangan balik penuh dengan bidikan lebar | Cakaran dan Gelombang Api tertangkis penuh pada kecepatan asli; bunyi tanda berjarak 33–44 ms dari saatnya pada jam audio, bergeser paling banyak 11 ms karena gerak lambat |
 
 Gerak lambat memperlambat jam permainan itu sendiri, jadi gerak naga, jadwal pukulan, penilaian tangkis, dan bunyi tetap sejalan. Ini menggantikan aturan 6.4 yang melarang perlambatan. Aturan tempur dan simulasi 5.8 tidak berubah.
@@ -115,6 +116,8 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 
 ## Penyimpangan dari rencana
 
+`RENCANA.md` sudah diselaraskan dengan tabel ini pada 29 Desember 2026, jadi keduanya kini sejalan. Tabel ini disimpan sebagai riwayat perubahan dan alasannya.
+
 | Hal | Yang dibangun | Alasan |
 |---|---|---|
 | Berkas `.jsx` per benda (`Arena.jsx`, `Naga.jsx`, `Tokoh.jsx`, `Sutradara.jsx`, `PemutarCerita.jsx`, `Koto.jsx`, `Tangga.jsx`, `Suluh.jsx`) | Modul `.js` dengan nama yang sama maknanya, dilangkahkan oleh satu putaran di `putaran.js` | Urutan tiap frame harus pasti (peran, pose, efek, kamera), dan satu saat harus bisa dibekukan untuk uji |
@@ -124,6 +127,9 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 | Kamera serangan tunggal selalu dari satu sisi | Sisi dipilih menurut sasaran, dan satu saudara yang menghalangi melompat mundur | Sasaran sebelumnya tertutup saudara lain |
 | Bara 1.200 di arena | 1.050 / 1.200 / 1.350 pada fase 1 / 2 / 3 | Suasana naik mengikuti fase |
 | HP dan Energi melayang di samping tokoh, jeda di kanan bawah | Kartu tim di kiri atas, jeda di kiri bawah | Atas masukan pemilik: antarmuka bertumpuk |
+| Kamera giliran 4,35 satuan di belakang tokoh | 9,2 satuan | Atas masukan pemilik: terlalu dekat |
+| Jadwal pukulan tidak ikut melambat sesudah tangkisan (6.4) | Seluruh jam permainan melambat sesaat | Atas permintaan pemilik: tangkisan lebih terasa |
+| Kilatan putih 80 ms pada bagian penyerang (6.4) | Nyala tepi berwarna api | Atas masukan pemilik: poligon putih |
 | SSAO mati dan bayangan lampu api mati pada Rendah (12.4 meminta setengah resolusi) | Dimatikan | Hasil ukur laptop: Rendah masih 45 FPS |
 | Parameter alamat | Ditambah `tahan`, `sasaran`, `kamera`, `gambar`, `cepat`, `uji`, dan nilai `break`, `fase2`, `fase3` untuk `serangan` | Dibutuhkan untuk memotret dan uji otomatis |
 | Skrip `uji:tampilan` | Memakai `playwright/test` dari paket `playwright` | `@playwright/test` tidak ada di kunci versi |
