@@ -130,10 +130,12 @@ k+=uNyala*vL.w*smoothstep(.1,-.75,nr.y+.4*(n-.5))*(1.-vL.x)*.9;k=mix(k,fk,1.-exp
 class Lidah {
   constructor(maks) {
     this.maks = maks;
-    const g = new T.LatheGeometry(new T.SplineCurve([[0, 0], [0.42, 0.06], [0.68, 0.22], [0.7, 0.36], [0.5, 0.58], [0.36, 0.72], [0.2, 0.88], [0, 1]].map((a) => new T.Vector2(...a))).getPoints(22).map((p) => p.setX(Math.max(0, p.x))), 26);
+    const garis = new T.SplineCurve([[0, 0], [0.42, 0.06], [0.68, 0.22], [0.7, 0.36], [0.5, 0.58], [0.36, 0.72], [0.2, 0.88], [0, 1]].map((a) => new T.Vector2(...a)));
+    // bentuk penuh 1.144 segitiga, bentuk ringkas 336; tepinya sama-sama dirobek noise di fragmen
+    this.bentuk = [[22, 26], [12, 14]].map(([tegak, keliling]) => new T.LatheGeometry(garis.getPoints(tegak).map((p) => p.setX(Math.max(0, p.x))), keliling));
     const ig = new T.InstancedBufferGeometry();
-    ig.index = g.index;
-    ig.attributes.position = g.attributes.position;
+    ig.index = this.bentuk[0].index;
+    ig.setAttribute('position', this.bentuk[0].attributes.position);
     const atr = (nama, n) => { const a = new T.InstancedBufferAttribute(new Float32Array(maks * n), n); a.setUsage(T.DynamicDrawUsage); ig.setAttribute(nama, a); return a; };
     this.P = atr('aP', 4);
     this.H = atr('aH', 4);
@@ -158,6 +160,12 @@ gl_FragColor=vec4(b<.17?pn*1.12:b<.40?mix(pn,vC,.52):b<.66?vC:vC*mix(vec3(.86,.6
 }`,
     })));
     this.mesh.frustumCulled = false;
+  }
+
+  aturRingkas(ya) {
+    const { index, attributes } = this.bentuk[ya ? 1 : 0];
+    this.mesh.geometry.setIndex(index);
+    this.mesh.geometry.setAttribute('position', attributes.position);
   }
 
   mulai() { this.n = 0; }
@@ -275,6 +283,7 @@ export function buatPartikel() {
   for (const v of Object.values(isi)) akar.add(v.mesh);
   return {
     akar, ...isi,
+    aturRingkas(ya) { isi.lidah.aturRingkas(ya); },
     mulai() { for (const p of tulis) p.mulai(); },
     selesai(tinggiLayar) {
       for (const p of tulis) p.selesai();

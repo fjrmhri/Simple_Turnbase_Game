@@ -196,7 +196,8 @@ export function rakitTokoh(gltf, ciri, benih = 1) {
   const badan = new T.SkinnedMesh(R.geometri(), bahan.kulit);
   const tepi = polos(new T.SkinnedMesh(R.garis(), bahan.tepi));
   for (const m of [badan, tepi]) {
-    m.frustumCulled = false;
+    // bola batas longgar yang memuat semua gerak, supaya tokoh di luar pandangan kamera dan lampu tidak digambar
+    m.boundingSphere = new T.Sphere(V(0, 1.1, 0), 2.6);
     m.bind(kerangka, new T.Matrix4());
     akar.add(m);
   }

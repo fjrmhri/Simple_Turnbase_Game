@@ -284,11 +284,11 @@ export function buatKebun(acak) {
     if (!simpanan.has(kunci)) simpanan.set(kunci, buat());
     return simpanan.get(kunci);
   };
-  const tanam = (induk, b, daftar, { bayang = true, warna = null, jauh = false } = {}) => {
+  const tanam = (induk, b, daftar, { bayang = true, warna = null, jauh = false, nama = '' } = {}) => {
     const M = bahanAlam();
     if (!daftar.length) return;
-    if (b.daun) pasang(induk, b.daun, jauh ? M.daunJauh : M.daun, daftar, { bayang, warna });
-    if (b.kayu) pasang(induk, b.kayu, M.padat, daftar, { bayang });
+    if (b.daun) pasang(induk, b.daun, jauh ? M.daunJauh : M.daun, daftar, { bayang, warna }).name = nama;
+    if (b.kayu) pasang(induk, b.kayu, M.padat, daftar, { bayang }).name = nama;
     if (b.tepi) pasang(induk, b.tepi, M.tepi, daftar, { bayang: false, terima: false, polosan: true });
     if (b.tepiTipis) pasang(induk, b.tepiTipis, M.tepiTipis, daftar, { bayang: false, terima: false, polosan: true });
   };
@@ -301,9 +301,9 @@ export function buatKebun(acak) {
       l.map(([x, z, h]) => [x, -0.05, z, acak.antara(0, 6.28), h / TINGGI_KELAPA]))),
     pisang: (induk, daftar) => tanam(induk, bibit('pisang', () => pisang(acak)), daftar),
     bambu: (induk, daftar) => tanam(induk, bibit('bambu', () => bambu(acak)), daftar),
-    semak: (induk, daftar) => tanam(induk, bibit('semak', () => semak(acak)), daftar, { warna: terang(acak, 0.86, 1.12) }),
-    pakis: (induk, daftar) => tanam(induk, bibit('pakis', () => pakis(acak)), daftar),
-    alang: (induk, daftar) => tanam(induk, bibit('alang', () => alang(acak)), daftar, { warna: terang(acak, 0.88, 1.1) }),
+    semak: (induk, daftar) => tanam(induk, bibit('semak', () => semak(acak)), daftar, { nama: 'kecil', warna: terang(acak, 0.86, 1.12) }),
+    pakis: (induk, daftar) => tanam(induk, bibit('pakis', () => pakis(acak)), daftar, { nama: 'kecil' }),
+    alang: (induk, daftar) => tanam(induk, bibit('alang', () => alang(acak)), daftar, { nama: 'kecil', warna: terang(acak, 0.88, 1.1) }),
     // rumput dipecah per petak supaya yang di luar pandangan tidak dikirim ke GPU
     rumput: (induk, daftar, redup = 0.86, petak = 12) => {
       const kotak = new Map();
@@ -312,9 +312,9 @@ export function buatKebun(acak) {
         if (!kotak.has(k)) kotak.set(k, []);
         kotak.get(k).push(l);
       }
-      for (const l of kotak.values()) tanam(induk, bibit('rumput', () => rumput(acak)), l, { bayang: false, warna: terang(acak, 0.8 * redup, 1.14 * redup) });
+      for (const l of kotak.values()) tanam(induk, bibit('rumput', () => rumput(acak)), l, { nama: 'rumput', bayang: false, warna: terang(acak, 0.8 * redup, 1.14 * redup) });
     },
-    bunga: (induk, daftar) => tanam(induk, bibit('bunga', () => bunga(acak)), daftar, { bayang: false, warna: (i) => W(['#e8c890', '#d99a7c', '#efe2cc'][i % 3]) }),
+    bunga: (induk, daftar) => tanam(induk, bibit('bunga', () => bunga(acak)), daftar, { nama: 'kecil', bayang: false, warna: (i) => W(['#e8c890', '#d99a7c', '#efe2cc'][i % 3]) }),
     teratai: (induk, daftar) => tanam(induk, bibit('teratai', () => teratai(acak)), daftar),
     batu: (induk, daftar) => {
       const b = bibit('batu', () => batu(acak));

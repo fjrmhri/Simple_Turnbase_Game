@@ -5,7 +5,7 @@ import { KUALITAS } from './kualitas.js';
 import { buatLangit } from './langit.js';
 import { buatNaga } from './naga/naga.js';
 import { terapkanPalet } from './palet.js';
-import { buang, csm, daftarkan, kamera, panggung, scene } from './panggung.js';
+import { LAPIS_PELAKU, buang, csm, daftarkan, kamera, panggung, scene } from './panggung.js';
 import { jam, lampu, partikel, pasca } from './putaran.js';
 import { muatModel, muatSemuaModel } from './tokoh/muat.js';
 import { CIRI, WARGA, ciriWarga } from './tokoh/rakit.js';
@@ -26,6 +26,7 @@ const janji = {};
 const sekali = (kunci, buat) => (janji[kunci] ??= buat().catch((e) => { delete janji[kunci]; throw e; }));
 
 function tambahkan(o) { scene.add(o.akar); o.akar.visible = false; return o; }
+function tambahkanPelaku(o) { o.akar.traverse((x) => x.layers.enable(LAPIS_PELAKU)); return tambahkan(o); }
 
 export const siapkanKoto = (kemajuan, daftar = ['utama']) => sekali('koto', async () => {
   dunia.langit ??= (() => { const l = buatLangit(); scene.add(l.akar); return l; })();
@@ -39,7 +40,7 @@ export const siapkanTokoh = (maju = () => {}) => sekali('tokoh', async () => {
   await muatSemuaModel(maju);
   for (const [i, n] of NAMA_TOKOH.entries()) {
     dunia.tokoh[n] = buatTokoh(n, await muatModel(CIRI[n].model), CIRI[n], i + 1);
-    tambahkan(dunia.tokoh[n]);
+    tambahkanPelaku(dunia.tokoh[n]);
     await jeda();
   }
   panggung.tokoh = dunia.tokoh;
@@ -49,7 +50,7 @@ export const siapkanTokoh = (maju = () => {}) => sekali('tokoh', async () => {
 export const siapkanWarga = () => sekali('warga', async () => {
   for (let i = 0; i < WARGA.length; i += 1) {
     const c = ciriWarga(i);
-    dunia.warga[i] = tambahkan(buatTokoh(`warga${i}`, await muatModel(c.model), c, 40 + i));
+    dunia.warga[i] = tambahkanPelaku(buatTokoh(`warga${i}`, await muatModel(c.model), c, 40 + i));
     await jeda();
   }
   return dunia.warga;
@@ -59,7 +60,7 @@ export const siapkanArena = () => sekali('arena', async () => {
   dunia.langit ??= (() => { const l = buatLangit(); scene.add(l.akar); return l; })();
   dunia.arena = tambahkan(bangunArena());
   await jeda();
-  dunia.naga = tambahkan(buatNaga());
+  dunia.naga = tambahkanPelaku(buatNaga());
   sederhanakanSet();
   panggung.arena = dunia.arena;
   panggung.naga = dunia.naga;
@@ -118,7 +119,13 @@ const JAUH = 24;
 const bolaJauh = new T.Sphere();
 /** Tingkat Sedang ke bawah: benda latar yang seluruhnya jauh dari panggung digambar tanpa garis tepi dan bayangan. */
 function sederhanakanSet() {
-  const ya = KUALITAS[panggung.kualitas ?? 'megah'].sederhana;
+  const { sederhana: ya, rumput } = KUALITAS[panggung.kualitas ?? 'megah'];
+  for (const set of [dunia.koto, dunia.arena, dunia.tangga]) set?.akar.traverse((o) => { if (o.name === 'rumput') o.count = Math.ceil(o.instanceMatrix.count * rumput); });
+  for (const s of Object.values(dunia.koto?.susunan ?? {})) {
+    const kecil = [];
+    s.akar?.traverse((o) => { if (o.name === 'rumput' || o.name === 'kecil') kecil.push(o); });
+    s.air?.tanpaPantulan(ya ? kecil : null);
+  }
   for (const set of [dunia.koto, dunia.arena, dunia.tangga]) {
     if (!set || (!ya && !set.sederhana)) continue;
     set.sederhana = ya;
@@ -146,7 +153,9 @@ export function aturKualitas(nama) {
     l.shadow.map?.dispose();
     l.shadow.map = null;
   });
-  panggung.bayanganSelang = q.bayanganSelang;
+  panggung.jenjangSelang = q.jenjangSelang;
+  lampu.atur(q);
+  partikel.aturRingkas(q.sederhana);
   partikel.bara.aturKali(q.butir);
   for (const s of Object.values(dunia.koto?.susunan ?? {})) s.air?.aturResolusi(q.pantulan);
   sederhanakanSet();

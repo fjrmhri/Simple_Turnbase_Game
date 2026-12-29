@@ -67,8 +67,19 @@ float fg=1.-exp(-uTebal*uTebal*vZ*vZ);k=mix(k,uKabut,fg);gl_FragColor=vec4(k,smo
   polos(air);
   const asli = air.getReflectionCamera.bind(air);
   air.getReflectionCamera = (kamera) => { const c = asli(kamera); c.layers.set(0); c.layers.enable(LAPIS_JAUH); return c; };
+  // tingkat Sedang ke bawah hanya memantulkan benda besar; rumput dan semak tepi sungai nyaris tak terlihat di riaknya
+  const pantulkan = air.onBeforeRender;
+  let kecil = null;
+  air.onBeforeRender = function pantulan(...a) {
+    const sembunyi = kecil?.filter((o) => o.visible) ?? [];
+    for (const o of sembunyi) o.visible = false;
+    pantulkan.apply(this, a);
+    for (const o of sembunyi) o.visible = true;
+  };
   return {
     mesh: air,
+    /** Daftar benda yang tidak ikut dipantulkan, atau null untuk memantulkan semuanya. */
+    tanpaPantulan: (daftar) => { kecil = daftar; },
     aturResolusi: (k) => air.getRenderTarget().setSize(Math.round(1280 * k), Math.round(720 * k)),
     aturApi: (daftar) => milik.uP.value.forEach((v, i) => (daftar[i] ? v.set(...daftar[i]) : v.set(99, 99, 0))),
   };
