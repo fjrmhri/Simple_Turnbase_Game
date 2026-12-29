@@ -573,7 +573,7 @@ Posisi tokoh pada bidang X, Z: Meer (-4,6, 3,2), Aruna (-1,7, 4,7), Zabx (1,5, 4
 - Pergeseran kamera: mendatar maksimal **0,38** satuan, tegak maksimal **0,12** satuan. Kamera tetap menatap titik sasaran, dengan 35% pergeseran dibiarkan sebagai geseran murni.
 - Syarat: tombol dan daftar sasaran berjarak minimal 24 piksel dari tepi layar, dan tidak ada antarmuka yang saling menutupi. TERVERIFIKASI pada 4 tokoh, 4 ukuran layar, 5 posisi mouse, dan 3 ukuran teks: jarak terkecil **24,1 piksel** (1366x768), tidak ada yang bertumpuk. Ujinya `npx playwright test tombol`.
 - Penghalusan bebas FPS: `nilai += (sasaran - nilai) * (1 - Math.exp(-6 * dt))`.
-- Tombol melayang berada di ruang 3D, sedikit di depan titik pandang kamera, sehingga ikut parallax tetapi hanya bergeser beberapa piksel. HUD tetap diam.
+- Tombol melayang berada di ruang 3D, sedikit di depan titik pandang kamera, sehingga ikut parallax tetapi hanya bergeser beberapa piksel. HUD tetap bergeser berlawanan arah maksimal 6 piksel, dengan kekuatan yang sama seperti tabel di bawah.
 - Saat mouse diam, tambahkan ayunan halus 0,03 satuan dengan periode 6 detik.
 
 | Keadaan | Kekuatan parallax |
