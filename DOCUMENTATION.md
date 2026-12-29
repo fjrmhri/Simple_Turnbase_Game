@@ -43,6 +43,14 @@ uji/                       Vitest (tempur, pengaturan, audio) dan Playwright (ta
 
 Semua gerak adalah fungsi waktu, dan partikel ditulis ulang setiap langkah, sehingga satu saat selalu bisa dibekukan dan digambar ulang dengan hasil yang sama.
 
+## Tangkisan dan gerak lambat
+
+`waktu.lajukan(k)` memperlambat jam permainan untuk seluruh gim. Bentuk perlambatannya ada di `koreografi/lambat.js`, dan `nyataUntuk` menghitung kapan satu saat permainan akan tiba di jam nyata; `jadwalkanBunyi` di `tarung.js` memakainya untuk menggeser bunyi yang belum berbunyi. Kekuatan dan lamanya diatur di `hasilTahan`.
+
+## Antarmuka pertarungan
+
+Letak tombol melayang ada di `ui/tombolTata.js`, dalam piksel pada rancangan 1600x1000 dan diukur dari sudut kanan bawah. `titikLayar` di `adegan/kamera/tata.js` mengubahnya menjadi titik di ruang 3D, jadi jaraknya sama pada semua ukuran layar. Setelah mengubah letak apa pun, jalankan `npx playwright test tombol`.
+
 ## Mesin tempur
 
 `buatMesin(data)` mengembalikan `mulai(seed)`, `kirim(perintah)`, dan `lihat()`. `kirim` mengembalikan daftar peristiwa; status mesin sudah final sebelum animasi dimulai. `koreografi/tampil.js` menyimpan salinan status yang ditampilkan dan mengubahnya peristiwa demi peristiwa supaya HUD mengikuti gerak.
@@ -103,6 +111,8 @@ Perintah kedua memotret 24 saat cutscene pada detik yang sama dengan gambar acua
 | `uji/tampilan/alur.spec.js` | Alur penuh keyboard dan mouse, kalah, lewati, jeda |
 | `uji/tampilan/cerita.spec.js` | Durasi 75 detik dan selisih dengan musik |
 | `uji/tampilan/gerak*.spec.js` | Tidak ada yang diam, telapak, genggaman, wajah |
-| `uji/tampilan/tombol.spec.js` | Jarak tepi 80 keadaan, 48 klik, urutan Tab |
+| `uji/tampilan/tombol.spec.js` | Tidak ada antarmuka yang bertumpuk, jarak tepi, 48 klik, urutan Tab, sasaran |
+| `uji/tampilan/tangkis.spec.js` | Gerak lambat, bunyi tetap pas, serangan balik, pengukur FPS |
+| `uji/tampilan/putih.spec.js` | Tidak ada piksel rusak, layar putih, atau kilatan putih |
 | `uji/tampilan/audio.spec.js`, `blokir.spec.js`, `gagal.spec.js` | Audio, suara diblokir, berkas gagal dimuat |
 | `uji/tampilan/ukuran.spec.js` | Draw call dan segitiga tiap adegan dan fase, dicatat ke `hasil-uji/ukuran.json` |
