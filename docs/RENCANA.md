@@ -132,7 +132,7 @@ src/adegan/
   bahan.js  palet.js         material toon, garis tepi, tekstur, warna per fase
   arena.js  langit.js  lampu.js  partikel.js  Pascaproses.jsx  rakitan.js
   naga/                      bentuk.js, gerak.js, naga.js
-  tokoh/                     tokoh.js, rakit.js, muat.js, pose.js, senjata.js, tangan.js, wajah.js, rambut.js, pakaian.js
+  tokoh/                     tokoh.js, lentur.js, rakit.js, muat.js, pose.js, senjata.js, tangan.js, wajah.js, rambut.js, pakaian.js
   alam/                      rumah, tumbuhan, sungai, medan, kain, candi, awan, api, barang
   kamera/                    sutradara.js, tata.js (pose giliran), parallax.js
 src/ui/
@@ -144,7 +144,7 @@ src/ui/
   Fps.jsx  Kabar.jsx  PanelUkur.jsx
   Tombol.jsx  ikon.jsx  angka.js  tirai.js  gaya.css
 src/cerita/                  adegan.js (data adegan), pemutar.js, alurCerita.js, gerak.js, judul.js, koto.js, tangga.js
-src/koreografi/              tarung.js, jurus.js, peranNaga.js, efek.js, lambat.js, pilihan.js, peran.js, tampil.js
+src/koreografi/              tarung.js, jurus.js, ayunan.js, peranNaga.js, efek.js, lambat.js, pilihan.js, peran.js, tampil.js
 src/audio/                   daftar.js (nama bunyi, berkas, volume), pemutar.js (Web Audio)
 src/masukan/                 mouse dan keyboard menjadi perintah
 src/pengaturan.js            nilai awal, simpan, dan baca localStorage
@@ -474,11 +474,11 @@ Saat bertarung, pose diam diganti pose siaga: pedang Aruna terangkat ke arah nag
 | Kebutuhan | Klip |
 |---|---|
 | Diam | `Idle`; Zabx `Blocking` |
-| Serangan dasar Aruna | `1H_Melee_Attack_Slice_Diagonal` |
-| Belah Zirah, Belah Langit | `1H_Melee_Attack_Chop`, `Jump_Full_Short` lalu `1H_Melee_Attack_Chop` |
+| Loncatan semua serangan | `Jump_Start`, `Jump_Idle` |
+| Serangan di tanah | `Running_A`, lalu `1H_Melee_Attack_Chop` sebagai dasar; lengan digerakkan jalur tangan |
 | Percik, Badai Api, Meteor | `Spellcast_Shoot`, `Spellcasting`, `Spellcast_Long` |
 | Sinar, Pulihkan, Restu Fajar | `Spellcast_Shoot`, `Spellcast_Raise`, `Spellcast_Long` |
-| Hantam, Jaga Tim, Guncang Bumi | `Block_Attack`, `Block`, `1H_Melee_Attack_Chop` |
+| Jaga Tim | `Block` |
 | Tangkis, hindar, kena | `Block_Hit`, `Dodge_Backward`, `Hit_A` |
 | Oper, menang, tumbang | `Interact`, `Cheer`, `Death_A` |
 | Mendekat dan mundur | `Running_A`, `Walking_Backwards` |
@@ -488,27 +488,35 @@ Persiapan model: buang klip yang tidak dipakai, gabungkan enam mesh tubuh menjad
 
 ### 6.3 Koreografi jurus tokoh
 
-Setiap aksi punya empat bagian: ancang-ancang, kena, tahan sejenak, kembali. Waktu dalam milidetik sejak aksi dimulai. ASUMSI, boleh disetel; durasi klip TERVERIFIKASI dari berkas model.
+Setiap aksi punya enam bagian: lari condong, menekuk, ancang-ancang, kena, ikutan yang ditahan, lalu loncat pulang dan mendarat dengan lutut menekuk. Waktu dalam milidetik sejak aksi dimulai, sebelum henti pukulan.
+
+Klip KayKit menggerakkan lengan dengan badan tegak dan kaki diam. Karena itu gerak serangan disusun dari tiga lapis:
+
+1. **Klip** sebagai dasar.
+2. **Gerak badan** (`tokoh/lentur.js`): menekuk lutut dengan telapak tetap menapak, memuntir pinggang, condong, melangkah, memipih dan memanjang, salto, dan berputar.
+3. **Jalur tangan** (`koreografi/ayunan.js`): letak tangan dan arah senjata per milidetik. Ancang-ancang pelan, ayunan 60–90 ms, lalu ikutan ditahan. Jejak senjata mengikuti kurva lintasannya.
+
+Syarat yang diuji pada setiap jurus: tokoh tidak pernah diam di udara lebih dari 200 ms termasuk henti pukulan (kecuali Badai Api, saat Meer memang terapung), bilah tidak menembus pemiliknya, dan tokoh kembali tepat ke tempat serta pose semula.
 
 | Jurus | Gerak dan klip | Kena | Selesai | Efek |
 |---|---|---|---|---|
-| Tebas | Berlari maju, `1H_Melee_Attack_Slice_Diagonal` (1,00 dtk) | 750 | 1.500 | Jejak pedang jingga, percikan |
-| Belah Zirah | Maju, `1H_Melee_Attack_Chop` (1,07 dtk) | 850 | 1.700 | Retakan jingga menempel di sisik selama 2 ronde |
-| Belah Langit | `Jump_Full_Short` (1,17 dtk) lalu `1H_Melee_Attack_Chop` | 1.500 | 2.600 | Kamera rendah, garis tebasan dari langit, bata terangkat |
-| Percik | `Spellcast_Shoot` (0,93 dtk) dari tempat | 700 | 1.200 | Bola api kecil dari kristal tongkat |
-| Badai Api | `Spellcast_Raise` (2,10 dtk, dipercepat 1,3x) | 1.300, 1.450, 1.600, 1.750 | 2.500 | Pusaran api mengenai bagian satu per satu |
-| Meteor | `Spellcast_Long` (2,53 dtk) | 2.100 | 3.000 | Langit memerah, batu menyala jatuh, cincin debu |
-| Sinar | `Spellcast_Shoot` | 650 | 1.200 | Berkas cahaya dari pelita |
+| Tebas | Sasaran rendah: lari, mengerem dalam kuda-kuda, sabetan balik lalu tebasan silang. Sasaran tinggi: lari, menekuk, meloncat, menebas di puncak, lalu menolak dari badan naga dengan salto ke belakang | 760 | 1.560–1.590 | Jejak pedang jingga, percikan |
+| Belah Zirah | Loncatan dengan pedang dua tangan di atas kepala, dibelahkan ke bawah; pada sasaran tinggi didahului salto ke depan | 880 | 1.690–1.790 | Retakan jingga menempel di sisik selama 2 ronde |
+| Belah Langit | Menekuk dalam, melesat, salto di puncak, menukik dengan pedang di atas kepala, mendarat dalam kuda-kuda rendah | 1.500 | 2.700 | Kamera rendah, garis tebasan dari langit, bata terangkat |
+| Percik | `Spellcast_Shoot`; tongkat ditarik ke belakang, ditusukkan sambil melangkah, badan tersentak saat api lepas | 700 | 1.200 | Bola api kecil dari kristal tongkat |
+| Badai Api | `Spellcast_Raise`; Meer terangkat dari tanah dan mengayun tongkat di atas kepala, lalu turun menghentak | 1.300, 1.450, 1.600, 1.750 | 2.500 | Pusaran api mengenai bagian satu per satu |
+| Meteor | `Spellcast_Long`; tongkat diangkat tinggi, lalu ditunjukkan ke sasaran sambil melangkah | 2.100 | 3.000 | Langit memerah, batu menyala jatuh, cincin debu |
+| Sinar | `Spellcast_Shoot`; pelita ditarik lalu disorongkan sambil melangkah | 650 | 1.200 | Berkas cahaya dari pelita |
 | Pulihkan | `Spellcast_Raise`, dipercepat 1,4x | 900 | 1.600 | Butir cahaya mengitari penerima, angka hijau pucat |
 | Restu Fajar | `Spellcast_Long` | 1.800 | 2.800 | Cahaya fajar menyapu teras, yang tumbang bangkit |
-| Hantam | Maju, `Block_Attack` (1,07 dtk) dengan perisai | 700 | 1.500 | Cincin debu, percikan logam |
-| Jaga Tim | `Block` (1,07 dtk) | 600 | 1.100 | Empat perisai cahaya melayang di depan tim |
-| Guncang Bumi | `Jump_Full_Short` lalu `1H_Melee_Attack_Chop` ke lantai | 1.400 | 2.400 | Bata bergelombang ke arah naga |
-| Serangan bersama saat Break | Keempatnya melompat dari empat arah | 1.200, 1.350, 1.500, 1.700 | 3.200 | Siluet gelap dan latar satu warna selama 400 ms |
+| Hantam | Lari, perisai ditarik ke samping, lalu ditumbukkan dengan bahu; pada sasaran tinggi sambil meloncat | 730 | 1.500–1.600 | Cincin debu, percikan logam |
+| Jaga Tim | `Block` (1,07 dtk) dengan hentakan kaki | 600 | 1.100 | Empat perisai cahaya melayang di depan tim |
+| Guncang Bumi | Menekuk, meloncat sambil berputar dengan kapak terentang, lalu menghantam lantai | 1.400 | 2.530 | Bata bergelombang ke arah naga |
+| Serangan bersama saat Break | Keempatnya melompat dari empat arah, dua bersalto dan dua berputar | 1.200, 1.350, 1.500, 1.700 | 3.220 | Siluet gelap dan latar satu warna selama 400 ms |
 
 - Pemain bisa menekan Spasi untuk mempercepat animasi jurusnya sendiri 2x setelah pernah melihatnya sekali.
 - Saudara yang terlalu dekat dengan lensa atau menutupi penyerang larut sebentar selama jurus berjalan.
-- Tokoh jarak dekat berlari maksimal 0,45 detik dan kembali maksimal 0,5 detik.
+- Kamera menyusul pelari dari belakang, dan ikut mundur saat tokoh meloncat pulang, jadi seluruh gerak terlihat.
 
 ### 6.4 Koreografi serangan naga
 
@@ -535,6 +543,7 @@ Waktu kena mengikuti tabel 5.6 dan tidak boleh digeser oleh animasi.
 | Hindar | 0,5x | 60 ms |
 
 - **Serangan balik:** bila seluruh pukulan ditangkis, naga terhuyung dan sasaran pertama memainkan serangan dasarnya ke badan naga, dengan tulisan "Serangan balik" dan bidikan lebar. Besarnya tetap Daya x1,2 (5.7).
+- Tokoh yang menangkis merendah dan bergeser menahan benturan; tokoh yang kena terdorong ke belakang lalu menahan diri dengan lutut.
 - Hasil hindar: tokoh melompat mundur (`Dodge_Backward`, 0,40 dtk) dengan bayangan sisa.
 - Hasil kena: `Hit_A` (0,67 dtk), layar bertepi merah 200 ms.
 

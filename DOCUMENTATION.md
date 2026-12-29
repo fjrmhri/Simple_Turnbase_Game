@@ -43,6 +43,16 @@ uji/                       Vitest (tempur, pengaturan, audio) dan Playwright (ta
 
 Semua gerak adalah fungsi waktu, dan partikel ditulis ulang setiap langkah, sehingga satu saat selalu bisa dibekukan dan digambar ulang dengan hasil yang sama.
 
+## Gerak serangan tokoh
+
+Gerak serangan terdiri dari klip KayKit, gerak badan di atasnya, dan jalur tangan. Untuk mengubah rasa satu jurus, sunting angkanya di `koreografi/ayunan.js`:
+
+- `BADAN` dan `PIJAK`: deret `[ms, pose, irama]`. Isi pose dijelaskan di awal `adegan/tokoh/lentur.js`.
+- `AYUN`: deret `[ms, { p, d }, irama]`; `p` letak tangan dan `d` arah senjata dalam ruang tokoh (hadap +z, tangan kanan di -x).
+- Irama: `lunak`, `rata`, `cepat` (melambat di akhir), `tarik` (makin cepat, untuk ayunan), `pegas`.
+
+Urutan lari, loncat, pukul, dan pulang ada di `koreografi/jurus.js`. Setelah mengubahnya, jalankan `npx playwright test gerak-jurus`.
+
 ## Tangkisan dan gerak lambat
 
 `waktu.lajukan(k)` memperlambat jam permainan untuk seluruh gim. Bentuk perlambatannya ada di `koreografi/lambat.js`, dan `nyataUntuk` menghitung kapan satu saat permainan akan tiba di jam nyata; `jadwalkanBunyi` di `tarung.js` memakainya untuk menggeser bunyi yang belum berbunyi. Kekuatan dan lamanya diatur di `hasilTahan`.
@@ -115,6 +125,7 @@ Perintah kedua memotret 24 saat cutscene pada detik yang sama dengan gambar acua
 | `uji/tampilan/alur.spec.js` | Alur penuh keyboard dan mouse, kalah, lewati, jeda |
 | `uji/tampilan/cerita.spec.js` | Durasi 75 detik dan selisih dengan musik |
 | `uji/tampilan/gerak*.spec.js` | Tidak ada yang diam, telapak, genggaman, wajah |
+| `uji/tampilan/gerak-jurus.spec.js`, `uji/lentur.test.js` | Gerak tiap jurus: tidak melayang diam, badan bergerak, bilah tidak menembus, kembali ke tempat semula |
 | `uji/tampilan/tombol.spec.js` | Tidak ada antarmuka yang bertumpuk, jarak tepi, 48 klik, urutan Tab, sasaran |
 | `uji/tampilan/geser.spec.js` | Geseran HUD mengikuti mouse |
 | `uji/tampilan/tangkis.spec.js` | Gerak lambat, bunyi tetap pas, serangan balik, pengukur FPS |
