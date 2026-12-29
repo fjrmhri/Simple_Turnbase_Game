@@ -241,7 +241,10 @@ button.tanda { pointer-events: auto; }
 .tidak-didukung h1 { font-size: max(5rem, 48px); color: #fff3d6; }
 .ukur { position: fixed; z-index: 10; right: 12px; bottom: 5.6rem; opacity: 0.9; padding: 10px 12px; background: #000c; color: #d8ffd8; font: 13px/1.35 ui-monospace, Consolas, monospace; pointer-events: auto; }
 .ukur pre { font: inherit; margin: 0; pointer-events: none; }
+.ukur p { margin: 6px 0 0; max-width: 300px; color: #ffe2a0; }
+.ukur button:disabled { opacity: 0.5; }
 .ukur div { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; max-width: 300px; }
 .ukur button { padding: 3px 7px; background: #234; color: #dfe; font: 600 13px 'Barlow Condensed', sans-serif; }
 .ukur button.on { background: #f0bd55; color: #120; }
 @media (prefers-reduced-motion: reduce) { .p, .stat, .tulisan, .kalimat, .petunjuk, .hasil section, .kalah section { animation-duration: 0.01s; animation-delay: 0s; } .tanda.on .bidik, .break.hampir svg { animation: none; } }
+.kabar { position: fixed; z-index: 9; left: 50%; bottom: 1.2rem; transform: translateX(-50%); padding: 0.6rem 1.1rem; background: #0b1420e6; border-left: 3px solid #f0bd55; font: 600 1.25rem/1.2 'Barlow Condensed', sans-serif; pointer-events: none; }
