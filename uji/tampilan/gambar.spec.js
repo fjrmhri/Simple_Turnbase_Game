@@ -35,15 +35,34 @@ test('panel ukur menampilkan angka dan laporan bisa disalin', async ({ page, con
   expect(isi).toMatch(/sedang, tarung fase 1 \| \d+/);
 });
 
-test('uji empat tingkat berjalan sendiri dan mengembalikan tingkat semula', async ({ page, context }) => {
+test('uji lengkap berjalan sendiri, menguraikan beban GPU, dan mengembalikan semuanya', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Chrome uji tidak menyediakan pengukur waktu GPU, jadi diganti tiruan yang memakai jam biasa
+  await page.addInitScript(() => {
+    const p = WebGL2RenderingContext.prototype;
+    const asli = { getExtension: p.getExtension, getParameter: p.getParameter, getQueryParameter: p.getQueryParameter };
+    const [LAMA, TERPUTUS] = [0x88bf, 0x8fbb];
+    let kini = null;
+    p.getExtension = function ext(n) { return n === 'EXT_disjoint_timer_query_webgl2' ? { TIME_ELAPSED_EXT: LAMA, GPU_DISJOINT_EXT: TERPUTUS } : asli.getExtension.call(this, n); };
+    p.getParameter = function par(n) { return n === TERPUTUS ? false : asli.getParameter.call(this, n); };
+    p.createQuery = () => ({ a: 0, b: 0 });
+    p.deleteQuery = () => {};
+    p.beginQuery = (_, q) => { if (kini) throw new Error('kueri bertumpuk'); kini = q; q.a = performance.now(); };
+    p.endQuery = () => { kini.b = performance.now(); kini = null; };
+    p.getQueryParameter = function hasil(q, n) { return n === this.QUERY_RESULT_AVAILABLE ? true : (q.b - q.a) * 1e6; };
+  });
   await page.goto('./?gambar=0&ukur=1&layar=tarung');
   await tungguLayar(page, 'tarung');
-  await page.getByRole('button', { name: 'Uji 4 tingkat' }).click();
-  await expect(page.getByText('Selesai. Tekan Salin hasil')).toBeVisible({ timeout: 90000 });
+  await page.waitForFunction(() => window.UJI.gudang().tahap === 'pilihAksi');
+  const keadaan = () => page.evaluate(() => { const topeng = []; window.UJI.dunia.arena.akar.traverse((o) => topeng.push(o.layers.mask)); window.UJI.dunia.naga.akar.traverse((o) => topeng.push(o.layers.mask)); const r = window.UJI.dunia.renderer; return { topeng: topeng.join(), bayangan: r.shadowMap.autoUpdate, piksel: r.getPixelRatio(), kualitas: window.UJI.gudang().pengaturan.kualitas }; });
+  const awal = await keadaan();
+  await page.getByRole('button', { name: 'Uji lengkap' }).click();
+  await expect(page.getByText('Selesai. Tekan Salin hasil')).toBeVisible({ timeout: 150000 });
   await page.getByRole('button', { name: 'Salin hasil' }).click();
   await expect(page.getByRole('button', { name: 'Tersalin' })).toBeVisible();
   const isi = await page.evaluate(() => navigator.clipboard.readText());
   for (const k of ['rendah', 'sedang', 'tinggi', 'megah']) expect(isi).toMatch(new RegExp(`${k}, tarung fase 1 \\| \\d+`));
-  expect(await page.evaluate(() => window.UJI.gudang().pengaturan.kualitas)).toBe('sedang');
+  for (const n of ['naga', 'tokoh', 'tumbuhan', 'bangunan dan lantai', 'cincin lantai', 'langit dan awan', 'partikel', 'garis tepi', 'bayangan', 'ssao', 'bloom dan warna akhir', 'separuh resolusi']) expect(isi, n).toMatch(new RegExp(`\\n${n}: [\\d.]+ \\(-?[\\d.]+\\)`));
+  expect(await keadaan()).toEqual(awal);
+  expect(awal.kualitas).toBe('sedang');
 });

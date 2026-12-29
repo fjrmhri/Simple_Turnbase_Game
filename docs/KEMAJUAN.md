@@ -4,6 +4,39 @@ Diperbarui bersama setiap push. Aturannya ada di `RENCANA.md` bagian 17.5. Butir
 
 Versi Megah selesai dan sudah dirilis. Yang tersisa adalah pengukuran ulang di laptop pemilik (tabel manual bagian 13).
 
+## Hasil ukur kedua di laptop pemilik, 29 Desember 2026
+
+AMD Radeon Graphics (0x1638, Direct3D 11), Chrome 159, DPR 1,5, layar 60 Hz. Pertarungan fase 1, giliran tokoh, sesudah peringanan pertama.
+
+| Tingkat | p50 (ms) | p95 (ms) | p99 (ms) | Waktu GPU (ms) | Keterangan |
+|---|---|---|---|---|---|
+| Rendah | 16,7 | 18,7 | 21,4 | 9,5 | 60 FPS; p95 lewat 0,7 ms dari batas 18 |
+| Sedang | 18,4 | 36,6 | 41,0 | 16,2 | Sekitar 54 FPS, GPU persis di batas |
+| Tinggi | 24,3 | 31,8 | 38,8 | 23,6 | Sekitar 41 FPS |
+| Megah | 33,4 | 42,1 | 49,8 | 31,5 | Sekitar 30 FPS |
+
+- Belum ada tingkat yang memenuhi p95 18 ms. Rendah paling dekat, dan GPU-nya hanya terpakai 9,5 dari 16,7 ms, jadi kelebihannya lebih mungkin berasal dari cara mencatat waktu: jarak antarframe dicatat di akhir JavaScript, sehingga lamanya JavaScript ikut terhitung (ASUMSI). Sekarang dicatat dari jam frame browser.
+- 68–87% waktu GPU ada di tahap `benda`, yaitu menggambar isi adegan. Waktu `ssao` dan `akhir` tercatat 0,0 ms, yang tidak masuk akal; pembagian antartahap pada GPU ini tidak bisa dipercaya penuh, tetapi jumlahnya cocok dengan waktu frame.
+
+Peringanan kedua tidak mengubah gambar. Sembilan tangkapan sebelum dan sesudah dibandingkan piksel demi piksel, dan bedanya sama dengan beda dua tangkapan dari kode yang sama (derau bayangan dan SSAO).
+
+| Pemborosan yang ditemukan | Perbaikan |
+|---|---|
+| Semua lampu titik dihitung di setiap piksel, termasuk yang padam atau tidak menjangkau | Dilewati |
+| Gradasi toon membaca tekstur sekali untuk setiap lampu | Dihitung langsung |
+| Langit, tanah, dan candi digambar sebelum naga dan tokoh yang menutupinya | Naga dan tokoh digambar dulu, langit paling akhir |
+| Retakan naga dan lantai dihitung walau belum ada retakan | Dilewati |
+| Titik kembar dikirim ke GPU: 606 ribu titik saat bertarung, 2,96 juta di koto | Disatukan menjadi 384 ribu dan 1,54 juta |
+
+| Waktu satu frame di perender perangkat lunak | Sebelum | Sesudah |
+|---|---|---|
+| Rendah, fase 1 (skala 0,6 menjadi 0,75, piksel bertambah 56%) | 618 ms | 519 ms |
+| Sedang, fase 1 | 1.280 ms | 1.092 ms |
+| Sedang, fase 3 | 1.276 ms | 1.092 ms |
+| Sedang, judul | 2.044 ms | 1.577 ms |
+
+Angka itu hanya pembanding. FPS laptop sesudah peringanan kedua: UNKNOWN. Nilai awal tetap Sedang sampai diukur ulang; bila masih berat, gim menurunkannya sendiri ke Rendah.
+
 ## Hasil ukur pertama di laptop pemilik dan peringanan, 29 Desember 2026
 
 Pemilik melaporkan rata-rata 45 FPS pada tingkat Rendah. Sebabnya: tingkat Rendah hanya menurunkan resolusi dan MSAA, sedangkan jumlah benda yang digambar hampir sama dengan Megah (363 berbanding 367 draw call saat bertarung). Sebanyak 73% segitiga dipakai untuk bayangan, terbanyak bayangan lampu api yang digambar ke enam arah.
@@ -53,7 +86,7 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 
 | Butir | Status | Hasil |
 |---|---|---|
-| Logika tempur dan kasus tepi (Vitest) | Lulus | 96 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
+| Logika tempur dan kasus tepi (Vitest) | Lulus | 100 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
 | Simulasi mesin asli memenuhi 5.8 | Lulus | 9.000 pertarungan, buntu 0. Menang menurut strategi bagian / inti / acak: pemula 62,4 / 4,8 / 23,7%; sedang 99,9 / 84,4 / 98,1%; mahir 100 / 100 / 100% |
 | Uji waktu tangkis | Lulus | Tekanan tepat waktu menangkis penuh kelima serangan pada lebar 1x, 1,5x, dan 2x |
 | Alur penuh, kalah, lewati, tanpa galat konsol | Lulus | Judul sampai hasil, kalah lalu coba lagi, dan lewati pada kedelapan adegan; galat konsol 0 |
@@ -75,7 +108,7 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 | Build dan ukuran `dist/` | Lulus | 22 MB, 91 berkas; JS 1.697 KB (496 KB gzip). Audio `.webm` 8,0 MB dan `.mp3` 9,4 MB, browser hanya mengunduh salah satu |
 | `KREDIT.md`, `README.md`, `DOCUMENTATION.md` | Selesai | Teks lisensi fon, model, dan pustaka ikut di `public/lisensi/` |
 | Penulis commit | Lulus | `alat/periksa-penulis.sh` bersih |
-| Hasil `?ukur=1` di laptop pemilik | Baru rata-rata 45 FPS pada Rendah sebelum peringanan | FPS, p95, p99, suhu, waktu muat pada 20 Mbps, durasi pertarungan oleh manusia, dan lima penguji baru belum diukur |
+| Hasil `?ukur=1` di laptop pemilik | Belum lulus: p95 Rendah 18,7 ms, batas 18 ms; menunggu ukur ulang sesudah peringanan kedua | FPS, p95, p99, suhu, waktu muat pada 20 Mbps, durasi pertarungan oleh manusia, dan lima penguji baru belum diukur |
 
 ## Mutu Megah (12.1)
 
@@ -136,5 +169,5 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 
 ## Melanjutkan
 
-1. Pemilik membuka `?ukur=1` di laptop, menekan **Uji 4 tingkat**, lalu mengirim hasil salinannya. Laporan memuat waktu GPU tiap tahap gambar, jadi tahap yang paling berat langsung terlihat.
+1. Pemilik membuka `?ukur=1` di laptop, menekan **Uji lengkap**, lalu mengirim hasil salinannya. Selain keempat tingkat, laporannya memuat uji rinci: waktu GPU seluruh frame bila satu hal dimatikan, jadi bagian yang paling berat terlihat tanpa bergantung pada pembagian tahap.
 2. Dari laporan itu: tetapkan nilai awal di `src/pengaturan.js`, dan bila Rendah belum memenuhi tabel manual bagian 13, ringankan tahap yang paling berat.

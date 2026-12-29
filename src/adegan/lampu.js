@@ -47,7 +47,7 @@ export function buatLampu(jumlah = 10) {
       const adaUtama = pakai[0]?.utama;
       kolam.forEach((l, i) => {
         const m = pakai[adaUtama ? i : i - 1];
-        if (!m) { l.intensity = 0; if (i === 0) l.shadow.autoUpdate = l.shadow.needsUpdate = false; return; }
+        if (!m) { l.intensity = 0; l.distance = 1e-3; if (i === 0) l.shadow.autoUpdate = l.shadow.needsUpdate = false; return; }
         l.position.set(m.x, m.y, m.z);
         l.color.copy(warnaDari(m.warna));
         l.intensity = m.kuat;

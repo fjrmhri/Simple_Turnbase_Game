@@ -21,7 +21,8 @@ function Putaran({ onSiap }) {
   useFrame((_, dt) => {
     for (const f of tiapBingkai) f.mulai?.();
     bingkai(Math.min(dt, 0.1));
-    for (const f of tiapBingkai) f.selesai?.(performance.now());
+    // jam frame dari browser: jaraknya tepat jarak antarframe, tidak tercampur lamanya JavaScript berjalan
+    for (const f of tiapBingkai) f.selesai?.(document.timeline?.currentTime ?? performance.now());
   }, 1);
   return null;
 }

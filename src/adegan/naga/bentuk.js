@@ -502,7 +502,7 @@ float w=max(fwidth(vS.y),fwidth(vS.x)*.5);float jauh=1.-smoothstep(.45,1.5,w);
 float t1=sisik(vec2(vS.x,vS.y));float g1=mix(1.,t1*mix(.56,1.,sisikTepi),jauh);
 float py=vS.y*.55;float lem=fract(py);float g2=mix(1.,(.80+.20*lem)*mix(.52,1.,smoothstep(0.,.10,lem)*smoothstep(1.,.94,lem)),1.-smoothstep(.25,.8,fwidth(py)));
 vec3 emasP=vec3(.807,.539,.194)*(.90+.12*sin(vS.y*.55*6.2832));diffuseColor.rgb=mix(diffuseColor.rgb*g1,emasP*g2,perut);}
-if(vN2.y>.5&&!membran){vec2 s2=vec2(vPb.z*1.25+vPb.x*.6,vPb.y*1.25-vPb.x*.75);s2+=.35*vec2(fb(s2*1.7),fb(s2*1.7+5.));vec2 v2=vor(s2);float g3=v2.y-v2.x;float sebar=fb(vPb.zy*.55+vPb.x*.4);
+if((uRetak>0.||uRapuh>0.)&&vN2.y>.5&&!membran){vec2 s2=vec2(vPb.z*1.25+vPb.x*.6,vPb.y*1.25-vPb.x*.75);s2+=.35*vec2(fb(s2*1.7),fb(s2*1.7+5.));vec2 v2=vor(s2);float g3=v2.y-v2.x;float sebar=fb(vPb.zy*.55+vPb.x*.4);
 float ambang=smoothstep(.0,.16,uRetak*1.05-sebar);lapisRetak=(1.-smoothstep(.02,.075,g3))*ambang;diffuseColor.rgb*=1.-.55*(1.-smoothstep(.0,.2,g3))*ambang;
 if(uRapuh>0.)lapisRetak=max(lapisRetak,(1.-smoothstep(.015,.06,abs(g3-.22)))*step(.62,fb(vPb.yz*.8+9.))*uRapuh);}`);
   s.fragmentShader = sisipkan(s.fragmentShader, '#include <opaque_fragment>', /* glsl */`

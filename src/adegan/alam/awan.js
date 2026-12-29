@@ -100,6 +100,7 @@ void main(){vec4 t=texture2D(uTx,vU);gl_FragColor=vec4(t.rgb*mix(uA,uB,vI.x)*vI.
 }`,
   });
   const m = polos(new T.Mesh(g, bahan));
+  m.name = 'awan';
   m.frustumCulled = false;
   return { mesh: m, tik: (t) => { bahan.uniforms.uW.value = t; }, redup: bahan.uniforms.uRedup };
 }
@@ -130,6 +131,7 @@ export function lautanAwan(induk, acak) {
     m.position.y = -6.5 + i * 1.05;
     polos(m);
     induk.add(m);
+    m.name = 'awan';
     lembar.push({ u, x: u.uG.value.y, laju: 0.0011 * (i + 1) });
   }
   const d = [];

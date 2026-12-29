@@ -51,7 +51,7 @@ Ada empat tingkat di Pengaturan: Rendah, Sedang, Tinggi, dan Megah. Nilai awalny
 
 Angka FPS tampil di kiri bawah pada semua layar dan bisa dimatikan di Pengaturan. Untuk hasil yang lengkap:
 
-Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Tekan **Uji 4 tingkat** untuk mengukur Rendah sampai Megah bergantian selama 45 detik, lalu **Salin hasil**. Laporannya memuat waktu GPU tiap tahap gambar.
+Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Tekan **Uji lengkap** dan tunggu sekitar 90 detik, lalu **Salin hasil**. Uji itu mengukur Rendah sampai Megah bergantian, kemudian mematikan satu hal demi satu (naga, tumbuhan, bayangan, dan seterusnya) untuk mencari yang paling berat bagi GPU.
 
 Panel yang sama menampilkan p50, p95, dan p99 waktu frame, draw call, dan segitiga, dipisah per layar, per adegan, per fase, dan per tingkat kualitas. Untuk mengukur bagian lain, ganti tingkat lewat tombol di panel, mainkan sampai cukup lama, lalu tekan **Salin hasil**.
 

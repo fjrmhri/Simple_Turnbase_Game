@@ -93,8 +93,10 @@ function motifLantai(induk) {
     fragmentShader: `${NOISE}uniform sampler2D uTx;uniform vec3 uC;uniform float uW,uKuat,uRetak,uDenyut;varying vec2 p;varying vec3 vW;
 void main(){float r=length(p)*20.;vec2 q=p*20./17.+.5;float cincin=(q.x<0.||q.y<0.||q.x>1.||q.y>1.)?0.:texture2D(uTx,q).a;
 float jauh=length(cameraPosition-vW);float tepi=1.-smoothstep(9.2,10.2,r);
+float retak=0.,bias=0.;
+if(uRetak*1.35-r*.075+.0875>0.&&tepi>0.){ // di luar jangkauan rambatan hasilnya pasti nol
 vec2 s=vW.xz*.62+vec2(fb(vW.xz*.9),fb(vW.xz*.9+7.))*.9;vec2 v=vor(s);float g=v.y-v.x;float lebar=(.018+.05*uRetak)*(.6+.8*fb(vW.xz*2.1));
-float rambat=smoothstep(0.,.28,uRetak*1.35-r*.075-.25*(fb(vW.xz*.45+3.)-.35));float retak=(1.-smoothstep(lebar*.35,lebar,g))*rambat;float bias=(1.-smoothstep(0.,lebar*5.,g))*rambat*.22;
+float rambat=smoothstep(0.,.28,uRetak*1.35-r*.075-.25*(fb(vW.xz*.45+3.)-.35));retak=(1.-smoothstep(lebar*.35,lebar,g))*rambat;bias=(1.-smoothstep(0.,lebar*5.,g))*rambat*.22;}
 float den=.82+.18*sin(uW*1.7-r*.9)+uDenyut*(.5+.5*sin(uW*9.-r*1.4));
 vec3 k=uC*(cincin*1.28*uKuat*den+(retak*2.1+bias)*(.75+.25*sin(uW*2.3+r*2.)));gl_FragColor=vec4(k*tepi*(1.-smoothstep(30.,60.,jauh)),1.);
 #include <colorspace_fragment>
@@ -103,6 +105,7 @@ vec3 k=uC*(cincin*1.28*uKuat*den+(retak*2.1+bias)*(.75+.25*sin(uW*2.3+r*2.)));gl
   m.rotation.x = -Math.PI / 2;
   m.position.y = 0.045;
   m.renderOrder = 1;
+  m.name = 'motif';
   polos(m);
   induk.add(m);
   return u;

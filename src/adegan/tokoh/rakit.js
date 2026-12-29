@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { clone as salinKerangka } from 'three/addons/utils/SkeletonUtils.js';
 import { garis, polos, sisipkan, toon } from '../bahan.js';
+import { URUT } from '../panggung.js';
 import { Kumpulan, W, pengacak } from '../alam/dasar.js';
 import { Rakitan } from '../rakitan.js';
 import { buatRambut } from './rambut.js';
@@ -198,6 +199,7 @@ export function rakitTokoh(gltf, ciri, benih = 1) {
   for (const m of [badan, tepi]) {
     // bola batas longgar yang memuat semua gerak, supaya tokoh di luar pandangan kamera dan lampu tidak digambar
     m.boundingSphere = new T.Sphere(V(0, 1.1, 0), 2.6);
+    m.renderOrder = URUT.tokoh;
     m.bind(kerangka, new T.Matrix4());
     akar.add(m);
   }

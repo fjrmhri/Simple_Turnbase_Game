@@ -1,10 +1,11 @@
 import * as T from 'three';
 import { U, polos } from './bahan.js';
 import { seragam } from './palet.js';
+import { URUT } from './panggung.js';
 import { pengacak } from './alam/dasar.js';
 
 const KUBAH = {
-  vertex: 'varying vec3 p;void main(){p=normalize(position);vec4 e=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*e;}',
+  vertex: 'varying vec3 p;void main(){p=normalize(position);vec4 e=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*e;gl_Position.z=gl_Position.w;}', // di bidang terjauh, jadi bisa digambar paling akhir
   fragmen: /* glsl */`uniform vec3 a,b,c;uniform float uBintang,uW,uMerah;varying vec3 p;
 float h(vec3 q){return fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5);}
 void main(){float y=p.y;vec3 k=mix(c,b,smoothstep(-.06,.2,y));k=mix(k,a,smoothstep(.14,.62,y));
@@ -21,7 +22,7 @@ export function buatLangit() {
   const akar = new T.Group();
   const u = { a: seragam.atas, b: seragam.tengah, c: seragam.bawah, uBintang: seragam.bintang, uW: U.waktu, uMerah: { value: 0 } };
   const kubah = new T.Mesh(new T.SphereGeometry(190, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u, vertexShader: KUBAH.vertex, fragmentShader: KUBAH.fragmen }));
-  kubah.renderOrder = -9;
+  kubah.renderOrder = URUT.langit;
   kubah.frustumCulled = false;
   akar.add(polos(kubah));
 

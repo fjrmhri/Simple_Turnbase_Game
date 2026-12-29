@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { serasi } from './alam/dasar.js';
+import { rapatkan } from './rapat.js';
 
 const _n = new T.Vector3();
 const _a = new T.Vector3();
@@ -75,7 +76,7 @@ export class Rakitan {
 
   /** Menambahkan isi sebuah Kumpulan (warna per vertex) beserta garis tepinya. */
   tambahKumpulan(K, { matriks = null, bobot, tebal = 0.012, isi = {}, datar = true, seras = true } = {}) {
-    const g = K.geometri({ seras });
+    const g = K.geometri({ seras, rapat: false });
     const c = g.attributes.color;
     this.tambah(g, { matriks, bobot, datar, isi, warna: (_, i) => new T.Color(c.getX(i), c.getY(i), c.getZ(i)) });
     if (tebal && K.tepi.length) {
@@ -137,7 +138,7 @@ export class Rakitan {
     g.setAttribute('skinWeight', new T.Float32BufferAttribute(this.sw, 4));
     for (const [k, d] of Object.entries(this.jenis)) g.setAttribute(k, new T.Float32BufferAttribute(this.x[k], d));
     g.setIndex(this.p.length / 3 > 65535 ? new T.Uint32BufferAttribute(this.i, 1) : new T.Uint16BufferAttribute(this.i, 1));
-    return g;
+    return rapatkan(g);
   }
 
   garis() {
