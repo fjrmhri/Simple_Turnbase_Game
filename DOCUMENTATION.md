@@ -71,7 +71,7 @@ Penilaian tangkis memakai `event.timeStamp` yang diubah ke jam permainan, bukan 
 | Bunyi | Letakkan `.webm` dan `.mp3` di `public/audio/`, tambah kuncinya di `audio/daftar.js` |
 | Tingkat kualitas | `adegan/kualitas.js` |
 | Penurunan kualitas otomatis | `otomatis.js` |
-| Waktu frame dan waktu GPU untuk `?ukur=1` | `ukur.js`, `ukurGpu.js` |
+| Waktu frame dan waktu GPU untuk `?ukur=1` | `ukur.js`, `ukurGpu.js`, `ukurRinci.js` |
 
 ## Parameter alamat
 
@@ -111,6 +111,7 @@ Perintah kedua memotret 24 saat cutscene pada detik yang sama dengan gambar acua
 | `uji/tampil.test.js` | Tampilan sama dengan mesin selama 40 pertarungan penuh |
 | `uji/umum.test.js` | Pengaturan, parallax, daftar audio dan tabel waktunya, tingkat kualitas |
 | `uji/otomatis.test.js`, `uji/ukurGpu.test.js` | Penurunan kualitas otomatis, pembagian waktu GPU |
+| `uji/rapat.test.js` | Penyatuan titik kembar tidak mengubah segitiga |
 | `uji/tampilan/alur.spec.js` | Alur penuh keyboard dan mouse, kalah, lewati, jeda |
 | `uji/tampilan/cerita.spec.js` | Durasi 75 detik dan selisih dengan musik |
 | `uji/tampilan/gerak*.spec.js` | Tidak ada yang diam, telapak, genggaman, wajah |

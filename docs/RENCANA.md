@@ -128,6 +128,7 @@ src/adegan/
   Adegan.jsx  putaran.js     kanvas dan satu putaran frame yang urutannya pasti
   panggung.js  dunia.js      kamera, bayangan, isi panggung, dan pergantian set
   kualitas.js                empat tingkat kualitas (12.4)
+  rapat.js                   menyatukan titik geometri yang kembar
   bahan.js  palet.js         material toon, garis tepi, tekstur, warna per fase
   arena.js  langit.js  lampu.js  partikel.js  Pascaproses.jsx  rakitan.js
   naga/                      bentuk.js, gerak.js, naga.js
@@ -149,7 +150,7 @@ src/masukan/                 mouse dan keyboard menjadi perintah
 src/pengaturan.js            nilai awal, simpan, dan baca localStorage
 src/waktu.js                 satu jam permainan yang berhenti saat dijeda dan melambat sesudah tangkisan
 src/otomatis.js              penurunan kualitas otomatis
-src/ukur.js  src/ukurGpu.js  waktu frame dan waktu GPU untuk ?ukur=1
+src/ukur.js  src/ukurGpu.js  src/ukurRinci.js  waktu frame, waktu GPU, dan uji rinci untuk ?ukur=1
 src/parameter.js  src/uji.js pembaca parameter alamat dan pembekuan satu saat (bagian 13)
 alat/                        model.mjs, simulasi.mjs, potret.mjs, cutscene.mjs, pemain.mjs, periksa-penulis.sh
 uji/                         Vitest; uji/tampilan/ Playwright
@@ -968,7 +969,7 @@ Berkas: `.webm` (Opus) dengan cadangan `.mp3`. Kunci di `daftar.js` sama dengan 
 
 ## 12. Mutu gambar dan performa
 
-**Urutan yang wajib diikuti: bangun semegah mungkin, ukur di laptop, lalu ringankan bila perlu.** Megah sudah dibangun penuh dan tidak dikurangi. Hasil ukur pertama di laptop: rata-rata 45 FPS pada Rendah, sebelum peringanan 29 Desember 2026. FPS sesudahnya UNKNOWN.
+**Urutan yang wajib diikuti: bangun semegah mungkin, ukur di laptop, lalu ringankan bila perlu.** Megah sudah dibangun penuh dan tidak dikurangi. Hasil ukur di laptop ada di `docs/KEMAJUAN.md`: sesudah peringanan pertama, Rendah 60 FPS, Sedang sekitar 54, Tinggi 41, dan Megah 30.
 
 ### 12.1 Target mutu penuh
 
@@ -1007,6 +1008,8 @@ Teknik ini dipakai sejak awal karena hasil gambarnya sama persis. TERVERIFIKASI:
 - Naga satu `SkinnedMesh` dengan warna per vertex. Setiap tokoh satu `SkinnedMesh` untuk badan, tangan, wajah, dan rambut, ditambah senjata.
 - Benda sejenis (rumah, kelapa, semak, rumput, pagar, batu, awan, bata, puing) digabung lalu di-instance. Goyangan dihitung di vertex shader.
 - Satu `Points` atau `InstancedMesh` per jenis partikel, bukan satu `Sprite` per butir.
+- Yang menutupi banyak layar (tokoh, naga) digambar lebih dulu dan langit paling akhir, supaya piksel yang tertutup tidak dihitung.
+- Lampu titik yang padam atau tidak menjangkau dilewati di shader, dan titik geometri yang persis sama disatukan (`adegan/rapat.js`).
 - Benda diam mematikan `matrixAutoUpdate`. Set yang tidak terlihat tidak dirender. Yang di luar pandangan kamera tidak dikirim ke GPU.
 - Set koto dilepas dari memori saat pertarungan mulai dan dimuat lagi untuk penutup.
 - Semua shader dikompilasi dan tekstur diunggah sebelum dipakai (`compileAsync`), supaya jurus pertama tidak tersendat.
@@ -1042,7 +1045,7 @@ Keempat tingkat di menu Kualitas grafis (`src/adegan/kualitas.js`):
 
 | | Megah | Tinggi | Sedang | Rendah |
 |---|---|---|---|---|
-| Skala render | `min(DPR, 2)` | 1,0 | 0,85 | 0,6 |
+| Skala render | `min(DPR, 2)` | 1,0 | 0,85 | 0,75 |
 | MSAA | 8 | 4 | 2 | Mati |
 | SSAO | Penuh | Setengah resolusi | Setengah resolusi | Mati |
 | Peta bayangan bulan | 2048 x3 | 2048 x3 | 2048, 2048, 1024 | 1024, 1024, 512 |
@@ -1056,7 +1059,7 @@ Keempat tingkat di menu Kualitas grafis (`src/adegan/kualitas.js`):
 | Lidah api | 1.144 segitiga | 1.144 segitiga | 336 segitiga | 336 segitiga |
 | Getaran panas, berkas cahaya, kedalaman bidang | Ada | Ada | Ada | Mati |
 
-- Nilai awal: Sedang. ASUMSI, ditetapkan ulang dari hasil **Uji 4 tingkat** pada `?ukur=1`: tingkat tertinggi yang memenuhi p95 18 ms.
+- Nilai awal: Sedang. ASUMSI, ditetapkan ulang dari hasil **Uji lengkap** pada `?ukur=1`: tingkat tertinggi yang memenuhi p95 18 ms.
 - Penurunan otomatis satu tingkat bila p95 waktu frame di atas 22 ms selama 5 detik. Hanya di layar judul atau saat memilih aksi, karena mengganti tingkat mengompilasi ulang shader. Tidak berjalan pada `?ukur=1`, `?kualitas=`, dan pengujian.
 - Tingkat baru harus benar-benar mengurangi benda yang digambar. Ujinya membandingkan draw call dan segitiga Rendah dengan Megah.
 
@@ -1106,7 +1109,7 @@ Setelah frame siap, halaman mengisi `window.SIAP = 1`. Parameter ini tetap ada d
 
 **Manual di laptop M1403QA**
 
-Dijalankan pemilik proyek. Buka gim dengan `?ukur=1`, tekan **Uji 4 tingkat**, lalu **Salin hasil**. Laporannya memuat p50, p95, dan p99 waktu frame, draw call, segitiga, dan waktu GPU tiap tahap gambar bila browser menyediakannya.
+Dijalankan pemilik proyek. Buka gim dengan `?ukur=1`, tekan **Uji lengkap**, lalu **Salin hasil**. Laporannya memuat p50, p95, dan p99 waktu frame, draw call, segitiga, waktu GPU tiap tahap, dan uji rinci bila browser menyediakan pengukur waktu GPU.
 
 | Ukuran | Lulus |
 |---|---|
@@ -1164,7 +1167,7 @@ Jangan memasukkan aset lama dari folder `gif/` dan `fonts/` sebelum asal dan lis
 
 | Risiko | Penanganan |
 |---|---|
-| Gim terlalu berat di laptop. Terjadi: 45 FPS pada Rendah sebelum peringanan | Empat tingkat pada 12.4, penurunan otomatis, dan waktu GPU per tahap di `?ukur=1`; tokoh, naga, dan gerak tidak dikurangi |
+| Gim terlalu berat di laptop. Terjadi: 45 FPS pada Rendah sebelum peringanan, 60 sesudahnya; Sedang sekitar 54 | Empat tingkat pada 12.4, penurunan otomatis, dan waktu GPU per tahap di `?ukur=1`; tokoh, naga, dan gerak tidak dikurangi |
 | Vokal sintesis terdengar tiruan | Dengarkan `musik-tarung-acuan.mp3`; bila mengganggu, pelankan atau ganti jalur vokal saja lewat skrip |
 | Melodi kebetulan mirip lagu lain | Melodi ditulis baru dan tidak disalin, tetapi belum dibandingkan dengan pustaka lagu. Dengarkan berdampingan dengan "Zoltraak" sebelum rilis |
 | Nama Claude muncul di Contributors | Bagian 17.2 dan uji penulis commit pada bagian 13 |
@@ -1242,7 +1245,7 @@ Nilai sementaranya sudah terpasang di gim, jadi tidak ada yang menahan pekerjaan
 
 | Hal | Nilai sementara | Keadaan |
 |---|---|---|
-| Hasil **Uji 4 tingkat** pada `?ukur=1` di laptop M1403QA | Nilai awal Sedang | Menunggu pemilik; baru ada 45 FPS pada Rendah sebelum peringanan |
+| Hasil **Uji lengkap** pada `?ukur=1` di laptop M1403QA | Nilai awal Sedang | Menunggu ukur ulang sesudah peringanan kedua |
 | Tabel manual bagian 13 selain FPS | UNKNOWN | Menunggu pemilik |
 | Nama "Suluh" dan urutan usia keempat saudara | Seperti bagian 10.1 | Menunggu keputusan |
 | Pelita dan keris sebagai perlengkapan Khade | Seperti bagian 6.2 | Menunggu keputusan |
