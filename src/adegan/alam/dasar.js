@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { rapatkan } from '../rapat.js';
 import { GOYANG, LEMBUT, garis, kaitNormalTetap, kaitVertex, polos, toon } from '../bahan.js';
 import { buatAcak } from '../../tempur/acak.js';
 
@@ -91,7 +92,7 @@ export class Kumpulan {
     return this;
   }
 
-  geometri({ seras = true } = {}) {
+  geometri({ seras = true, rapat = true } = {}) {
     if (seras) {
       const w = new T.Color();
       for (let i = 0; i < this.c.length; i += 3) {
@@ -106,7 +107,7 @@ export class Kumpulan {
     g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
     g.setAttribute('aG', new T.Float32BufferAttribute(this.g, 1));
-    return g;
+    return rapat ? rapatkan(g) : g;
   }
 
   kulit() {

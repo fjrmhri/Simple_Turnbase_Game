@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { polos } from '../bahan.js';
+import { URUT } from '../panggung.js';
 import { B, NAMA_TULANG, PUSAT, SKALA_KEPALA, buatBahanNaga, rakitNaga } from './bentuk.js';
 import { POSE, buatGerak } from './gerak.js';
 
@@ -24,6 +25,7 @@ export function buatNaga() {
   const garisTepi = polos(new T.SkinnedMesh(tepi, bahan.tepi));
   for (const m of [badan, garisTepi]) {
     m.frustumCulled = false;
+    m.renderOrder = URUT.naga;
     m.bind(kerangka, new T.Matrix4());
     akar.add(m);
   }

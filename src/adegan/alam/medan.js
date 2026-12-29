@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { NOISE, U, sisipkan, toon } from '../bahan.js';
 import { seragam } from '../palet.js';
+import { URUT } from '../panggung.js';
 import { Kumpulan, V, WS, W, bahanAlam, halus, kotak, lerp, pasang, rumpun } from './dasar.js';
 
 // ---- alur sungai dan tinggi tanah koto ----
@@ -254,10 +255,11 @@ export function barisanBukit(daftar) {
       vertexShader: 'attribute float aAtas;varying float v;void main(){v=aAtas;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: 'uniform vec3 uA,uB,uK;varying float v;void main(){gl_FragColor=vec4(mix(mix(uB,uK,.4),uA,v),1.);\n#include <colorspace_fragment>\n}',
     }));
-    m.renderOrder = -1;
+    m.renderOrder = URUT.bukit;
     m.frustumCulled = false;
     G.add(m);
     return u;
   });
+  G.name = 'awan';
   return { akar: G, warnai: (pasangan) => pasangan.forEach(([a, b], i) => { lapisan[i].uA.value.set(a); lapisan[i].uB.value.set(b); }) };
 }

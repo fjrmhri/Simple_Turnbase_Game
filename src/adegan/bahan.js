@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { LAPIS_POLOS, csm } from './panggung.js';
+import { GRADASI, LAPIS_POLOS, csm } from './panggung.js';
 
 export const U = {
   waktu: { value: 0 },
@@ -16,7 +16,7 @@ export const U = {
 
 export const warna = (c, kali = 1) => new T.Color(c).multiplyScalar(kali);
 
-const gradasi = new T.DataTexture(new Uint8Array([62, 62, 62, 255, 120, 120, 120, 255, 205, 205, 205, 255, 255, 255, 255, 255]), 4, 1);
+const gradasi = new T.DataTexture(new Uint8Array(GRADASI.flatMap((v) => [v, v, v, 255])), 4, 1);
 gradasi.minFilter = gradasi.magFilter = T.NearestFilter;
 gradasi.needsUpdate = true;
 
