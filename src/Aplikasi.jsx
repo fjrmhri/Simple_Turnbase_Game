@@ -10,6 +10,8 @@ import { parameter } from './parameter.js';
 import { bekukan, keadaanUji } from './uji.js';
 import { ukuran } from './ukur.js';
 import { AngkaDamage } from './ui/AngkaDamage.jsx';
+import { DaftarSasaran } from './ui/DaftarSasaran.jsx';
+import { Fps } from './ui/Fps.jsx';
 import { Hasil } from './ui/Hasil.jsx';
 import { Hud } from './ui/Hud.jsx';
 import { Jeda } from './ui/Jeda.jsx';
@@ -59,7 +61,6 @@ function Isi() {
   useEffect(() => {
     const g = document.documentElement.style;
     g.setProperty('--teks', teks / 100);
-    g.setProperty('--teks-melayang', 1 + (teks / 100 - 1) * 0.55);
   }, [teks]);
   useEffect(pasangMasukan, []);
   useEffect(() => {
@@ -78,6 +79,7 @@ function Isi() {
     <>
       <Adegan onSiap={onSiap} dpr={dpr} />
       <Melayang />
+      <DaftarSasaran />
       <Penanda />
       <Hud />
       <AngkaDamage />
@@ -93,6 +95,7 @@ function Isi() {
       {(menu === 'jeda' || menu === 'jedaCerita') && <Jeda />}
       {menu === 'pengaturan' && <Pengaturan />}
       {menu === 'kredit' && <Kredit />}
+      <Fps />
       {parameter.ukur && <PanelUkur />}
     </>
   );

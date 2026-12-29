@@ -38,6 +38,12 @@ export function ciriWarga(i) {
 
 const JENIS = { aN: 2, aJ: 3 };
 
+// larut berpola titik: tokoh yang akan tertutup tombol menghilang halus tanpa perlu transparan
+const LARUT = 'if(uHilang>0.){float bt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(bt<uHilang)discard;}\n';
+const kaitLarut = (u) => (s) => {
+  s.uniforms.uHilang = u.uHilang;
+  s.fragmentShader = `uniform float uHilang;\n${sisipkan(s.fragmentShader, '#include <clipping_planes_fragment>', `${LARUT}#include <clipping_planes_fragment>`)}`;
+};
 const kaitTokoh = (u) => (s) => {
   Object.assign(s.uniforms, u);
   s.vertexShader = `attribute vec2 aN;attribute vec3 aJ;varying vec2 vN2;varying vec3 vJ;\n${sisipkan(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\nvN2=aN;vJ=aJ;')}`;
@@ -46,14 +52,14 @@ const kaitTokoh = (u) => (s) => {
   s.fragmentShader = sisipkan(s.fragmentShader, '#include <color_fragment>', `#include <color_fragment>
 if(vJ.z>.5){float h=1.-vJ.y;float tr=1.-abs(fract(vJ.x*7.)-.5)*2.;float isi=1.-abs(fract(vJ.x*7.)-.5)*3.6;if((h>.055&&h<.055+.17*tr&&!(h>.07&&h<.07+.085*isi))||(h>.018&&h<.040)||(vJ.x<.028||vJ.x>.972))diffuseColor.rgb=vec3(.95,.62,.16);}`);
   s.fragmentShader = sisipkan(s.fragmentShader, '#include <opaque_fragment>', `
-if(vN2.x>.5)outgoingLight=vColor.rgb;outgoingLight+=uTepi*vN2.y*uKuatTepi*smoothstep(.58,.72,rm)*(.35+.65*smoothstep(-.3,.7,normal.y));
+if(vN2.x>.5)outgoingLight=vColor.rgb;outgoingLight+=uTepi*vN2.y*uKuatTepi*smoothstep(.62,.9,rm)*.8*(.35+.65*smoothstep(-.3,.7,nTepi.y));
 outgoingLight+=uAuraWarna*uAura*(.12+.9*smoothstep(.42,.8,rm));outgoingLight=mix(outgoingLight,uKenaWarna,uKena);outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.3,.6,.1)))*.6,uRedup);
 #include <opaque_fragment>`);
 };
 
 export function buatBahanTokoh() {
-  const u = { uKena: { value: 0 }, uKenaWarna: { value: new T.Color(2.2, 2.1, 2) }, uRedup: { value: 0 }, uAura: { value: 0 }, uAuraWarna: { value: new T.Color('#ffffff') } };
-  return { u, kulit: toon({ vertexColors: true, side: T.DoubleSide, rim: 0, kunci: 'tokoh', kait: [kaitTokoh(u)] }), tepi: garis(1, { atribut: true, kunci: 'tokoh' }) };
+  const u = { uKena: { value: 0 }, uKenaWarna: { value: new T.Color(2.2, 2.1, 2) }, uRedup: { value: 0 }, uAura: { value: 0 }, uAuraWarna: { value: new T.Color('#ffffff') }, uHilang: { value: 0 } };
+  return { u, kulit: toon({ vertexColors: true, side: T.DoubleSide, rim: 0, kunci: 'tokoh', kait: [kaitTokoh(u), kaitLarut(u)] }), tepi: garis(1, { atribut: true, kunci: 'tokoh', kait: [kaitLarut(u)] }) };
 }
 
 /** Pewarna badan: menyerasikan warna bawaan model dengan palet gim. */

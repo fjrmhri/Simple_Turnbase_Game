@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { NOISE, U, garis, polos, tekstur, toon } from '../adegan/bahan.js';
 import * as putaran from '../adegan/putaran.js';
-import { buang, daftarkan, kamera, scene } from '../adegan/panggung.js';
+import { buang, daftarkan, kamera, panggung, scene } from '../adegan/panggung.js';
 import { Kumpulan, W, pengacak } from '../adegan/alam/dasar.js';
 
 const { lerp, smoothstep: halus } = T.MathUtils;
@@ -335,4 +335,46 @@ export function buatCincinGiliran() {
     m.scale.setScalar(1.25 - 0.25 * kuat);
   }, 16);
   return { di(x, z, warna) { m.position.set(x, 0.085, z); dasar.copy(W(warna)); tuju = 1; }, mati() { tuju = 0; }, segera() { kuat = tuju; } };
+}
+
+const JARI_CINCIN = 1;
+/** Cincin penunjuk tangkis: mengecil sampai bertemu cincin tetap tepat saat tombol sebaiknya ditekan, dan keemasan selama jendela terbuka. */
+export function buatCincinTangkis() {
+  const akar = new T.Group();
+  scene.add(akar);
+  const DINGIN = W('#bfe9ff');
+  const EMAS = W('#ffc857');
+  const pasangan = Array.from({ length: 4 }, () => {
+    const G = new T.Group();
+    const buat = (tebal) => { const m = polos(new T.Mesh(new T.TorusGeometry(1, tebal, 6, 64), menyala('#ffffff', 1))); m.material.depthTest = false; m.renderOrder = 9; m.frustumCulled = false; G.add(m); return m; };
+    akar.add(G);
+    return { G, tetap: buat(0.022), kecil: buat(0.034) };
+  });
+  akar.visible = false;
+  return {
+    langkah(t, K, hasil, sasaran, lebar = 1) {
+      const i = hasil.findIndex((h) => !h);
+      const mulai = i > 0 ? Math.max(K[i - 1] + 0.05, K[i] - 0.6) : K[0] - 0.6;
+      const aktif = i >= 0 && t > mulai && t < K[i] + 0.05 * lebar;
+      akar.visible = aktif;
+      if (!aktif) return;
+      const buka = t >= K[i] - 0.12 * lebar;
+      const u = Math.max(0, Math.min(1, (K[i] - 0.045 - t) / 0.55));
+      const muncul = Math.min(1, (t - mulai) / 0.12);
+      pasangan.forEach(({ G, tetap, kecil }, k) => {
+        const o = panggung.tokoh[sasaran[k]];
+        G.visible = !!o;
+        if (!o) return;
+        const p = o.titikTulang('chest').add(V(0, 0.15, 0));
+        G.position.copy(p).add(kamera.position.clone().sub(p).normalize().multiplyScalar(0.8));
+        G.quaternion.copy(kamera.quaternion);
+        const jari = JARI_CINCIN * (sasaran.length > 1 ? 1.05 : 1);
+        tetap.scale.setScalar(jari);
+        kecil.scale.setScalar(jari * (1 + (sasaran.length > 1 ? 0.45 : 1.7) * u));
+        tetap.material.color.copy(buka ? EMAS : DINGIN).multiplyScalar((buka ? 2.6 : 1.1) * muncul);
+        kecil.material.color.copy(buka ? EMAS : DINGIN).multiplyScalar((buka ? 3 : 1.5) * muncul);
+      });
+    },
+    sembunyi() { akar.visible = false; },
+  };
 }

@@ -100,7 +100,7 @@ function bidik({ pos, tatap, fov }, lama, pokok, pemilik) {
 }
 
 /** Kamera mengikuti serangan dari belakang serong, lalu diam saat pukulan kena. */
-function kameraSerang(o, dari, tuju, { lama = 0.38, mundur = 4.6, samping = 2.3, tinggi = 1.9, fov = 48, angkat = 0, rendah = 0.22 } = {}) {
+function kameraSerang(o, dari, tuju, { lama = 0.38, mundur = 7.4, samping = 3.3, tinggi = 2.6, fov = 45, angkat = 0, rendah = 0.22 } = {}) {
   const maju = V(tuju.x - dari.x, 0, tuju.z - dari.z).normalize();
   const kanan = V(-maju.z, 0, maju.x);
   // sisi luar: sayap berada di kiri naga, jadi kamera menjauhi lehernya
@@ -132,12 +132,12 @@ function gelombangBata(p, { jauh = 11, lama = 0.7, tinggi = 0.5, slot = 0 } = {}
   efek(lama, (u) => { g.set(p.x, p.z, u * jauh, tinggi * (1 - u) ** 0.7); }, { selesai: () => { g.w = 0; } });
 }
 
-// Waktu dalam milidetik sejak aksi mulai (RENCANA 6.3). k.kena(i) menampilkan hasil pukulan ke-i.
+// Waktu dalam milidetik sejak aksi mulai (RENCANA 6.3). k.kena(i) menampilkan hasil pukulan ke-i. k.kameraTetap: bidikan sudah diatur pemanggil.
 export const JURUS = {
   * tebas(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 400);
-    kameraSerang(o, ke, titikBagian(sasaran));
+    if (!k.kameraTetap) kameraSerang(o, ke, titikBagian(sasaran));
     yield 330;
     o.putar('1H_Melee_Attack_Slice_Diagonal', { sekali: true, pudar: 0.1, laju: 1.05 });
     yield 190;
@@ -154,7 +154,7 @@ export const JURUS = {
   * zirah(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 430, 1.7);
-    kameraSerang(o, ke, titikBagian(sasaran), { samping: 2.7, tinggi: 1.5 });
+    kameraSerang(o, ke, titikBagian(sasaran), { samping: 3.8, tinggi: 2.2 });
     yield 390;
     o.putar('1H_Melee_Attack_Chop', { sekali: true, pudar: 0.1, laju: 1.08 });
     const cahaya = efek(0.5, (u) => { const p = o.titikSenjata('r', 'ujung', V()); P().percik.tambah(p.x, p.y, p.z, 1.6, '#ffb04a', 0.7 * u); L().tambah(p.x, p.y, p.z, '#ffa04a', 8 * u, 6); });
@@ -203,7 +203,7 @@ export const JURUS = {
       for (let i = 0; i < n; i += 1) { const h = i / n; if (1 - h > pj) continue; P().percik.tambah(q.x + (h - 0.5) * 0.6, q.y + h * 13, q.z + h * 1.4, (0.5 + 0.7 * (1 - h)) * (1 - u) ** 0.6, i % 3 ? '#ffd27a' : '#fff6e0', 2.6 * (1 - u), 0.12, 1.1, 0.12); }
     });
     yield 70;
-    bidik({ pos: V(ke.x - 4.4, 1, ke.z + 3.7), tatap: V(lerp(ke.x, t.x, 0.6), Math.max(1.7, t.y * 0.7), lerp(ke.z, t.z, 0.6)), fov: 56 }, 0.15, V(ke.x, 1.6, ke.z), o);
+    bidik({ pos: V(ke.x - 6.2, 1.5, ke.z + 5.4), tatap: V(lerp(ke.x, t.x, 0.6), Math.max(1.7, t.y * 0.7), lerp(ke.z, t.z, 0.6)), fov: 56 }, 0.15, V(ke.x, 1.6, ke.z), o);
     yield 160;
     bilah.henti();
     k.kena(0, { henti: 130, besar: 2.2, hentak: 0.12 });
@@ -220,7 +220,7 @@ export const JURUS = {
   },
   * percik(k) {
     const { o, sasaran } = k;
-    kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 5.6, samping: 2.2, rendah: 0.36 });
+    if (!k.kameraTetap) kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 8.2, samping: 3, tinggi: 3, rendah: 0.3 });
     o.akar.rotation.y = hadapKe(o.akar.position, titikBagian(sasaran));
     o.putar('Spellcast_Shoot', { sekali: true, pudar: 0.12 });
     const pikat = efek(0.4, (u) => { const p = o.titikSenjata('r', 'ujung', V()); o.senjata.r.nyala = u; P().percik.tambah(p.x, p.y, p.z, 1.5 * u, '#ff8a2a', 0.8); L().tambah(p.x, p.y, p.z, '#ff8a3a', 9 * u, 7); });
@@ -239,7 +239,7 @@ export const JURUS = {
     const { o } = k;
     const naga = dunia.naga;
     const pusat = naga.titik('p7').setY(0);
-    sutradara.pindah({ pos: V(-6.6, 2.4, 8.6), tatap: V(pusat.x + 0.3, 3.4, -3.4), fov: 52 }, 0.45);
+    sutradara.pindah({ pos: V(-8.2, 3.3, 11.4), tatap: V(pusat.x + 0.3, 3.2, -3.4), fov: 48 }, 0.45);
     o.putar('Spellcast_Raise', { sekali: true, pudar: 0.15, laju: 1.3 });
     suara('tokoh-api', { db: -3, laju: 0.8 });
     const d = Array.from({ length: 96 }, (_, i) => ({ f: i / 96, w: i * 2.399, r: 0.6 + ((i * 7) % 10) / 16, b: (i * 0.137) % 1 }));
@@ -272,7 +272,7 @@ export const JURUS = {
   * meteor(k) {
     const { o, sasaran } = k;
     const { merah } = dunia.langit;
-    sutradara.pindah({ pos: V(-6.9, 1.1, 8.8), tatap: V(0.4, 5.6, -3.4), fov: 58 }, 0.5);
+    sutradara.pindah({ pos: V(-8, 1.8, 11.6), tatap: V(0.4, 5.2, -3.4), fov: 54 }, 0.5);
     o.putar('Spellcast_Long', { sekali: true, pudar: 0.15 });
     suara('naga-hisap', { laju: 1.8, db: -4, tetap: true });
     efek(3, (u, t) => {
@@ -284,7 +284,7 @@ export const JURUS = {
     }, { selesai: () => { merah.value = 0; o.senjata.r.nyala = 0; } });
     yield 1150;
     const t = titikBagian(sasaran);
-    sutradara.pindah({ pos: V(-5.2, 1.8, 9.8), tatap: V(t.x * 0.7, 3.6, -3.4), fov: 60 }, 0.7);
+    sutradara.pindah({ pos: V(-6.4, 2.7, 13.4), tatap: V(t.x * 0.7, 3.4, -3.4), fov: 54 }, 0.7);
     batuMenyala(V(t.x + 9, 24, t.z - 14), t.clone(), 0.95);
     yield 950;
     k.kena(0, { henti: 140, besar: 2.8, api: true, hentak: 0.12 });
@@ -302,7 +302,7 @@ export const JURUS = {
   },
   * sinar(k) {
     const { o, sasaran } = k;
-    kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 5.6, samping: 2.2, rendah: 0.36 });
+    if (!k.kameraTetap) kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 8.2, samping: 3, tinggi: 3, rendah: 0.3 });
     o.akar.rotation.y = hadapKe(o.akar.position, titikBagian(sasaran));
     o.putar('Spellcast_Shoot', { sekali: true, pudar: 0.12 });
     o.pegang = { l: () => ({ p: [0.34, 1.62, 0.78], d: [0, 0.1, 1], w: 1, o: 1, g: 1 }) };
@@ -321,7 +321,7 @@ export const JURUS = {
     const { o, rekan } = k;
     const p = rekan.akar.position;
     const m = o.akar.position.clone().lerp(p, 0.5);
-    sutradara.pindah({ pos: V(m.x * 0.85 - 0.4, 2.2, m.z - 6.3), tatap: V(lerp(m.x, p.x, 0.12), 1.3, m.z), fov: 52 }, 0.42);
+    sutradara.pindah({ pos: V(m.x * 0.85 - 0.4, 2.2, m.z - 7.6), tatap: V(lerp(m.x, p.x, 0.12), 1.3, m.z), fov: 52 }, 0.42);
     if (rekan !== o) o.akar.rotation.y = hadapKe(o.akar.position, p);
     o.putar('Spellcast_Raise', { sekali: true, pudar: 0.12, laju: 1.4 });
     efek(1.4, (u) => { o.senjata.l.nyala = Math.sin(Math.PI * u); });
@@ -366,7 +366,7 @@ export const JURUS = {
   * hantam(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 380, 1.75);
-    kameraSerang(o, ke, titikBagian(sasaran), { samping: 2.6, tinggi: 1.6 });
+    if (!k.kameraTetap) kameraSerang(o, ke, titikBagian(sasaran), { samping: 3.7, tinggi: 2.2 });
     yield 300;
     o.putar('Block_Attack', { sekali: true, pudar: 0.1, laju: 1.1 });
     yield 400;
@@ -401,7 +401,7 @@ export const JURUS = {
     const asal = o.akar.position.clone();
     const t = titikBagian(sasaran);
     const ke = V(lerp(asal.x, t.x, 0.42), LANTAI, lerp(asal.z, -1.5, 0.5));
-    bidik({ pos: V(asal.x + 1.5, 0.95, asal.z + 3.3), tatap: V(lerp(ke.x, t.x, 0.5), 2.5, -1.2), fov: 56 }, 0.42, V(ke.x, 1.6, ke.z), o);
+    bidik({ pos: V(asal.x + 2.2, 1.7, asal.z + 6.2), tatap: V(lerp(ke.x, t.x, 0.5), 2.5, -1.2), fov: 56 }, 0.42, V(ke.x, 1.6, ke.z), o);
     o.putar('Jump_Full_Short', { sekali: true, pudar: 0.1 });
     yield 220;
     debu(asal, { n: 10, jari: 1.2, besar: 0.6 });
@@ -433,7 +433,7 @@ export function* serempak(k) {
   const c = V(naga.titik('kepala').x, 0, 0.6);
   const daftar = k.tokoh;
   const ARAH = { meer: [-4.2, 1.2], aruna: [-1.6, 3.4], zabx: [2.2, 3.3], khade: [4.6, 1.2] };
-  sutradara.pindah({ pos: V(c.x - 0.6, 0.6, 8.4), tatap: V(c.x, 2.5, -2.4), fov: 62 }, 0.4);
+  sutradara.pindah({ pos: V(c.x - 0.6, 1.2, 12), tatap: V(c.x, 2.6, -2.4), fov: 54 }, 0.4);
   yield 300;
   for (const [i, o] of daftar.entries()) {
     const [x, z] = ARAH[o.nama];

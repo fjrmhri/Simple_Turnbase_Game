@@ -4,24 +4,50 @@ const TOKOH = ['aruna', 'meer', 'khade', 'zabx'];
 const UKURAN = [[1366, 768], [1600, 1000], [1920, 1080], [1920, 1200]];
 const SUDUT = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
 
-// 80 keadaan: 4 tokoh x 4 ukuran layar x 5 posisi parallax
+const berpotongan = `(() => {
+  const nama = ['.tim', '.bos', '.niat', '.keterangan', '.p', '.tombol-jeda', '.fps', '.petunjuk', '.tanda', '.daftar-sasaran'];
+  const kotak = nama.flatMap((n) => [...document.querySelectorAll(n)].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map((e, i) => { const r = e.getBoundingClientRect(); return { n: n + (i || ''), k: r.left, a: r.top, r: r.right, b: r.bottom }; })).filter((q) => q.r - q.k > 1);
+  const tabrak = [];
+  for (let i = 0; i < kotak.length; i += 1) for (let j = i + 1; j < kotak.length; j += 1) { const [x, y] = [kotak[i], kotak[j]]; const lx = Math.min(x.r, y.r) - Math.max(x.k, y.k); const ly = Math.min(x.b, y.b) - Math.max(x.a, y.a); if (lx > 1.5 && ly > 1.5) tabrak.push(x.n + ' menutupi ' + y.n + ' ' + Math.round(lx) + 'x' + Math.round(ly)); }
+  const tepi = Math.min(...kotak.filter((q) => /^\\.(p\\d?$|daftar)/.test(q.n)).flatMap((q) => [q.k, q.a, innerWidth - q.r, innerHeight - q.b]));
+  // wajah naga dan tokoh yang aktif tidak boleh tertutup tombol atau panel
+  const g = UJI.gudang(); const n = UJI.dunia.naga; const o = UJI.dunia.tokoh[g.tarung.giliran];
+  const titik = { mata: n.titik('mata'), mulut: n.titik('mulut'), ...(o ? { kepala: o.titikTulang('head'), dada: o.titikTulang('chest') } : {}) };
+  const tertutup = [];
+  for (const [t, v] of Object.entries(titik)) { v.project(UJI.kamera); const [x, y] = [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight]; for (const q of kotak) if (x > q.k && x < q.r && y > q.a && y < q.b) tertutup.push(t + ' di balik ' + q.n); }
+  return { tabrak, tepi, tertutup, jumlah: kotak.length };
+})()`;
+
+// 4 tokoh x 4 ukuran layar x 5 posisi parallax, ditambah tiga ukuran teks dan keadaan memilih sasaran
 for (const [l, t] of UKURAN) {
-  test(`tombol melayang berjarak 24 piksel dari tepi pada ${l}x${t}`, async ({ page }) => {
+  test(`antarmuka tidak bertumpuk dan berjarak dari tepi pada ${l}x${t}`, async ({ page }) => {
     await page.setViewportSize({ width: l, height: t });
     let terdekat = Infinity;
-    for (const n of TOKOH) for (const [mx, my] of SUDUT) {
-      await saat(page, `gambar=0&giliran=${n}&bingkai=500&mx=${mx}&my=${my}`);
-      const h = await page.evaluate(() => {
-        const kotak = [...document.querySelectorAll('.p, .stat')].map((e) => { const r = e.getBoundingClientRect(); return { n: e.className, k: r.left, a: r.top, r: window.innerWidth - r.right, b: window.innerHeight - r.bottom }; });
-        const teks = Math.min(...[...document.querySelectorAll('.p span, .p small, .stat span, .hud b, .hud li, .papan')].filter((e) => e.offsetParent).map((e) => { const s = parseFloat(getComputedStyle(e).fontSize); const p = e.closest('.p, .stat'); return p ? (s * p.getBoundingClientRect().height) / p.offsetHeight : s; }));
-        return { jarak: Math.min(...kotak.flatMap((q) => [q.k, q.a, q.r, q.b])), jumlah: kotak.length, teks };
-      });
-      expect(h.jumlah).toBe(5);
-      terdekat = Math.min(terdekat, h.jarak);
-      expect(h.jarak, `${n} parallax ${mx},${my}`).toBeGreaterThanOrEqual(24);
-      if (l === 1920 && t === 1080) expect(h.teks, `${n}: teks terkecil`).toBeGreaterThanOrEqual(18);
+    const periksa = async (ket) => {
+      const h = await page.evaluate(berpotongan);
+      expect.soft(h.tabrak, ket).toEqual([]);
+      expect.soft(h.tertutup, ket).toEqual([]);
+      terdekat = Math.min(terdekat, h.tepi);
+      expect.soft(h.tepi, ket).toBeGreaterThanOrEqual(24);
+    };
+    await saat(page, 'gambar=0&giliran=aruna&bingkai=500');
+    for (const teks of [100, 115, 130]) {
+      await page.evaluate((x) => window.UJI.gudang().atur({ teks: x }), teks);
+      for (const n of TOKOH) {
+        for (const [mx, my] of teks === 100 ? SUDUT : [[0, 0]]) { await saat(page, `gambar=0&giliran=${n}&bingkai=500&mx=${mx}&my=${my}`); await periksa(`${n} teks ${teks} parallax ${mx},${my}`); }
+        await saat(page, `gambar=0&giliran=${n}&bingkai=500&sasaran=inti`);
+        await periksa(`${n} memilih sasaran, teks ${teks}`);
+      }
     }
-    console.log(`${l}x${t}: jarak terdekat ${terdekat.toFixed(1)} piksel`);
+    if (l === 1920 && t === 1080) {
+      await page.evaluate(() => window.UJI.gudang().atur({ teks: 100 }));
+      for (const n of TOKOH) {
+        await saat(page, `gambar=0&giliran=${n}&bingkai=500`);
+        const kecil = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.p span, .p small, .kartu *, .lalu, .niat, .keterangan span, .break span, .papan, .fps')].filter((e) => e.textContent.trim()).map((e) => { const p = e.closest('.p'); return parseFloat(getComputedStyle(e).fontSize) * (p ? p.getBoundingClientRect().height / p.offsetHeight : 1); })));
+        expect(kecil, `${n}: teks terkecil`).toBeGreaterThanOrEqual(18);
+      }
+    }
+    console.log(`${l}x${t}: jarak terdekat dari tepi ${terdekat.toFixed(1)} piksel, tidak ada yang bertumpuk`);
   });
 }
 
@@ -61,13 +87,16 @@ for (const n of TOKOH) {
   });
 }
 
-test('setiap penanda sasaran bisa diklik pada keempat tokoh', async ({ page }) => {
+test('setiap sasaran bisa diklik di naga dan di daftar', async ({ page }) => {
   for (const n of TOKOH) {
     for (const b of ['kepala', 'sayap', 'cakar', 'ekor', 'inti']) {
       await saat(page, `gambar=0&giliran=${n}&bingkai=500&sasaran=${b === 'inti' ? 'kepala' : 'inti'}`);
-      const [x, y] = await page.evaluate((q) => { const r = document.querySelector(`.tanda[data-letak="${q}"] .papan`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, b);
-      const kena = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('.tanda')?.dataset.letak, [x, y]);
-      expect(kena, `${n} ke ${b}`).toBe(b);
+      const kena = await page.evaluate((q) => [`.tanda[data-letak="${q}"] .papan`, `.daftar-sasaran [data-sasaran="${q}"]`].map((c) => {
+        const r = document.querySelector(c).getBoundingClientRect();
+        const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return e?.closest('.tanda')?.dataset.letak ?? e?.closest('[data-sasaran]')?.dataset.sasaran;
+      }), b);
+      expect(kena, `${n} ke ${b}`).toEqual([b, b]);
     }
   }
 });

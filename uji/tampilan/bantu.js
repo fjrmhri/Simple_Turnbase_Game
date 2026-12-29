@@ -66,7 +66,7 @@ export async function mainkan(page, { cara, cepat = 1, tangkis = true, batas = 6
       if (papan) await page.keyboard.press('Enter'); else {
         const b = LEMAH[s.giliran];
         const rekan = await page.evaluate(() => window.UJI.gudang().pilihan?.jenis === 'rekan' && window.UJI.gudang().pilihan.sorot);
-        await klikEl(rekan ? `.tanda[data-letak="${rekan}"]` : `.tanda[data-letak="${s.naga.bagian[b] > 0 ? b : 'inti'}"]`);
+        await klikEl(`.daftar-sasaran [data-sasaran="${rekan || (s.naga.bagian[b] > 0 ? b : 'inti')}"]`);
       }
       await page.waitForTimeout(40);
     } else if (s.serangan && s.serangan.isyarat !== terakhir) {
@@ -74,8 +74,8 @@ export async function mainkan(page, { cara, cepat = 1, tangkis = true, batas = 6
       catatan.serangan += 1;
       if (tangkis) {
         for (const k of s.serangan.K) {
-          const kini = await page.evaluate(() => window.UJI.waktu.kini());
-          await page.waitForTimeout(Math.max(0, (s.serangan.isyarat + k * 1000 - 45 - kini) / cepat - 2));
+          // menunggu pada jam permainan, bukan jam nyata, karena tangkisan sebelumnya memperlambat gim sebentar
+          await page.evaluate((t) => new Promise((r) => { const f = () => (window.UJI.waktu.kini() >= t ? r() : setTimeout(f, 1)); f(); }), s.serangan.isyarat + k * 1000 - 45 - 4 * cepat);
           if (papan) await page.keyboard.press(' '); else await page.mouse.click(640, 640);
         }
       }

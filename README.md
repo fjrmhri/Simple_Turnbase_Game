@@ -14,7 +14,8 @@ Gim bos turn-based 3D di browser. Empat bersaudara dari koto di tepi Sungai Kamp
 - Cutscene pembuka 75 detik dan penutup yang dirender langsung oleh gim, pas dengan musiknya.
 - Naga dengan empat bagian yang bisa dihancurkan, tiga fase, dan lima serangan yang harus ditangkis atau dihindari pada waktunya.
 - Empat tokoh dengan dua belas jurus, sistem kelemahan, aksi tambahan, oper giliran, dan serangan bersama saat Break.
-- Bisa diselesaikan hanya dengan keyboard atau hanya dengan mouse. Jendela tangkis, guncangan, parallax, dan ukuran teks bisa diatur.
+- Tangkisan memperlambat gim sesaat. Bila semua pukulan ditangkis, tokoh membalas dengan serangan balik.
+- Bisa diselesaikan hanya dengan keyboard atau hanya dengan mouse. Jendela tangkis, cincin penunjuk, pengukur FPS, guncangan, parallax, dan ukuran teks bisa diatur.
 
 ## Menjalankan
 
@@ -44,6 +45,8 @@ Hasil `npm run build` ada di `dist/`, berupa berkas statis dengan alamat relatif
 
 ## Mengukur di laptop
 
+Angka FPS tampil di kiri bawah pada semua layar dan bisa dimatikan di Pengaturan. Untuk hasil yang lengkap:
+
 Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Panel di kanan bawah menampilkan p50, p95, dan p99 waktu frame, draw call, dan segitiga, dipisah per layar, per adegan, per fase, dan per tingkat kualitas. Ganti tingkat lewat tombol di panel, mainkan sampai cukup lama, lalu tekan **Salin hasil**.
 
 ## Kontrol
@@ -52,7 +55,7 @@ Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Panel di kanan 
 |---|---|
 | 1–4, panah atas dan bawah, Enter, atau klik | Memilih serangan |
 | Panah kiri dan kanan, Enter, atau klik penanda | Memilih sasaran |
-| Klik kiri atau Spasi saat naga menyerang | Tangkis |
+| Klik kiri atau Spasi saat naga menyerang | Tangkis, saat cincin yang mengecil bertemu cincin tetap |
 | Klik kanan atau Q saat naga menyerang | Hindar |
 | Klik kanan atau Esc | Batal |
 | P, Esc, atau tombol jeda | Jeda |

@@ -510,7 +510,8 @@ if(membran){vec3 tembus=vColor.rgb*(.62+.10*sin(uW*.8+vS.x))*(1.+.35*uMulut);out
 if(vN2.x>.01){float mata=step(2.,vN2.x);vec3 redupM=vec3(.05,.045,.05);outgoingLight=mata>.5?mix(redupM,uNyala*3.,uMata):vColor.rgb*(1.+uMulut*1.6)+uNyala*uMulut*.9*step(.2,vColor.r);}
 float den=.75+.25*sin(uW*3.1+vPb.z*.8);outgoingLight+=uNyala*lapisRetak*(1.5+1.6*uRetak)*den;
 if(uDada.x>0.&&vN2.y>.5){float cs=vS.z>.5?cos(vS.x*.3926991):.2;float k=exp(-pow((vPb.z-uDada.y)/2.1,2.))*(vS.z>.5?mix(.35,1.35,1.-smoothstep(-.5,.3,cs)):.1);k*=wil==3?.06:smoothstep(2.6,1.7,abs(vPb.x-${RUANG_NB.toFixed(1)}));outgoingLight+=uNyala*k*uDada.x*(1.05+.2*sin(uW*21.));}
-outgoingLight=mix(outgoingLight,mix(vec3(2.6,1.05,.28),vec3(2.4,2.35,2.2),smoothstep(.25,.6,kilatan)),kilatan*.92);outgoingLight+=uKenaWarna*uSorot[wil]*(.16+.84*smoothstep(.45,.8,rm));
+// tanda serangan dan pukulan menyala di tepi badan dengan warna api; bidangnya hanya menghangat, tidak memutih
+outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.15,.9,.8)+vec3(.26,.055,.006),kilatan*.8);outgoingLight+=vec3(1.15,.33,.035)*kilatan*smoothstep(.42,.95,rm);outgoingLight+=uKenaWarna*uSorot[wil]*(.16+.84*smoothstep(.45,.8,rm));
 #include <opaque_fragment>`);
 };
 

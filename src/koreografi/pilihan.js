@@ -9,7 +9,7 @@ import { WILAYAH } from './peranNaga.js';
 import { tarung } from './tarung.js';
 
 // seluruh tim terlihat dari belakang saat memilih rekan
-const POSE_REKAN = { pos: new Vector3(-0.2, 4, 12.6), tatap: new Vector3(0.1, 1.7, 1.2), fov: 50 };
+const POSE_REKAN = { pos: new Vector3(1.6, 4.6, 15), tatap: new Vector3(2, 1.7, 1.2), fov: 45 };
 
 /** Empat tombol aksi tokoh yang sedang mendapat giliran beserta alasan bila redup. */
 export function daftarTombol(p) {
@@ -24,7 +24,7 @@ export function daftarTombol(p) {
     return { id: j.id, nama: j.nama, biaya: j.energi ? `${j.energi} Energi` : '+1 Energi', alasan, jurus: j };
   });
   const bisaOper = p.ekstra && punyaTambahan() && penerimaOper(p).length > 0;
-  return [...jurus, { id: 'oper', nama: 'Oper giliran', biaya: '', alasan: bisaOper ? null : 'Butuh aksi tambahan' }];
+  return [...jurus, { id: 'oper', nama: 'Oper giliran', biaya: '', alasan: bisaOper ? null : 'Perlu aksi tambahan' }];
 }
 const punyaTambahan = () => tarung.mesin?.lihat()?.status === 'aksiTambahan';
 const penerimaOper = (p) => NAMA_TOKOH.filter((n) => n !== p.giliran && p.tokoh[n].hp > 0 && !p.tokoh[n].bungkam);
@@ -101,7 +101,7 @@ export const pilihan = {
   batal() {
     if (gudang().tahap !== 'pilihSasaran') return false;
     audio.bunyikan('ui-batal');
-    if (gudang().pilihan.jenis === 'rekan') tarung.kameraGiliran(gudang().tarung.giliran);
+    if (gudang().pilihan.jenis === 'rekan') { tarung.rapikanTim(gudang().tarung.giliran); tarung.kameraGiliran(gudang().tarung.giliran); }
     sorotSasaran(null);
     ubah({ tahap: 'pilihAksi', pilihan: null });
     return true;
@@ -112,6 +112,6 @@ function mulaiSasaran(aksi, jenis, daftar, sorot) {
   sorotSasaran(sorot);
   const { pengaturan, petunjuk } = gudang();
   if (petunjuk?.kunci === 'serang') gudang().atur({ petunjuk: { ...pengaturan.petunjuk, serang: true } });
-  if (jenis === 'rekan') sutradara.pindah(POSE_REKAN, 0.4);
+  if (jenis === 'rekan') { tarung.rapikanTim(null); sutradara.pindah(POSE_REKAN, 0.4); }
   if (jenis === 'naga' && !pengaturan.petunjuk.sasaran) ubah({ petunjuk: { kunci: 'sasaran', isi: 'Serang bagian yang lemah untuk mendapat aksi tambahan.' } });
 }

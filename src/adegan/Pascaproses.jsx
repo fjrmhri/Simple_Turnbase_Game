@@ -11,10 +11,21 @@ const PANAS_MAKS = 6;
 /** Udara bergetar di atas api. Titik panas diberi dalam ruang dunia lalu diproyeksikan ke layar. */
 class GetarPanas extends Effect {
   constructor() {
-    super('GetarPanas', /* glsl */`uniform vec4 uTitik[${PANAS_MAKS}];uniform float uJam;uniform float uNisbah;
+    super('GetarPanas', /* glsl */`uniform vec4 uTitik[${PANAS_MAKS}];uniform float uJam;uniform float uNisbah;uniform vec4 uKejut;
 void mainUv(inout vec2 uv){vec2 g=vec2(0.);for(int i=0;i<${PANAS_MAKS};i++){vec4 q=uTitik[i];if(q.w<=0.)continue;vec2 d=(uv-q.xy)*vec2(uNisbah,1.);d.y*=d.y>0.?.42:1.6;
-float k=q.w*exp(-dot(d,d)/(q.z*q.z));g+=k*vec2(sin(uv.y*170.-uJam*11.+uv.x*37.)+.6*sin(uv.y*83.-uJam*7.),.5*sin(uv.x*120.+uJam*6.));}uv+=g*.0016;}`,
-    { attributes: EffectAttribute.NONE, uniforms: new Map([['uTitik', new T.Uniform(Array.from({ length: PANAS_MAKS }, () => new T.Vector4()))], ['uJam', new T.Uniform(0)], ['uNisbah', new T.Uniform(1.6)]]) });
+float k=q.w*exp(-dot(d,d)/(q.z*q.z));g+=k*vec2(sin(uv.y*170.-uJam*11.+uv.x*37.)+.6*sin(uv.y*83.-uJam*7.),.5*sin(uv.x*120.+uJam*6.));}uv+=g*.0016;
+if(uKejut.w>0.){vec2 d=(uv-uKejut.xy)*vec2(uNisbah,1.);float r=length(d);float w=exp(-pow((r-uKejut.z)/.055,2.))*uKejut.w;uv-=d/max(r,.001)*w*.035/vec2(uNisbah,1.);}}`,
+    { attributes: EffectAttribute.NONE, uniforms: new Map([['uTitik', new T.Uniform(Array.from({ length: PANAS_MAKS }, () => new T.Vector4()))], ['uJam', new T.Uniform(0)], ['uNisbah', new T.Uniform(1.6)], ['uKejut', new T.Uniform(new T.Vector4())]]) });
+  }
+}
+
+/** Menahan piksel rusak (NaN atau tak hingga) sebelum bloom, yang tanpa ini menjadikannya putih selayar penuh. */
+class Saring extends Effect {
+  constructor() {
+    super('Saring', /* glsl */`bool rusak(vec3 c){return !(c.r+c.g+c.b<1e6&&c.r+c.g+c.b>-1e6);}
+void mainImage(const in vec4 inputColor,const in vec2 uv,out vec4 outputColor){vec3 c=inputColor.rgb;
+if(rusak(c)){c=vec3(0.);for(int i=0;i<4;i++){vec2 g=i==0?vec2(2.,0.):i==1?vec2(-2.,0.):i==2?vec2(0.,2.):vec2(0.,-2.);vec3 q=texture2D(inputBuffer,uv+g*texelSize).rgb;if(!rusak(q)){c=q;break;}}}
+outputColor=vec4(clamp(c,vec3(0.),vec3(24.)),inputColor.a);}`);
   }
 }
 
@@ -48,7 +59,7 @@ export function buatPasca(renderer) {
   const jenuh = new HueSaturationEffect({ saturation: -0.04 });
   const vinyet = new VignetteEffect({ darkness: 0.52, offset: 0.28 });
   const lewat = {
-    ssao: new EffectPass(kamera, ssao),
+    ssao: new EffectPass(kamera, new Saring(), ssao),
     berkas: new EffectPass(kamera, berkas),
     fokus: new EffectPass(kamera, fokus),
     panas: new EffectPass(kamera, panas),
@@ -60,10 +71,14 @@ export function buatPasca(renderer) {
   lewat.berkas.enabled = lewat.fokus.enabled = lewat.panas.enabled = false;
 
   let mutu = KUALITAS.megah;
+  let kejut = null; // { titik, kuat, mulai } dalam detik nyata, supaya tetap cepat selama gerak lambat
+  const LAMA_KEJUT = 0.42;
   const isi = {
     komposer,
     /** Setelan per bidikan; semua efek opsional kembali mati bila tidak disebut. */
-    atur({ berkas: b = null, fokus: f = null, panas: p = [], terang = 0.015, kontras: k = 0.13, jenuh: j = -0.04, bloom: bl = 0.7, vinyet: v = 0.52 } = {}) {
+    atur(setelan = {}) {
+      isi.setelan = setelan;
+      const { berkas: b = null, fokus: f = null, panas: p = [], terang = 0.015, kontras: k = 0.13, jenuh: j = -0.04, bloom: bl = 0.7, vinyet: v = 0.52 } = setelan;
       lewat.berkas.enabled = !!b && mutu.efek;
       if (b) {
         sumber.position.set(...b.di);
@@ -86,6 +101,8 @@ export function buatPasca(renderer) {
       vinyet.darkness = v;
     },
     titikPanas: [],
+    /** Gelombang kejut dari satu titik dunia, disertai warna yang memudar sekejap. */
+    kejut(titik, kuat) { kejut = kuat > 0 ? { titik: titik.clone(), kuat, mulai: performance.now() } : null; if (!kejut) { panas.uniforms.get('uKejut').value.w = 0; isi.setelan && isi.atur(isi.setelan); } },
     mutu(nama) {
       mutu = KUALITAS[nama];
       komposer.multisampling = mutu.msaa;
@@ -97,6 +114,19 @@ export function buatPasca(renderer) {
       panas.uniforms.get('uNisbah').value = l / t;
     },
     gambar(jam, dt) {
+      if (kejut) {
+        const u = (performance.now() - kejut.mulai) / 1000 / LAMA_KEJUT;
+        const s = isi.setelan ?? {};
+        if (u >= 1) isi.kejut(null, 0); else {
+          const k = kejut.kuat * (1 - u) ** 2;
+          lewat.panas.enabled = mutu.efek;
+          jenuh.saturation = (s.jenuh ?? -0.04) - 0.55 * k;
+          kontras.contrast = (s.kontras ?? 0.13) + 0.16 * k;
+          vinyet.darkness = (s.vinyet ?? 0.52) + 0.3 * k;
+          _v.copy(kejut.titik).project(kamera);
+          panas.uniforms.get('uKejut').value.set(_v.x * 0.5 + 0.5, _v.y * 0.5 + 0.5, 0.06 + 0.75 * u, k);
+        }
+      }
       if (lewat.panas.enabled) {
         const u = panas.uniforms.get('uTitik').value;
         u.forEach((v, i) => {

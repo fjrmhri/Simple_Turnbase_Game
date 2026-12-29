@@ -2,7 +2,22 @@
 
 Diperbarui bersama setiap push. Aturannya ada di `RENCANA.md` bagian 17.5. Butir hanya ditandai selesai setelah ujinya dijalankan; tulis angka hasilnya.
 
-Versi Megah selesai. Yang tersisa adalah pengukuran di laptop pemilik (12.4 dan tabel manual bagian 13).
+Versi Megah selesai dan sudah dirilis. Yang tersisa adalah pengukuran di laptop pemilik (12.4 dan tabel manual bagian 13).
+
+## Perbaikan atas masukan pemilik, 29 Desember 2026
+
+| Masukan | Sebab yang ditemukan | Perbaikan | Hasil uji |
+|---|---|---|---|
+| Layar putih di cutscene | Bidang yang dilihat tepat dari sisinya menghasilkan normal nol, lalu NaN; bloom menyebarkannya ke seluruh layar. Terjadi pada adegan 3 detik 7,0 (7 piksel rusak dari bahan rumah, layar 90% putih) dan adegan 6 detik 6,5 | Normal dijaga dari pembagian nol, dan piksel rusak disaring sebelum bloom | 0 piksel rusak pada 10 saat uji di adegan 1, 3, 5, 6 |
+| Poligon pucat pada naga dan tokoh | Cahaya tepi dihitung dari normal bidang, jadi satu poligon penuh ikut memucat | Dihitung dari normal halus dan mengikuti warna bendanya | Dilihat pada tangkapan |
+| Badan naga berkedip putih saat menyerang | Kilatan tanda mewarnai seluruh bagian: 7–13% layar menjadi putih | Tanda dan pukulan menyala di tepi badan dengan warna api, dibantu cincin penunjuk | Putih 0,3–4,1% layar, sebagian besar bulan |
+| Kelopak putih di adegan 2 | Kelopak berbentuk bujur sangkar krem | Bentuk kelopak dengan warna bata dan emas | Dilihat pada tangkapan |
+| Antarmuka sempit dan bertumpuk | Tombol, HP melayang, dan lima penanda berebut tempat di sekitar tokoh | Kartu tim di kiri, tombol berjarak di kanan bawah dengan keterangan jurus, daftar sasaran menggantikan tombol, dan hanya bagian lemah yang ditandai | 0 tumpang tindih pada 4 tokoh, 4 ukuran layar, 5 parallax, 3 ukuran teks, dan saat memilih sasaran; mata dan mulut naga serta tokoh aktif tidak tertutup |
+| Terlalu dekat dengan naga dan tokoh | Kamera giliran 4,35 satuan di belakang tokoh | Mundur ke 9,2 satuan dan lebih tinggi; kamera serangan dan jurus ikut mundur; saudara yang berada di balik tombol larut selama memilih, dan saudara yang terlalu dekat dengan lensa atau menutupi penyerang larut selama jurus | Dilihat pada tangkapan |
+| Pengukur FPS | Hanya ada di `?ukur=1` | Angka FPS kecil di kiri bawah pada semua layar, bisa dimatikan di Pengaturan | Uji tampil, berisi angka, dan tersimpan saat dimatikan |
+| Tangkisan kurang terasa | Tidak ada perubahan tempo, dan balasan hanya satu gerakan kecil | Gerak lambat 0,3x sesaat, 0,12x bila seluruh serangan ditangkis; gelombang kejut, dorongan kamera, cincin penunjuk waktu, dan serangan balik penuh dengan bidikan lebar | Cakaran dan Gelombang Api tertangkis penuh pada kecepatan asli; bunyi tanda berjarak 33–44 ms dari saatnya pada jam audio, bergeser paling banyak 11 ms karena gerak lambat |
+
+Gerak lambat memperlambat jam permainan itu sendiri, jadi gerak naga, jadwal pukulan, penilaian tangkis, dan bunyi tetap sejalan. Ini menggantikan aturan 6.4 yang melarang perlambatan. Aturan tempur dan simulasi 5.8 tidak berubah.
 
 ## Kriteria selesai (bagian 13)
 
@@ -10,7 +25,7 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 
 | Butir | Status | Hasil |
 |---|---|---|
-| Logika tempur dan kasus tepi (Vitest) | Lulus | 84 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
+| Logika tempur dan kasus tepi (Vitest) | Lulus | 90 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
 | Simulasi mesin asli memenuhi 5.8 | Lulus | 9.000 pertarungan, buntu 0. Menang menurut strategi bagian / inti / acak: pemula 62,4 / 4,8 / 23,7%; sedang 99,9 / 84,4 / 98,1%; mahir 100 / 100 / 100% |
 | Uji waktu tangkis | Lulus | Tekanan tepat waktu menangkis penuh kelima serangan pada lebar 1x, 1,5x, dan 2x |
 | Alur penuh, kalah, lewati, tanpa galat konsol | Lulus | Judul sampai hasil, kalah lalu coba lagi, dan lewati pada kedelapan adegan; galat konsol 0 |
@@ -22,8 +37,8 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 | Genggaman | Lulus | Jarak terbesar 0,029 (batas 0,03); bilah tidak menembus kepala atau badan pada keadaan diam, bergerak, dan siaga |
 | Wajah | Lulus | Sudut kepala terbesar 60,0 derajat (batas 63) |
 | Warna | Lulus | Kroma rata-rata per adegan 23,6 / 25,6 / 25,0 / 20,6 / 20,0 / 27,4 / 21,2 / 24,1 (batas 18–28); detail terang tertinggi 7,5 (batas 9). Dua tangkapan tunggal berada di luar rentang: adegan 5 detik 1,98 = 14,3 (acuannya 12,1) dan adegan 6 detik 7,38 = 29,6 (acuannya 28,8) |
-| Giliran empat tokoh, jarak tombol | Lulus | 80 keadaan; jarak terdekat 26,0 piksel pada 1366x768, 33,9 pada 1600x1000, 36,6 pada 1920x1080, 40,6 pada 1920x1200 |
-| Klik dan fokus | Lulus | 48 dari 48 klik benar, 20 dari 20 penanda sasaran bisa diklik, Tab berurutan 1–4 pada keempat tokoh |
+| Giliran empat tokoh, jarak tombol | Lulus | Tidak ada yang bertumpuk; jarak terdekat dari tepi 24,1 piksel pada 1366x768, 31,7 pada 1600x1000, 34,0 pada 1920x1080, 38,0 pada 1920x1200 |
+| Klik dan fokus | Lulus | 48 dari 48 klik benar, 20 dari 20 sasaran bisa diklik di naga dan di daftar, Tab berurutan 1–4 pada keempat tokoh |
 | Lima serangan naga dan dua belas jurus | Lulus (dilihat) | Semua dipotret pada beberapa saat, termasuk serangan bersama dan kedua pergantian fase |
 | Mutu Megah (12.1) lengkap | Lulus | Tabel di bawah |
 | Audio dan sinkronisasi | Lulus | 74 berkas terbaca; tiga lapisan mulai pada waktu yang sama persis dan tepat di detik 75; selisih gambar dan musik 11,6 ms pada detik 70 (batas 20); `naga-tanda` tepat 250 ms sebelum pukulan; kunci sama dengan berkas |
@@ -65,9 +80,9 @@ Belum ada batas lulus; angkanya dipakai untuk 12.4. Segitiga sudah menghitung se
 | Adegan 6 | 427 | 4.577.946 |
 | Adegan 7 | 500 | 3.969.282 |
 | Adegan 8 | 411 | 2.067.876 |
-| Fase 1 | 407 | 2.042.742 |
-| Fase 2 | 376 | 2.022.166 |
-| Fase 3 | 393 | 2.044.554 |
+| Fase 1 | 367 | 1.923.271 |
+| Fase 2 | 373 | 2.008.722 |
+| Fase 3 | 380 | 2.022.586 |
 
 Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 
@@ -81,6 +96,7 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 | Fon Grenze Gotisch 500 | Tidak dimuat | Tidak ada teks yang memakainya |
 | Kamera serangan tunggal selalu dari satu sisi | Sisi dipilih menurut sasaran, dan satu saudara yang menghalangi melompat mundur | Sasaran sebelumnya tertutup saudara lain |
 | Bara 1.200 di arena | 1.050 / 1.200 / 1.350 pada fase 1 / 2 / 3 | Suasana naik mengikuti fase |
+| HP dan Energi melayang di samping tokoh, jeda di kanan bawah | Kartu tim di kiri atas, jeda di kiri bawah | Atas masukan pemilik: antarmuka bertumpuk |
 | Parameter alamat | Ditambah `tahan`, `sasaran`, `kamera`, `gambar`, `cepat`, `uji`, dan nilai `break`, `fase2`, `fase3` untuk `serangan` | Dibutuhkan untuk memotret dan uji otomatis |
 | Skrip `uji:tampilan` | Memakai `playwright/test` dari paket `playwright` | `@playwright/test` tidak ada di kunci versi |
 

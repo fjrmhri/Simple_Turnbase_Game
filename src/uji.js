@@ -1,7 +1,8 @@
 // Keadaan beku untuk pengujian (RENCANA bagian 13). Hanya berjalan bila alamat memuat parameter uji.
 import { DATA } from './tempur/data.js';
 import { NAMA_TOKOH, aturPalet, dunia, siapkanArena, siapkanKoto, siapkanSetCerita, siapkanTokoh, siapkanWarga } from './adegan/dunia.js';
-import { kamera } from './adegan/panggung.js';
+import * as T from 'three';
+import { kamera, scene } from './adegan/panggung.js';
 import { bingkai, jam as jamPanggung } from './adegan/putaran.js';
 import { alurCerita } from './cerita/alurCerita.js';
 import { KALAH, PEMBUKA, PENUTUP } from './cerita/adegan.js';
@@ -100,6 +101,7 @@ export async function bekukan(p) {
   const langkah = (dt) => bingkai(dt, false);
   window.SIAP = 0;
   judul.lepas();
+  pemutar.lepas();
   tarung.hentikan();
   waktu.bekukan(jam);
   if (layar === 'tarung') { await serangan(p); return; }
@@ -127,9 +129,23 @@ export async function bekukan(p) {
   }
   await potret();
 }
+let sasaranUji = null;
+/** Jumlah piksel NaN atau tak hingga pada cahaya mentah, sebelum disaring pasca-proses. */
+function pikselRusak(l = 1024, t = 640) {
+  const r = dunia.renderer;
+  sasaranUji ??= { rt: new T.WebGLRenderTarget(l, t, { type: T.FloatType }), isi: new Float32Array(l * t * 4) };
+  r.setRenderTarget(sasaranUji.rt);
+  r.clear();
+  r.render(scene, kamera);
+  r.readRenderTargetPixels(sasaranUji.rt, 0, 0, l, t, sasaranUji.isi);
+  r.setRenderTarget(null);
+  let n = 0;
+  for (let i = 0; i < sasaranUji.isi.length; i += 4) if (!Number.isFinite(sasaranUji.isi[i] + sasaranUji.isi[i + 1] + sasaranUji.isi[i + 2])) n += 1;
+  return n;
+}
 if (globalThis.window) {
   window.UJI = {
-    waktu, tarung, alurCerita, gudang, dunia, bingkai, pilihan, kamera,
+    waktu, tarung, alurCerita, gudang, dunia, bingkai, pilihan, kamera, pikselRusak,
     mulaiAdegan: (no) => { pemutar.pasang(PEMBUKA[no - 1]); jamPanggung.lingkungan = 20; },
     keAdegan: (t, dt) => { pemutar.ke(t); jamPanggung.lingkungan = 20 + t - dt; bingkai(dt, false); },
     /** Membekukan saat lain tanpa memuat ulang halaman; hanya pada halaman yang dibuka dengan ?bingkai=. */

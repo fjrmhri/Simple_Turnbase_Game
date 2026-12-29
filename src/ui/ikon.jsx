@@ -1,4 +1,3 @@
-import { useId } from 'react';
 
 /** Deret segitiga pucuk rebung: meter Break dan Energi. */
 export function Pucuk({ jumlah, isi, lebar, tinggi, warna = '#f0bd55', dasar = 'rgba(11,20,32,.8)', kelas = '' }) {
@@ -14,18 +13,6 @@ export function Pucuk({ jumlah, isi, lebar, tinggi, warna = '#f0bd55', dasar = '
           </g>
         );
       })}
-    </svg>
-  );
-}
-
-/** Segitiga penanda bagian: isinya menurun mengikuti sisa HP. */
-export function Segitiga({ isi, warna, ukuran = 26 }) {
-  const id = useId();
-  return (
-    <svg viewBox="0 0 26 26" style={{ width: `${ukuran / 16}rem`, height: `${ukuran / 16}rem` }} aria-hidden="true">
-      <path d="M13 1 25 24H1z" fill="#0b1420" stroke={warna} strokeWidth="2" />
-      <clipPath id={id}><rect x="0" y={24 - isi * 23} width="26" height="26" /></clipPath>
-      <path d="M13 1 25 24H1z" fill={warna} clipPath={`url(#${id})`} />
     </svg>
   );
 }
