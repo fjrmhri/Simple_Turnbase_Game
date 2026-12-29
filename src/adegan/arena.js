@@ -167,7 +167,7 @@ export function bangunArena() {
     for (const [x, z] of pelita) K.tambah(putaran(piring, 9), '#d2a05c', [x, 0.03, z]);
     upacara.add(jadikanMesh(K, bahanAlam().padat, bahanAlam().tepiTipis));
   }
-  const kelopak = Array.from({ length: 60 }, (_, i) => ({ x: acak.antara(-9, 9), z: acak.antara(-6, 8), f: acak() * 20, c: ['#ffe2a0', '#f7b7a0', '#fff6df'][i % 3] }));
+  const kelopak = Array.from({ length: 60 }, (_, i) => ({ x: acak.antara(-9, 9), z: acak.antara(-6, 8), f: acak() * 20, c: ['#e9a63e', '#d96a4c', '#c94f3f'][i % 3] }));
 
   const tungku = buatTungku(acak);
   akar.add(tungku);

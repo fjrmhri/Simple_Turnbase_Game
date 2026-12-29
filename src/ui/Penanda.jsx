@@ -9,13 +9,13 @@ import { useGudang } from '../gudang.js';
 import { Bidik } from './ikon.jsx';
 
 const BAGIAN = ['kepala', 'sayap', 'cakar', 'ekor'];
-const ATAS_DAHI = new T.Vector3(-2.7, 1.5, 0);
+const ATAS_DAHI = new T.Vector3(-0.2, 1.9, 0);
 const GESER_CAKAR = new T.Vector3(-1.5, 0.3, 0);
 const GESER_INTI = new T.Vector3(2.3, -0.9, 0.6);
 const _v = new T.Vector3();
 
 /** Ruang aman penanda: di luar kartu tim, tombol aksi, dan bilah naga (satuan rem). */
-const AMAN = { kiri: 20.5, kanan: 35, atas: 9.6, bawah: 5.5 };
+const AMAN = { kiri: 20.5, kanan: 35, atas: 7.6, bawah: 5.5 };
 
 /** Saat memilih aksi hanya bagian yang lemah terhadap tokoh ini yang ditandai; saat memilih sasaran semuanya. */
 export function Penanda() {
@@ -37,7 +37,7 @@ export function Penanda() {
       const d = [...(akar.current?.children ?? [])].map((el) => {
         const n = el.dataset.letak;
         if (dunia.tokoh[n]) dunia.tokoh[n].titikTulang('head', _v).add(new T.Vector3(0, 1.15, 0)); else titikBagian(n, _v);
-        // penanda kepala berada di samping dahi supaya mata dan mulut naga tetap terlihat
+        // penanda kepala berada di atas dahi supaya mata dan mulut naga tetap terlihat
         if (n === 'kepala') _v.copy(dunia.naga.titik('dahi')).add(ATAS_DAHI);
         else if (n === 'cakar') dunia.naga.titik('betisdki', _v).add(GESER_CAKAR);
         else if (n === 'inti') dunia.naga.titik('p7', _v).add(GESER_INTI);

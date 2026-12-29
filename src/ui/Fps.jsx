@@ -6,6 +6,7 @@ const JENDELA = 500;
 export function Fps() {
   const el = useRef(null);
   const nyala = useGudang((s) => s.pengaturan.fps);
+  const layar = useGudang((s) => s.layar);
   useEffect(() => {
     if (!nyala) return undefined;
     let id = 0;
@@ -27,5 +28,5 @@ export function Fps() {
     id = requestAnimationFrame(tik);
     return () => cancelAnimationFrame(id);
   }, [nyala]);
-  return nyala ? <div ref={el} className="fps" aria-hidden="true">… FPS</div> : null;
+  return nyala ? <div ref={el} className={`fps${layar === 'tarung' ? '' : ' pojok'}`} aria-hidden="true">… FPS</div> : null;
 }

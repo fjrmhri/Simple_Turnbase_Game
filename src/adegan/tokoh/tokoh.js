@@ -94,6 +94,7 @@ export function buatTokoh(nama, gltf, ciri, benih) {
     bertarung: false, mode: null,
     pegang: null, // { r: (t, klip) => pose|null, l: ... } menimpa tabel PEGANG
     raut: null, // (t) => ekspresi
+    hilang: false, // true: larut karena akan tertutup tombol
     pandang: null, // (t) => Vector3|null
     goyangJubah: 1,
     beku: 0, // detik membeku setelah tangkisan; hanya gerak tokoh yang berhenti
@@ -106,6 +107,7 @@ export function buatTokoh(nama, gltf, ciri, benih) {
 
     langkah(t, dt) {
       if (!akar.visible) return;
+      larutkan(dt);
       const dtKlip = isi.beku > 0 ? 0 : dt;
       isi.beku = Math.max(0, isi.beku - dt);
       for (const k of lengan) k.b.quaternion.copy(k.q);
@@ -170,6 +172,19 @@ export function buatTokoh(nama, gltf, ciri, benih) {
     ulangKain() { for (const s of ['r', 'l']) Object.assign(st[s], { w: 0, o: 0, p: null, d: null, n: null }); st.yaw = st.angguk = 0; },
   };
 
+  // menghilang dan muncul halus; senjata ikut disembunyikan pada separuh jalan
+  let tampilSenjata = true;
+  function larutkan(dt) {
+    const u = r.bahan.u.uHilang;
+    const ke = isi.hilang ? 1 : 0;
+    if (u.value === ke) return;
+    u.value = Math.abs(ke - u.value) < 0.02 ? ke : u.value + (ke - u.value) * Math.min(1, dt * 11);
+    const ada = u.value < 0.5;
+    if (ada === tampilSenjata) return;
+    tampilSenjata = ada;
+    r.badan.castShadow = ada;
+    for (const s of ['r', 'l']) tangan[s].pegang.visible = ada;
+  }
   function pandangan(t, dt) {
     const h = tulang.head;
     const tuju = isi.pandang?.(t);

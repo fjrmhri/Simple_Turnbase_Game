@@ -132,12 +132,12 @@ function gelombangBata(p, { jauh = 11, lama = 0.7, tinggi = 0.5, slot = 0 } = {}
   efek(lama, (u) => { g.set(p.x, p.z, u * jauh, tinggi * (1 - u) ** 0.7); }, { selesai: () => { g.w = 0; } });
 }
 
-// Waktu dalam milidetik sejak aksi mulai (RENCANA 6.3). k.kena(i) menampilkan hasil pukulan ke-i.
+// Waktu dalam milidetik sejak aksi mulai (RENCANA 6.3). k.kena(i) menampilkan hasil pukulan ke-i. k.kameraTetap: bidikan sudah diatur pemanggil.
 export const JURUS = {
   * tebas(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 400);
-    kameraSerang(o, ke, titikBagian(sasaran));
+    if (!k.kameraTetap) kameraSerang(o, ke, titikBagian(sasaran));
     yield 330;
     o.putar('1H_Melee_Attack_Slice_Diagonal', { sekali: true, pudar: 0.1, laju: 1.05 });
     yield 190;
@@ -220,7 +220,7 @@ export const JURUS = {
   },
   * percik(k) {
     const { o, sasaran } = k;
-    kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 8.2, samping: 3, tinggi: 3, rendah: 0.3 });
+    if (!k.kameraTetap) kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 8.2, samping: 3, tinggi: 3, rendah: 0.3 });
     o.akar.rotation.y = hadapKe(o.akar.position, titikBagian(sasaran));
     o.putar('Spellcast_Shoot', { sekali: true, pudar: 0.12 });
     const pikat = efek(0.4, (u) => { const p = o.titikSenjata('r', 'ujung', V()); o.senjata.r.nyala = u; P().percik.tambah(p.x, p.y, p.z, 1.5 * u, '#ff8a2a', 0.8); L().tambah(p.x, p.y, p.z, '#ff8a3a', 9 * u, 7); });
@@ -302,7 +302,7 @@ export const JURUS = {
   },
   * sinar(k) {
     const { o, sasaran } = k;
-    kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 8.2, samping: 3, tinggi: 3, rendah: 0.3 });
+    if (!k.kameraTetap) kameraSerang(o, o.akar.position, titikBagian(sasaran), { mundur: 8.2, samping: 3, tinggi: 3, rendah: 0.3 });
     o.akar.rotation.y = hadapKe(o.akar.position, titikBagian(sasaran));
     o.putar('Spellcast_Shoot', { sekali: true, pudar: 0.12 });
     o.pegang = { l: () => ({ p: [0.34, 1.62, 0.78], d: [0, 0.1, 1], w: 1, o: 1, g: 1 }) };
@@ -366,7 +366,7 @@ export const JURUS = {
   * hantam(k) {
     const { o, sasaran } = k;
     const ke = maju(o, sasaran, 380, 1.75);
-    kameraSerang(o, ke, titikBagian(sasaran), { samping: 3.7, tinggi: 2.2 });
+    if (!k.kameraTetap) kameraSerang(o, ke, titikBagian(sasaran), { samping: 3.7, tinggi: 2.2 });
     yield 300;
     o.putar('Block_Attack', { sekali: true, pudar: 0.1, laju: 1.1 });
     yield 400;

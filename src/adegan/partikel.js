@@ -257,7 +257,10 @@ export const BARA_ARENA = 1200;
 export function buatPartikel() {
   const akar = new T.Group();
   const acak = pengacak(23);
-  const datar = new T.CircleGeometry(1, 4);
+  // kelopak bunga: lonjong dengan ujung runcing dan sedikit melengkung, bukan bujur sangkar
+  const datar = new T.BufferGeometry().setFromPoints([[0, -1, 0], [0.42, -0.3, 0.12], [0.5, 0.35, 0.16], [0, 1, 0], [-0.5, 0.35, 0.16], [-0.42, -0.3, 0.12]].map((p) => new T.Vector3(...p)));
+  datar.setIndex([0, 1, 5, 1, 2, 5, 2, 4, 5, 2, 3, 4]);
+  datar.computeVertexNormals();
   const isi = {
     percik: new Percik(9000),
     kepul: new Kepul(700),

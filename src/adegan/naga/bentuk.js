@@ -511,7 +511,7 @@ if(vN2.x>.01){float mata=step(2.,vN2.x);vec3 redupM=vec3(.05,.045,.05);outgoingL
 float den=.75+.25*sin(uW*3.1+vPb.z*.8);outgoingLight+=uNyala*lapisRetak*(1.5+1.6*uRetak)*den;
 if(uDada.x>0.&&vN2.y>.5){float cs=vS.z>.5?cos(vS.x*.3926991):.2;float k=exp(-pow((vPb.z-uDada.y)/2.1,2.))*(vS.z>.5?mix(.35,1.35,1.-smoothstep(-.5,.3,cs)):.1);k*=wil==3?.06:smoothstep(2.6,1.7,abs(vPb.x-${RUANG_NB.toFixed(1)}));outgoingLight+=uNyala*k*uDada.x*(1.05+.2*sin(uW*21.));}
 // tanda serangan dan pukulan menyala di tepi badan dengan warna api; bidangnya hanya menghangat, tidak memutih
-outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.5,1.18,.95)+vec3(.20,.075,.012),kilatan*.8);outgoingLight+=vec3(2.7,1.15,.26)*kilatan*smoothstep(.34,.82,rm);outgoingLight+=uKenaWarna*uSorot[wil]*(.16+.84*smoothstep(.45,.8,rm));
+outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.15,.9,.8)+vec3(.26,.055,.006),kilatan*.8);outgoingLight+=vec3(1.15,.33,.035)*kilatan*smoothstep(.42,.95,rm);outgoingLight+=uKenaWarna*uSorot[wil]*(.16+.84*smoothstep(.45,.8,rm));
 #include <opaque_fragment>`);
 };
 

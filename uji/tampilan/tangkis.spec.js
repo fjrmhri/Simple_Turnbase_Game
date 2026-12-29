@@ -7,6 +7,21 @@ for (const id of ['cakaran', 'gelombang']) {
     await tungguLayar(page, 'tarung');
     await page.waitForFunction(() => window.UJI.tarung.serangan);
     const s = await page.evaluate(() => ({ isyarat: window.UJI.tarung.serangan.isyarat, K: window.UJI.tarung.serangan.K, hp: window.UJI.gudang().tarung.naga.hp }));
+    // selisih antara bunyi tanda dan saatnya pada jam permainan, termasuk yang dijadwalkan ulang selama gerak lambat
+    await page.evaluate(({ isyarat, K }) => {
+      window.SELISIH = [];
+      const tunggu = K.map((k) => isyarat + k * 1000 - 250);
+      const f = () => {
+        while (tunggu.length && window.UJI.waktu.kini() >= tunggu[0]) {
+          tunggu.shift();
+          const a = window.AUDIO_KAMPAR;
+          const saat = (window.UJI.tarung.serangan?.bunyi ?? []).filter((h) => h?.kunci === 'naga-tanda').map((h) => Math.abs(h.saat - a.kini()) * 1000);
+          window.SELISIH.push(Math.round(Math.min(...saat)));
+        }
+        if (tunggu.length) setTimeout(f, 1);
+      };
+      f();
+    }, s);
     const pelan = [];
     for (const k of s.K) {
       await page.evaluate((t) => new Promise((r) => { const f = () => (window.UJI.waktu.kini() >= t ? r() : setTimeout(f, 1)); f(); }), s.isyarat + k * 1000 - 50);
@@ -15,6 +30,10 @@ for (const id of ['cakaran', 'gelombang']) {
     }
     const hasil = await page.evaluate(() => window.UJI.tarung.serangan?.hasil ?? null);
     console.log(`${id}: laju jam sesudah tiap tangkisan ${pelan.join(', ')}`);
+    const selisih = await page.evaluate(() => window.SELISIH);
+    console.log(`${id}: selisih bunyi tanda ${selisih.join(', ')} ms`);
+    expect(selisih.length).toBe(s.K.length);
+    for (const d of selisih) expect(d).toBeLessThanOrEqual(45);
     if (hasil) expect(hasil.every((h) => h === 'tangkis')).toBe(true);
     for (const l of pelan) expect(l).toBeLessThan(0.75);
     expect(Math.min(...pelan)).toBeLessThanOrEqual(0.2);

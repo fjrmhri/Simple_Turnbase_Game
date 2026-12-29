@@ -101,7 +101,7 @@ export const pilihan = {
   batal() {
     if (gudang().tahap !== 'pilihSasaran') return false;
     audio.bunyikan('ui-batal');
-    if (gudang().pilihan.jenis === 'rekan') tarung.kameraGiliran(gudang().tarung.giliran);
+    if (gudang().pilihan.jenis === 'rekan') { tarung.rapikanTim(gudang().tarung.giliran); tarung.kameraGiliran(gudang().tarung.giliran); }
     sorotSasaran(null);
     ubah({ tahap: 'pilihAksi', pilihan: null });
     return true;
@@ -112,6 +112,6 @@ function mulaiSasaran(aksi, jenis, daftar, sorot) {
   sorotSasaran(sorot);
   const { pengaturan, petunjuk } = gudang();
   if (petunjuk?.kunci === 'serang') gudang().atur({ petunjuk: { ...pengaturan.petunjuk, serang: true } });
-  if (jenis === 'rekan') sutradara.pindah(POSE_REKAN, 0.4);
+  if (jenis === 'rekan') { tarung.rapikanTim(null); sutradara.pindah(POSE_REKAN, 0.4); }
   if (jenis === 'naga' && !pengaturan.petunjuk.sasaran) ubah({ petunjuk: { kunci: 'sasaran', isi: 'Serang bagian yang lemah untuk mendapat aksi tambahan.' } });
 }

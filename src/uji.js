@@ -101,6 +101,7 @@ export async function bekukan(p) {
   const langkah = (dt) => bingkai(dt, false);
   window.SIAP = 0;
   judul.lepas();
+  pemutar.lepas();
   tarung.hentikan();
   waktu.bekukan(jam);
   if (layar === 'tarung') { await serangan(p); return; }

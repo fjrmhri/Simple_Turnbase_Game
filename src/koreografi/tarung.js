@@ -4,7 +4,7 @@ import { buatMesin } from '../tempur/mesin.js';
 import { bagianUtuh } from '../tempur/aturan.js';
 import { U } from '../adegan/bahan.js';
 import { NAMA_TOKOH, aturPalet, dunia, pakaiSet } from '../adegan/dunia.js';
-import { TEMPAT, poseGiliran } from '../adegan/kamera/tata.js';
+import { FOV_GILIRAN, TEMPAT, poseGiliran } from '../adegan/kamera/tata.js';
 import { sutradara } from '../adegan/kamera/sutradara.js';
 import { daftarkan, kamera, scene } from '../adegan/panggung.js';
 import { jam, partikel, pasca, lampu } from '../adegan/putaran.js';
@@ -97,6 +97,7 @@ function buatTarung() {
     langkahGerakan(dt);
     peranNaga.langkah(dt);
     if (serangan) efekSerangan();
+    if (penyerang) singkirkanPenghalang();
     const k = Math.min(1, (jam.lingkungan - faseKini.mulai) / 1.5);
     if (faseKini.dari !== faseKini.ke || k < 1) aturPalet([`fase${faseKini.dari}`, `fase${faseKini.ke}`], {}, halus(k, 0, 1));
     const m = dunia.arena.motif;
@@ -113,6 +114,41 @@ function buatTarung() {
   const pusatkan = (f) => { pokok = f; if (!f) pasca.atur({}); };
   const cincinTangkis = buatCincinTangkis();
   const sentuh = { merah: 0 };
+
+  /** Selama satu tokoh menyerang, saudara yang terlalu dekat dengan lensa atau menutupi penyerang larut sebentar. */
+  let penyerang = null;
+  const [DEKAT_LENSA, JARI_HALANG] = [4.6, 0.75];
+  function singkirkanPenghalang() {
+    const tuju = dunia.tokoh[penyerang].titikTulang('chest').sub(kamera.position);
+    const jauh = tuju.length();
+    tuju.divideScalar(jauh);
+    for (const n of NAMA_TOKOH) {
+      const o = dunia.tokoh[n];
+      if (n === penyerang) { o.hilang = false; continue; }
+      const p = o.titikTulang('chest').sub(kamera.position);
+      const depan = p.dot(tuju);
+      const longgar = o.hilang ? 1.15 : 1;
+      o.hilang = p.length() < DEKAT_LENSA * longgar || (depan > 0 && depan < jauh - 0.6 && p.addScaledVector(tuju, -depan).length() < JARI_HALANG * longgar);
+    }
+  }
+  function atasiPenyerang(id) {
+    penyerang = id;
+    if (!id) for (const o of Object.values(dunia.tokoh)) o.hilang = false;
+  }
+
+  /** Saudara yang akan berada di balik tombol aksi larut selama pemain memilih, lalu muncul lagi. */
+  const BATAS_TOMBOL = 0.63;
+  function rapikanTim(id) {
+    const kam = id ? new T.PerspectiveCamera(FOV_GILIRAN, kamera.aspect, 0.1, 100) : null;
+    if (kam) { const q = poseGiliran(id); kam.position.copy(q.pos); kam.lookAt(q.tatap); kam.updateMatrixWorld(); }
+    for (const n of NAMA_TOKOH) {
+      const o = dunia.tokoh[n];
+      o.hilang = false;
+      if (!kam || n === id) continue;
+      const v = V(TEMPAT[n][0], 1.2, TEMPAT[n][1]).project(kam);
+      o.hilang = v.z < 1 && v.x * 0.5 + 0.5 > BATAS_TOMBOL && v.x < 1.25;
+    }
+  }
 
   // ---- antarmuka ----
   const segarkan = (x = {}) => ubah({ tarung: tampil, ...x });
@@ -169,7 +205,7 @@ function buatTarung() {
         sutradara.hentak(0.1);
         break;
       }
-      case 'pakaiEnergi': if (e.jumlah < 0) angka.tambah({ teks: `+${-e.jumlah} Energi`, titik: tokoh[e.tokoh].akar.position.clone().add(V(0, 2.5, 0)), kelas: 'energi' }); break;
+      case 'pakaiEnergi': if (e.jumlah < 0 && !serangan) angka.tambah({ teks: `+${-e.jumlah} Energi`, titik: tokoh[e.tokoh].akar.position.clone().add(V(0, 2.5, 0)), kelas: 'energi' }); break;
       case 'pulih': if (e.jumlah > 0) angka.tambah({ teks: `+${e.jumlah}`, titik: tokoh[e.tokoh].akar.position.clone().add(V(0, 2.3, 0)), kelas: 'pulih' }); break;
       case 'bangkit': bangkitkan(e.tokoh, e.hp); break;
       case 'balasan': {
@@ -239,15 +275,20 @@ function buatTarung() {
   /** Hadiah tangkisan penuh: naga terhuyung dan sasaran pertama langsung menyerang balik. */
   function* balas(e) {
     const o = dunia.tokoh[e.tokoh];
+    segarkan({ tahap: 'mainkan' });
     peranNaga.hancurRingan();
     tulisan({ jenis: 'balasan', isi: 'Serangan balik', warna: o.ciri.warna }, 1100);
     nyalakanAura(o, o.ciri.warna, 0.6);
+    // bidikan lebar dari sisi yang sama dengan kamera serangan, supaya naga dan saudara lain tetap utuh di layar
+    sutradara.pindah({ pos: V(sutradara.kini.pos.x < 0 ? -9 : 9, 3.6, 11.6), tatap: V(dunia.naga.titik('p13').x * 0.6, 2.9, -2), fov: 48 }, 0.42);
+    atasiPenyerang(e.tokoh);
     yield 220;
     let sudahKena = false;
     yield* JURUS[{ aruna: 'tebas', meer: 'percik', khade: 'sinar', zabx: 'hantam' }[e.tokoh]]({
-      o, sasaran: 'inti', rekan: null, jumlah: 1,
+      o, sasaran: 'inti', rekan: null, jumlah: 1, kameraTetap: true,
       kena: (_, opsi = {}) => { sudahKena = true; terapkan(e); henti = 0.1; sutradara.hentak(0.08); if (opsi.cahaya) kilat(titikBagian('inti'), { warna: '#fff0c0', ukuran: 3 }); },
     });
+    atasiPenyerang(null);
     if (!sudahKena) terapkan(e);
     o.akar.position.set(TEMPAT[e.tokoh][0], 0.02, TEMPAT[e.tokoh][1]);
     o.akar.rotation.y = poseHadap(e.tokoh);
@@ -278,6 +319,7 @@ function buatTarung() {
     U.siluet.value = 0;
     perintah = null;
     const tambahan = s.status === 'aksiTambahan';
+    rapikanTim(id);
     segarkan({ tahap: 'pilihAksi', sorot: 0, pilihan: null });
     if (tambahan) petunjuk('oper', 'Pakai lagi, atau oper ke saudaramu.');
     else if (!petunjuk('serang', 'Pilih serangan. Serangan dasar mengisi Energi.')) { /* sudah pernah */ }
@@ -287,6 +329,7 @@ function buatTarung() {
     petunjukSelesai('serang');
     petunjukSelesai('sasaran');
     petunjukSelesai('oper');
+    rapikanTim(null);
     segarkan({ tahap: 'mainkan', pilihan: null });
     sutradara.condong.set(0, 0, 0);
     dunia.naga.u.uSorot.value.fill(0);
@@ -331,7 +374,9 @@ function buatTarung() {
       sutradara.hentak(Math.min(0.12, opsi.hentak ?? 0.05 * (opsi.besar ?? 1)));
     };
     if (jurus.energi >= 4) pusatkan(jurus.sasaran === 'naga' && p.jurus !== 'langit' ? () => titikBagian(nyata) : () => o.titikTulang('chest'));
+    if (jurus.sasaran === 'naga' || jurus.semuaBagian) atasiPenyerang(id);
     yield* JURUS[p.jurus]({ o, sasaran: nyata, rekan: dunia.tokoh[p.sasaran], jumlah: pukulan.length, kena });
+    atasiPenyerang(null);
     pusatkan(null);
     if (!sudahKena) kena(0);
     laju = 1;
@@ -486,7 +531,7 @@ function buatTarung() {
       if (terakhirIni) audio.bunyikan('tokoh-hantam', { db: -4, laju: 0.7, tetap: true });
       const pusat = dunia.tokoh[sasaran.length === 1 ? sasaran[0] : 'aruna'].titikTulang('head').add(V(0, 1.1, 0));
       if (sasaran.length > 1) pusat.x = 0.3;
-      tulisan({ jenis: 'tangkis', isi: penuh ? 'Sempurna!' : 'Tangkis!', anak: n > 1 ? `${serangan.tangkis} dari ${n}` : null, ...diLayar(pusat) }, penuh ? 900 : 620);
+      tulisan({ jenis: 'tangkis', isi: penuh ? 'Sempurna!' : 'Tangkis!', anak: [n > 1 && `${serangan.tangkis} dari ${n}`, e.pukulan === 0 && '+1 Energi'].filter(Boolean).join(', ') || null, ...diLayar(pusat) }, penuh ? 900 : 620);
       // pukulan yang masih disusul pukulan lain hanya melambat sebentar supaya iramanya tetap terbaca
       if (penuh) lambatkan(0.12, 380); else if (terakhirIni) lambatkan(0.2, 220); else lambatkan(0.3, 90);
       pasca.kejut(titikTangkis(sasaran), penuh ? 1 : 0.6);
@@ -502,13 +547,13 @@ function buatTarung() {
       const q = p.clone().addScaledVector(arah, 0.75);
       if (e.cara === 'tangkis') {
         o.putar('Block_Hit', { sekali: true, pudar: 0.05 });
-        // tokoh membeku 60 ms; naga dan jadwal pukulan tetap berjalan
+        // tokoh membeku 60 ms di atas gerak lambat
         o.beku = 0.06;
         cincin(q, { hadap: arah, warna: '#bfe9ff', dari: 0.5, ke: 1.5, lama: 0.45, tebal: 0.055, kuat: 3 });
         cincin(q, { hadap: arah, warna: '#9fdcff', dari: 0.9, ke: 2.1, lama: 0.55, tebal: 0.022, kuat: 2 });
         percikan(q, { n: 40, laju: 8, lama: 0.42, arah: arah.clone().multiplyScalar(-0.15), warna: ['#d8f3ff', '#ffc27a', '#ffb45a'], ukuran: 0.12, garisan: 0.09 });
         segitigaPucuk(q, arah);
-        kilat(q, { warna: '#ffe2a8', ukuran: 1.9, lampuKuat: 5 });
+        kilat(q, { warna: '#ffe2a8', ukuran: 1.9, lampuKuat: 2.4 });
       } else {
         o.putar('Dodge_Backward', { sekali: true, pudar: 0.05 });
         const asal = V(TEMPAT[id][0], 0.02, TEMPAT[id][1]);
@@ -775,7 +820,7 @@ function buatTarung() {
   }
 
   const isi = {
-    peranNaga, peran, get mesin() { return mesin; }, get tampil() { return tampil; }, get aktif() { return aktif; }, get serangan() { return serangan; }, kameraGiliran, gantiLaju: (x) => { laju = x; },
+    peranNaga, peran, get mesin() { return mesin; }, get tampil() { return tampil; }, get aktif() { return aktif; }, get serangan() { return serangan; }, kameraGiliran, rapikanTim, gantiLaju: (x) => { laju = x; },
     /** Menyiapkan arena dan mulai. `sambung` berarti datang dari adegan 8 tanpa potongan. */
     mulai({ seed = (Math.random() * 2 ** 31) | 0, sambung = false, keadaan = null, saatAkhir = null } = {}) {
       isi.hentikan();
@@ -811,6 +856,7 @@ function buatTarung() {
         const hidup = tampil.tokoh[n].hp > 0;
         o.akar.visible = true;
         o.sandang(false);
+        o.hilang = false;
         o.pegang = null;
         o.bertarung = true;
         o.u.uRedup.value = hidup ? 0 : 0.75;
@@ -841,6 +887,7 @@ function buatTarung() {
       nyalakanSuaraApi(0);
       peran.kosongkan();
       if (pokok) pusatkan(null);
+      atasiPenyerang(null);
       hentikanGerakan();
       bersihkanEfek();
       if (serangan) bersihkanSerangan();

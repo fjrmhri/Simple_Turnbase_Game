@@ -115,6 +115,7 @@ canvas { display: block; }
 .tombol-jeda { left: 1.6rem; bottom: 1.4rem; width: 2.9rem; height: 2.9rem; padding: 0.65rem; background: #0b1420d6; pointer-events: auto; color: var(--krem); }
 .tombol-jeda:hover, .tombol-jeda:focus-visible { background: var(--emas); color: #160d05; }
 .fps { position: fixed; z-index: 12; left: 5rem; bottom: 1.4rem; height: 2.9rem; padding: 0 0.8rem; display: flex; align-items: center; background: #0b1420c4; font: 700 1.25rem/1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; color: #a9efb0; pointer-events: none; }
+.fps.pojok { left: 1.2rem; bottom: 1rem; padding: 0 0.6rem; background: none; text-shadow: 0 0 0.3rem #000, 0 0.1rem 0.2rem #000; }
 .fps[data-mutu='cukup'] { color: #ffd98a; }
 .fps[data-mutu='berat'] { color: #ff9a80; }
 
