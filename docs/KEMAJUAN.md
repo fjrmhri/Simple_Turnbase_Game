@@ -115,6 +115,8 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 
 ## Penyimpangan dari rencana
 
+`RENCANA.md` sudah diselaraskan dengan tabel ini pada 29 Desember 2026, jadi keduanya kini sejalan. Tabel ini disimpan sebagai riwayat perubahan dan alasannya.
+
 | Hal | Yang dibangun | Alasan |
 |---|---|---|
 | Berkas `.jsx` per benda (`Arena.jsx`, `Naga.jsx`, `Tokoh.jsx`, `Sutradara.jsx`, `PemutarCerita.jsx`, `Koto.jsx`, `Tangga.jsx`, `Suluh.jsx`) | Modul `.js` dengan nama yang sama maknanya, dilangkahkan oleh satu putaran di `putaran.js` | Urutan tiap frame harus pasti (peran, pose, efek, kamera), dan satu saat harus bisa dibekukan untuk uji |
@@ -124,6 +126,10 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 | Kamera serangan tunggal selalu dari satu sisi | Sisi dipilih menurut sasaran, dan satu saudara yang menghalangi melompat mundur | Sasaran sebelumnya tertutup saudara lain |
 | Bara 1.200 di arena | 1.050 / 1.200 / 1.350 pada fase 1 / 2 / 3 | Suasana naik mengikuti fase |
 | HP dan Energi melayang di samping tokoh, jeda di kanan bawah | Kartu tim di kiri atas, jeda di kiri bawah | Atas masukan pemilik: antarmuka bertumpuk |
+| Kamera giliran 4,35 satuan di belakang tokoh | 9,2 satuan | Atas masukan pemilik: terlalu dekat |
+| Jadwal pukulan tidak ikut melambat sesudah tangkisan (6.4) | Seluruh jam permainan melambat sesaat | Atas permintaan pemilik: tangkisan lebih terasa |
+| HUD tetap bergeser berlawanan arah mouse, paling banyak 6 piksel (bagian 8) | Tidak dibangun; HUD diam | Terlewat pada versi pertama dan baru ditemukan saat menyelaraskan rencana. Dibiarkan diam supaya mudah dibaca; bisa ditambahkan bila pemilik mau |
+| Kilatan putih 80 ms pada bagian penyerang (6.4) | Nyala tepi berwarna api | Atas masukan pemilik: poligon putih |
 | SSAO mati dan bayangan lampu api mati pada Rendah (12.4 meminta setengah resolusi) | Dimatikan | Hasil ukur laptop: Rendah masih 45 FPS |
 | Parameter alamat | Ditambah `tahan`, `sasaran`, `kamera`, `gambar`, `cepat`, `uji`, dan nilai `break`, `fase2`, `fase3` untuk `serangan` | Dibutuhkan untuk memotret dan uji otomatis |
 | Skrip `uji:tampilan` | Memakai `playwright/test` dari paket `playwright` | `@playwright/test` tidak ada di kunci versi |
