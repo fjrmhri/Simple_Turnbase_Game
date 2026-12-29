@@ -1,0 +1,42 @@
+{
+  "name": "kampar-clash-3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": "^22.12.0 || >=24.0.0" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "uji": "vitest run",
+    "uji:tampilan": "playwright test",
+    "simulasi": "node alat/simulasi.mjs",
+    "model": "node alat/model.mjs",
+    "periksa": "eslint . && npm run uji && npm run simulasi && npm run build",
+    "acuan": "node docs/acuan/purwarupa/alat.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/grenze-gotisch": "6.0.1",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.2.2",
+    "postprocessing": "6.39.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@gltf-transform/cli": "4.5.1",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "playwright": "1.66.1",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
