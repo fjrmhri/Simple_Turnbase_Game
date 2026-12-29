@@ -32,5 +32,18 @@ test('panel ukur menampilkan angka dan laporan bisa disalin', async ({ page, con
   await expect(page.getByRole('button', { name: 'Tersalin' })).toBeVisible();
   const isi = await page.evaluate(() => navigator.clipboard.readText());
   expect(isi).toContain('Kampar Clash 3D, hasil ukur');
-  expect(isi).toMatch(/megah, tarung fase 1 \| \d+/);
+  expect(isi).toMatch(/sedang, tarung fase 1 \| \d+/);
+});
+
+test('uji empat tingkat berjalan sendiri dan mengembalikan tingkat semula', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./?gambar=0&ukur=1&layar=tarung');
+  await tungguLayar(page, 'tarung');
+  await page.getByRole('button', { name: 'Uji 4 tingkat' }).click();
+  await expect(page.getByText('Selesai. Tekan Salin hasil')).toBeVisible({ timeout: 90000 });
+  await page.getByRole('button', { name: 'Salin hasil' }).click();
+  await expect(page.getByRole('button', { name: 'Tersalin' })).toBeVisible();
+  const isi = await page.evaluate(() => navigator.clipboard.readText());
+  for (const k of ['rendah', 'sedang', 'tinggi', 'megah']) expect(isi).toMatch(new RegExp(`${k}, tarung fase 1 \\| \\d+`));
+  expect(await page.evaluate(() => window.UJI.gudang().pengaturan.kualitas)).toBe('sedang');
 });

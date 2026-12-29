@@ -2,7 +2,34 @@
 
 Diperbarui bersama setiap push. Aturannya ada di `RENCANA.md` bagian 17.5. Butir hanya ditandai selesai setelah ujinya dijalankan; tulis angka hasilnya.
 
-Versi Megah selesai dan sudah dirilis. Yang tersisa adalah pengukuran di laptop pemilik (12.4 dan tabel manual bagian 13).
+Versi Megah selesai dan sudah dirilis. Yang tersisa adalah pengukuran ulang di laptop pemilik (tabel manual bagian 13).
+
+## Hasil ukur pertama di laptop pemilik dan peringanan, 29 Desember 2026
+
+Pemilik melaporkan rata-rata 45 FPS pada tingkat Rendah. Sebabnya: tingkat Rendah hanya menurunkan resolusi dan MSAA, sedangkan jumlah benda yang digambar hampir sama dengan Megah (363 berbanding 367 draw call saat bertarung). Sebanyak 73% segitiga dipakai untuk bayangan, terbanyak bayangan lampu api yang digambar ke enam arah.
+
+| Keadaan | Rendah sebelum | Rendah sesudah | Sedang sesudah | Tinggi sesudah |
+|---|---|---|---|---|
+| Bertarung, draw call | 363 | 156 | 216 | 246 |
+| Bertarung, segitiga | 1.912 ribu | 598 ribu | 935 ribu | 1.097 ribu |
+| Koto terbakar (adegan 5), draw call | 669 | 295 | 387 | 443 |
+| Koto terbakar, segitiga | 8.532 ribu | 3.166 ribu | 4.095 ribu | 5.361 ribu |
+| Judul, draw call | 470 | 300 | 386 | 444 |
+| Judul, segitiga | 4.267 ribu | 2.604 ribu | 3.378 ribu | 4.047 ribu |
+
+Angka rata-rata empat frame pada 1366x768. Waktu satu frame pertarungan di perender perangkat lunak turun dari 1.279 ms menjadi 690 ms (46%); ini hanya pembanding, bukan perkiraan FPS laptop. FPS sesudah peringanan: UNKNOWN sampai diukur pemilik.
+
+| Yang diringankan | Tinggi | Sedang | Rendah |
+|---|---|---|---|
+| Bayangan lampu api | Hanya tokoh dan naga, tiap 2 frame | Sama, peta 512 | Tanpa bayangan |
+| Jenjang bayangan bulan | Terjauh tiap 2 frame | 1 / 2 / 4 frame | 1 / 2 / 4 frame |
+| Lampu titik | 10 | 6 | 4 |
+| SSAO dan NormalPass | Setengah resolusi | Setengah resolusi | Mati |
+| Rumput | Penuh | 67% | 50% |
+| Lidah api | 1.144 segitiga | 336 segitiga | 336 segitiga |
+| Pantulan sungai | Semua | Tanpa semak dan rumput | Tanpa semak dan rumput |
+
+Megah tidak dikurangi. Detail naga, tokoh, wajah, senjata, gerak, dan bunyi sama pada semua tingkat. Nilai awal menjadi Sedang (ASUMSI, menunggu hasil ukur), dan kualitas turun sendiri satu tingkat bila p95 waktu frame di atas 22 ms selama 5 detik. Penurunan hanya terjadi di layar judul atau saat memilih aksi, dan bisa dimatikan di Pengaturan.
 
 ## Perbaikan atas masukan pemilik, 29 Desember 2026
 
@@ -25,7 +52,7 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 
 | Butir | Status | Hasil |
 |---|---|---|
-| Logika tempur dan kasus tepi (Vitest) | Lulus | 90 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
+| Logika tempur dan kasus tepi (Vitest) | Lulus | 96 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
 | Simulasi mesin asli memenuhi 5.8 | Lulus | 9.000 pertarungan, buntu 0. Menang menurut strategi bagian / inti / acak: pemula 62,4 / 4,8 / 23,7%; sedang 99,9 / 84,4 / 98,1%; mahir 100 / 100 / 100% |
 | Uji waktu tangkis | Lulus | Tekanan tepat waktu menangkis penuh kelima serangan pada lebar 1x, 1,5x, dan 2x |
 | Alur penuh, kalah, lewati, tanpa galat konsol | Lulus | Judul sampai hasil, kalah lalu coba lagi, dan lewati pada kedelapan adegan; galat konsol 0 |
@@ -47,7 +74,7 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 | Build dan ukuran `dist/` | Lulus | 22 MB, 91 berkas; JS 1.697 KB (496 KB gzip). Audio `.webm` 8,0 MB dan `.mp3` 9,4 MB, browser hanya mengunduh salah satu |
 | `KREDIT.md`, `README.md`, `DOCUMENTATION.md` | Selesai | Teks lisensi fon, model, dan pustaka ikut di `public/lisensi/` |
 | Penulis commit | Lulus | `alat/periksa-penulis.sh` bersih |
-| Hasil `?ukur=1` di laptop pemilik | UNKNOWN | FPS, p95, p99, suhu, waktu muat pada 20 Mbps, durasi pertarungan oleh manusia, dan lima penguji baru belum diukur |
+| Hasil `?ukur=1` di laptop pemilik | Baru rata-rata 45 FPS pada Rendah sebelum peringanan | FPS, p95, p99, suhu, waktu muat pada 20 Mbps, durasi pertarungan oleh manusia, dan lima penguji baru belum diukur |
 
 ## Mutu Megah (12.1)
 
@@ -97,11 +124,11 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 | Kamera serangan tunggal selalu dari satu sisi | Sisi dipilih menurut sasaran, dan satu saudara yang menghalangi melompat mundur | Sasaran sebelumnya tertutup saudara lain |
 | Bara 1.200 di arena | 1.050 / 1.200 / 1.350 pada fase 1 / 2 / 3 | Suasana naik mengikuti fase |
 | HP dan Energi melayang di samping tokoh, jeda di kanan bawah | Kartu tim di kiri atas, jeda di kiri bawah | Atas masukan pemilik: antarmuka bertumpuk |
+| SSAO mati dan bayangan lampu api mati pada Rendah (12.4 meminta setengah resolusi) | Dimatikan | Hasil ukur laptop: Rendah masih 45 FPS |
 | Parameter alamat | Ditambah `tahan`, `sasaran`, `kamera`, `gambar`, `cepat`, `uji`, dan nilai `break`, `fase2`, `fase3` untuk `serangan` | Dibutuhkan untuk memotret dan uji otomatis |
 | Skrip `uji:tampilan` | Memakai `playwright/test` dari paket `playwright` | `@playwright/test` tidak ada di kunci versi |
 
 ## Melanjutkan
 
-1. Pemilik membuka `?ukur=1` di laptop dan mengirim hasil salinannya.
-2. Bila tidak memenuhi tabel manual bagian 13, ikuti urutan 12.4. Keempat tingkat kualitas sudah berfungsi, jadi langkah pertama adalah memilih tingkat yang lulus sebagai nilai awal di `src/pengaturan.js`.
-3. Setelah itu aktifkan penurunan otomatis. Pengukurnya sudah ada (`ukuran.p95Jendela` di `src/ukur.js`), pemicunya sengaja belum dipasang.
+1. Pemilik membuka `?ukur=1` di laptop, menekan **Uji 4 tingkat**, lalu mengirim hasil salinannya. Laporan memuat waktu GPU tiap tahap gambar, jadi tahap yang paling berat langsung terlihat.
+2. Dari laporan itu: tetapkan nilai awal di `src/pengaturan.js`, dan bila Rendah belum memenuhi tabel manual bagian 13, ringankan tahap yang paling berat.

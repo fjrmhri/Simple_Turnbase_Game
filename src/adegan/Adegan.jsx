@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import * as T from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { kamera, scene } from './panggung.js';
-import { bingkai, siapkanPutaran, ukurPutaran } from './putaran.js';
+import { bingkai, siapkanPutaran, tiapBingkai, ukurPutaran } from './putaran.js';
 import { parameter } from '../parameter.js';
 
 kamera.manual = true;
@@ -18,7 +18,11 @@ function Putaran({ onSiap }) {
   }, [gl]);
   useEffect(() => { ukurPutaran(size.width, size.height, gl.domElement.height); }, [gl, size]);
   useEffect(() => { onSiap(gl); }, [gl, onSiap]);
-  useFrame((_, dt) => bingkai(Math.min(dt, 0.1)), 1);
+  useFrame((_, dt) => {
+    for (const f of tiapBingkai) f.mulai?.();
+    bingkai(Math.min(dt, 0.1));
+    for (const f of tiapBingkai) f.selesai?.(performance.now());
+  }, 1);
   return null;
 }
 

@@ -1,10 +1,13 @@
 import * as T from 'three';
 import { CSM } from 'three/addons/csm/CSM.js';
+import { parameter } from '../parameter.js';
 
 // Lapisan 1 hanya dilihat kamera utama: garis tepi, partikel, dan air tidak ikut NormalPass dan pantulan.
 export const LAPIS_POLOS = 1;
 // Lapisan 2: gunung dan hutan di luar jangkauan SSAO; dilewati NormalPass karena hasilnya sama persis.
 export const LAPIS_JAUH = 2;
+// Lapisan 3: tokoh, warga, dan naga; dipakai lampu api supaya hanya mereka yang membayang pada tingkat di bawah Megah.
+export const LAPIS_PELAKU = 3;
 export const JENJANG = 3;
 
 export const scene = new T.Scene();
@@ -35,10 +38,13 @@ for (const l of csm.lights) l.shadow.normalBias = 0.045;
 export function segarkanBayangan() {
   kameraBayangan.matrixWorld.copy(kamera.matrixWorld);
   csm.update();
-  // jenjang terjauh boleh diperbarui berselang; peta dan matriks lamanya tetap sepasang
-  const jauh = csm.lights.at(-1).shadow;
-  jauh.autoUpdate = panggung.bayanganSelang <= 1;
-  if (!jauh.autoUpdate) { panggung.bingkaiKe += 1; jauh.needsUpdate = panggung.bingkaiKe % panggung.bayanganSelang === 0 || !jauh.map; }
+  panggung.bingkaiKe += 1;
+  // Jenjang jauh boleh digambar berselang; peta dan matriks lamanya tetap sepasang. Gilirannya digeser supaya tidak jatuh pada frame yang sama.
+  csm.lights.forEach(({ shadow }, i) => berselang(shadow, panggung.jenjangSelang[i], i));
+}
+export function berselang(bayangan, selang, geser = 0) {
+  bayangan.autoUpdate = selang <= 1;
+  if (selang > 1) bayangan.needsUpdate = !bayangan.map || panggung.beku || (panggung.bingkaiKe + geser) % selang === 0;
 }
 
 export const panggung = {
@@ -49,9 +55,9 @@ export const panggung = {
   koto: null,
   tangga: null,
   langit: null,
-  beku: false,
+  beku: parameter.beku, // satu saat dibekukan untuk dipotret: semua bayangan selalu digambar
   bingkaiKe: 0,
-  bayanganSelang: 1,
+  jenjangSelang: [1, 1, 1],
 };
 
 const pelaku = [];

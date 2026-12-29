@@ -43,11 +43,17 @@ npm run preview
 
 Hasil `npm run build` ada di `dist/`, berupa berkas statis dengan alamat relatif, jadi bisa dipasang di subfolder.
 
+## Kualitas grafis
+
+Ada empat tingkat di Pengaturan: Rendah, Sedang, Tinggi, dan Megah. Nilai awalnya Sedang. Kualitas turun sendiri satu tingkat bila gim terasa berat, kecuali tingkatnya dipilih sendiri atau penurunan otomatis dimatikan.
+
 ## Mengukur di laptop
 
 Angka FPS tampil di kiri bawah pada semua layar dan bisa dimatikan di Pengaturan. Untuk hasil yang lengkap:
 
-Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Panel di kanan bawah menampilkan p50, p95, dan p99 waktu frame, draw call, dan segitiga, dipisah per layar, per adegan, per fase, dan per tingkat kualitas. Ganti tingkat lewat tombol di panel, mainkan sampai cukup lama, lalu tekan **Salin hasil**.
+Buka dengan `?ukur=1`, misalnya `http://127.0.0.1:4173/?ukur=1`. Tekan **Uji 4 tingkat** untuk mengukur Rendah sampai Megah bergantian selama 45 detik, lalu **Salin hasil**. Laporannya memuat waktu GPU tiap tahap gambar.
+
+Panel yang sama menampilkan p50, p95, dan p99 waktu frame, draw call, dan segitiga, dipisah per layar, per adegan, per fase, dan per tingkat kualitas. Untuk mengukur bagian lain, ganti tingkat lewat tombol di panel, mainkan sampai cukup lama, lalu tekan **Salin hasil**.
 
 ## Kontrol
 

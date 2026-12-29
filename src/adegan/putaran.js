@@ -7,6 +7,8 @@ import { waktu } from '../waktu.js';
 import { parameter } from '../parameter.js';
 
 export const jam = { lingkungan: 20, langkah: 0, sumber: null };
+/** Pengamat { mulai, selesai(kini) } yang dipanggil tepat sekali tiap frame layar, bukan tiap langkah simulasi. */
+export const tiapBingkai = new Set();
 export let partikel = null;
 export let lampu = null;
 export let pasca = null;

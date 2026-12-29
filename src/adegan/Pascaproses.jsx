@@ -60,21 +60,24 @@ export function buatPasca(renderer) {
   const vinyet = new VignetteEffect({ darkness: 0.52, offset: 0.28 });
   const lewat = {
     ssao: new EffectPass(kamera, new Saring(), ssao),
+    saring: new EffectPass(kamera, new Saring()), // pengganti ssao pada tingkat Rendah
     berkas: new EffectPass(kamera, berkas),
     fokus: new EffectPass(kamera, fokus),
     panas: new EffectPass(kamera, panas),
     akhir: new EffectPass(kamera, bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), kontras, jenuh, vinyet),
   };
-  komposer.addPass(new RenderPass(scene, kamera));
+  const benda = new RenderPass(scene, kamera);
+  komposer.addPass(benda);
   komposer.addPass(normal);
   for (const p of Object.values(lewat)) komposer.addPass(p);
-  lewat.berkas.enabled = lewat.fokus.enabled = lewat.panas.enabled = false;
+  lewat.saring.enabled = lewat.berkas.enabled = lewat.fokus.enabled = lewat.panas.enabled = false;
 
   let mutu = KUALITAS.megah;
   let kejut = null; // { titik, kuat, mulai } dalam detik nyata, supaya tetap cepat selama gerak lambat
   const LAMA_KEJUT = 0.42;
   const isi = {
     komposer,
+    tahap: [['benda', benda], ['normal', normal], ...Object.entries(lewat)],
     /** Setelan per bidikan; semua efek opsional kembali mati bila tidak disebut. */
     atur(setelan = {}) {
       isi.setelan = setelan;
@@ -106,6 +109,9 @@ export function buatPasca(renderer) {
     mutu(nama) {
       mutu = KUALITAS[nama];
       komposer.multisampling = mutu.msaa;
+      normal.enabled = lewat.ssao.enabled = mutu.ssao > 0;
+      lewat.saring.enabled = !mutu.ssao;
+      if (!mutu.ssao) return;
       ssao.resolution.scale = mutu.ssao;
       ssao.depthDownsamplingPass.setResolutionScale?.(mutu.ssao);
     },

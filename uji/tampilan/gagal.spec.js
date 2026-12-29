@@ -19,10 +19,11 @@ test('seluruh audio gagal dimuat: gim tetap bisa dimainkan tanpa suara', async (
   await page.evaluate(() => { window.UJI.awalHp = window.UJI.gudang().tarung.naga.hp; });
   const main = mainkan(page, { cara: 'keyboard', cepat: 3 }).catch(() => {});
   await page.waitForFunction(() => window.UJI.gudang().tarung.naga.hp < window.UJI.awalHp - 60, null, { timeout: 60000 });
-  expect(galat.every((g) => /ERR_FAILED|Failed to load/.test(g))).toBe(true);
-  galat.length = 0;
   await page.close();
   await main;
+  // diperiksa sesudah halaman ditutup, karena pemuatan ulang audio masih bisa menambah pesan sampai saat itu
+  expect(galat.filter((g) => !/ERR_FAILED|Failed to load/.test(g))).toEqual([]);
+  galat.length = 0;
 });
 
 test('layar sempit mendapat penjelasan, bukan gim yang rusak', async ({ page }) => {

@@ -5,6 +5,7 @@ import { bacaPengaturan, simpanPengaturan } from './pengaturan.js';
 
 const awal = bacaPengaturan();
 if (parameter.kualitas) awal.kualitas = parameter.kualitas;
+else if (parameter.beku) awal.kualitas = 'megah';
 
 /**
  * Status aplikasi. Hanya diubah oleh kejadian (giliran, damage, layar), tidak pernah setiap frame.
@@ -24,6 +25,7 @@ export const useGudang = create((set, get) => ({
   sorot: 0,
   pilihan: null, // { jurus, daftar, sorot } saat memilih sasaran
   petunjuk: null,
+  kabar: null, // pemberitahuan singkat di luar alur permainan
   kalimat: null,
   tulisan: null,
   hasil: null,

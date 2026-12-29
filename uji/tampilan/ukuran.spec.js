@@ -18,3 +18,18 @@ test('draw call dan segitiga tiap adegan dan fase', async ({ page }) => {
   mkdirSync('hasil-uji', { recursive: true });
   writeFileSync('hasil-uji/ukuran.json', JSON.stringify(hasil, null, 2));
 });
+
+test('tingkat Rendah benar-benar meringankan pertarungan dan cerita', async ({ page }) => {
+  for (const kueri of ['giliran=aruna&bingkai=500', 'adegan=5&bingkai=5.5']) {
+    const isi = {};
+    for (const k of ['megah', 'rendah']) {
+      await saat(page, `${kueri}&kualitas=${k}`);
+      await page.evaluate((q) => window.UJI.gudang().atur({ kualitas: q }), k);
+      await saat(page, `${kueri}&kualitas=${k}`);
+      isi[k] = await page.evaluate(() => { const { calls, triangles } = window.UJI.dunia.renderer.info.render; return [calls, triangles]; });
+    }
+    console.log(`${kueri}: ${JSON.stringify(isi)}`);
+    expect(isi.rendah[0]).toBeLessThan(isi.megah[0] * 0.65);
+    expect(isi.rendah[1]).toBeLessThan(isi.megah[1] * 0.6);
+  }
+});

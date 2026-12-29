@@ -66,9 +66,9 @@ describe('parameter dan kualitas', () => {
     expect(p).toMatchObject({ layar: null, giliran: 'aruna', hancur: ['ekor'], bingkai: 1.5, mx: null, seed: 12, beku: true });
   });
   test('tingkat kualitas menurun berurutan dan Megah tidak dikurangi', () => {
-    expect(KUALITAS.megah).toMatchObject({ msaa: 8, ssao: 1, bayangan: [2048, 2048, 2048], bayanganSelang: 1, pantulan: 1, sederhana: false, butir: 1, efek: true });
+    expect(KUALITAS.megah).toMatchObject({ msaa: 8, ssao: 1, bayangan: [2048, 2048, 2048], jenjangSelang: [1, 1, 1], api: { peta: 1024, selang: 1, pelaku: false }, lampu: 10, pantulan: 1, sederhana: false, butir: 1, rumput: 1, efek: true });
     const angka = (n) => TINGKAT.map((t) => KUALITAS[t][n]);
-    for (const n of ['skala', 'msaa', 'ssao', 'butir', 'pantulan']) expect(angka(n)).toEqual([...angka(n)].sort((a, b) => a - b));
+    for (const n of ['skala', 'msaa', 'ssao', 'butir', 'rumput', 'lampu', 'pantulan']) expect(angka(n)).toEqual([...angka(n)].sort((a, b) => a - b));
   });
   test('setiap model yang dirujuk tersedia', () => {
     for (const n of ['aruna', 'meer', 'khade', 'zabx', 'warga']) expect(existsSync(`public/model/${n}.glb`)).toBe(true);
