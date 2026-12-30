@@ -50,7 +50,7 @@ Uji rinci pada Tinggi, waktu GPU seluruh frame 18,4 ms di awal dan 17,7 ms di ak
 | Partikel | 1,3 |
 | Tumbuhan | 1,1 |
 
-Bila suatu saat Tinggi ingin dibuat lulus, bayangan dan SSAO adalah tempat pertama; keduanya bisa dikurangi tanpa menyentuh naga dan tokoh.
+Keputusan pemilik, 30 Desember 2026: cukup di Sedang, Tinggi tidak diringankan lagi. Bila suatu saat ingin dilanjutkan, bayangan dan SSAO adalah tempat pertama; keduanya bisa dikurangi tanpa menyentuh naga dan tokoh.
 
 ## Hasil ukur kedua di laptop pemilik, 29 Desember 2026
 
