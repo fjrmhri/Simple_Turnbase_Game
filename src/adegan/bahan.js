@@ -92,11 +92,6 @@ export const LEMBUT = '#15141f';
 
 export const polos = (o) => { o.layers.set(LAPIS_POLOS); return o; };
 
-export function buatGaris(geometri, bahan) {
-  const m = new T.Mesh(geometri, bahan);
-  return polos(m);
-}
-
 // kait goyangan daun: aG = kuat goyang per vertex, dibaca lewat instanceMatrix
 export const GOYANG = /* glsl */`
 #ifdef USE_INSTANCING

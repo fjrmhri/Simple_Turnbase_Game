@@ -85,7 +85,4 @@ describe('susunan', () => {
       expect(isi, f).not.toMatch(/\b(document|window|performance|Date\.now|Math\.random)\b/);
     }
   });
-  test('src tidak mengimpor purwarupa', () => {
-    for (const f of semua('src')) expect(readFileSync(f, 'utf8'), f).not.toMatch(/docs\/acuan/);
-  });
 });

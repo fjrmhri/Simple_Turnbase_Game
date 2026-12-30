@@ -193,7 +193,7 @@ function peranKecil(o, daftar) {
   for (const [ms, f] of daftar) gerakan.add({ t: 0, lama: ms / 1000, f: () => {}, selesai: f });
 }
 
-// Waktu dalam milidetik sejak aksi mulai (RENCANA 6.3). k.kena(i) menampilkan hasil pukulan ke-i. k.kameraTetap: bidikan sudah diatur pemanggil.
+// Waktu dalam milidetik sejak aksi mulai. k.kena(i) menampilkan hasil pukulan ke-i. k.kameraTetap: bidikan sudah diatur pemanggil.
 export const JURUS = {
   * tebas(k) {
     const { o, sasaran } = k;
@@ -539,7 +539,6 @@ export const JURUS = {
     yield 90;
   },
 };
-export const WAKTU_JURUS = { tebas: [760, 1590], zirah: [880, 1790], langit: [1500, 2700], percik: [700, 1200], badai: [1300, 2500], meteor: [2100, 3000], sinar: [650, 1200], pulihkan: [900, 1600], fajar: [1800, 2800], hantam: [730, 1600], jaga: [600, 1100], guncang: [1400, 2530], serempak: [1200, 3220] };
 
 /** Serangan bersama saat Break: berempat melompat dari empat arah, dengan siluet gelap 400 ms. */
 export function* serempak(k) {

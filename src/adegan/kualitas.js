@@ -1,4 +1,4 @@
-// Empat tingkat mutu. Megah = seluruh target RENCANA 12.1; tingkat lain mengikuti langkah 12.4 dan hasil ukur di laptop.
+// Empat tingkat mutu. Megah menggambar semuanya; tingkat lain diringankan menurut hasil ukur di laptop.
 // jenjangSelang: tiap jenjang bayangan digambar ulang setiap sekian frame.
 // api: bayangan lampu api, digambar ke enam arah. `pelaku` = hanya tokoh dan naga yang membayang; null = tanpa bayangan.
 export const KUALITAS = {

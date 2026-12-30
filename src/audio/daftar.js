@@ -26,7 +26,7 @@ export const MUAT = {
   tarung: [...LAPISAN, 'musik-menang', 'musik-kalah'],
 };
 
-/** Bunyi cutscene pembuka: [kunci, detik, db, kiri-kanan, laju, potong]. Sama dengan tabel 11.4 dan campuran acuan. */
+/** Bunyi cutscene pembuka: [kunci, detik, db, kiri-kanan, laju, potong]. */
 const L = [];
 const B = (...a) => L.push(a);
 B('tokoh-api', 9.1, -12); B('tempur-pulih', 12.8, -3);
