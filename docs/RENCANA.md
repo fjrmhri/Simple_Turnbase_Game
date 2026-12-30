@@ -654,7 +654,7 @@ Bila jendela kehilangan fokus, permainan dijeda otomatis. Keluar dari layar penu
 | Cincin penunjuk tangkis | Nyala, mati | Nyala |
 | Parallax | Mati, setengah, penuh | Penuh |
 | Guncangan kamera | Mati, setengah, penuh | Penuh |
-| Kualitas grafis | Rendah, Sedang, Tinggi, Megah | Sedang. ASUMSI, menunggu hasil ukur ulang di laptop (12.4) |
+| Kualitas grafis | Rendah, Sedang, Tinggi, Megah | Sedang, dari hasil ukur di laptop (12.4) |
 | Turunkan kualitas bila berat | Nyala, mati | Nyala; mati sendiri bila pemain memilih tingkatnya |
 | Ukuran teks | 100%, 115%, 130% | 100% |
 | Pengukur FPS | Nyala, mati | Nyala |
@@ -978,7 +978,7 @@ Berkas: `.webm` (Opus) dengan cadangan `.mp3`. Kunci di `daftar.js` sama dengan 
 
 ## 12. Mutu gambar dan performa
 
-**Urutan yang wajib diikuti: bangun semegah mungkin, ukur di laptop, lalu ringankan bila perlu.** Megah sudah dibangun penuh dan tidak dikurangi. Hasil ukur di laptop ada di `docs/KEMAJUAN.md`: sesudah peringanan pertama, Rendah 60 FPS, Sedang sekitar 54, Tinggi 41, dan Megah 30.
+**Urutan yang wajib diikuti: bangun semegah mungkin, ukur di laptop, lalu ringankan bila perlu.** Megah sudah dibangun penuh dan tidak dikurangi. Hasil ukur di laptop ada di `docs/KEMAJUAN.md`: sesudah peringanan kedua, Rendah dan Sedang 60 FPS stabil saat bertarung, sedangkan Tinggi dan Megah masih melewatkan frame.
 
 ### 12.1 Target mutu penuh
 
@@ -1068,7 +1068,7 @@ Keempat tingkat di menu Kualitas grafis (`src/adegan/kualitas.js`):
 | Lidah api | 1.144 segitiga | 1.144 segitiga | 336 segitiga | 336 segitiga |
 | Getaran panas, berkas cahaya, kedalaman bidang | Ada | Ada | Ada | Mati |
 
-- Nilai awal: Sedang. ASUMSI, ditetapkan ulang dari hasil **Uji lengkap** pada `?ukur=1`: tingkat tertinggi yang memenuhi p95 18 ms.
+- Nilai awal: Sedang. TERVERIFIKASI pada laptop M1403QA, 30 Desember 2026: tingkat tertinggi yang memenuhi p95 18 ms saat bertarung (Sedang 16,8 ms, Tinggi 33,2 ms).
 - Penurunan otomatis satu tingkat bila p95 waktu frame di atas 22 ms selama 5 detik. Hanya di layar judul atau saat memilih aksi, karena mengganti tingkat mengompilasi ulang shader. Tidak berjalan pada `?ukur=1`, `?kualitas=`, dan pengujian.
 - Tingkat baru harus benar-benar mengurangi benda yang digambar. Ujinya membandingkan draw call dan segitiga Rendah dengan Megah.
 
@@ -1176,7 +1176,7 @@ Jangan memasukkan aset lama dari folder `gif/` dan `fonts/` sebelum asal dan lis
 
 | Risiko | Penanganan |
 |---|---|
-| Gim terlalu berat di laptop. Terjadi: 45 FPS pada Rendah sebelum peringanan, 60 sesudahnya; Sedang sekitar 54 | Empat tingkat pada 12.4, penurunan otomatis, dan waktu GPU per tahap di `?ukur=1`; tokoh, naga, dan gerak tidak dikurangi |
+| Gim terlalu berat di laptop. Terjadi: 45 FPS pada Rendah sebelum peringanan; sekarang Sedang 60 FPS stabil saat bertarung | Empat tingkat pada 12.4, penurunan otomatis, dan waktu GPU per tahap di `?ukur=1`; tokoh, naga, dan gerak tidak dikurangi |
 | Vokal sintesis terdengar tiruan | Dengarkan `musik-tarung-acuan.mp3`; bila mengganggu, pelankan atau ganti jalur vokal saja lewat skrip |
 | Melodi kebetulan mirip lagu lain | Melodi ditulis baru dan tidak disalin, tetapi belum dibandingkan dengan pustaka lagu. Dengarkan berdampingan dengan "Zoltraak" sebelum rilis |
 | Nama Claude muncul di Contributors | Bagian 17.2 dan uji penulis commit pada bagian 13 |
@@ -1254,7 +1254,7 @@ Nilai sementaranya sudah terpasang di gim, jadi tidak ada yang menahan pekerjaan
 
 | Hal | Nilai sementara | Keadaan |
 |---|---|---|
-| Hasil **Uji lengkap** pada `?ukur=1` di laptop M1403QA | Nilai awal Sedang | Menunggu ukur ulang sesudah peringanan kedua |
+| Hasil **Uji lengkap** pada `?ukur=1` di laptop M1403QA | Nilai awal Sedang | Selesai untuk pertarungan; cutscene dan main 5 menit pada Sedang menunggu pemilik |
 | Tabel manual bagian 13 selain FPS | UNKNOWN | Menunggu pemilik |
 | Nama "Suluh" dan urutan usia keempat saudara | Seperti bagian 10.1 | Menunggu keputusan |
 | Pelita dan keris sebagai perlengkapan Khade | Seperti bagian 6.2 | Menunggu keputusan |

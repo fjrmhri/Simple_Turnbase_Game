@@ -19,6 +19,39 @@ Masukan: tokoh terlihat kaku saat meloncat dan menebas. Sebabnya: klip bawaan ha
 
 Yang ditambahkan: lapisan gerak badan (`tokoh/lentur.js`), jalur tangan tiap jurus (`koreografi/ayunan.js`), klip `Jump_Start` dan `Jump_Idle` dari model asli, jejak senjata yang melengkung halus, kamera yang mengikuti lari dan loncatan pulang, serta reaksi badan saat menangkis dan terkena pukulan. Serangan balik dan serangan bersama ikut memakai gerak baru. Aturan tempur tidak berubah.
 
+## Hasil ukur ketiga di laptop pemilik, 30 Desember 2026: Sedang lulus
+
+Laptop yang sama, sesudah peringanan kedua dan gerak serangan baru.
+
+| Tingkat dan keadaan | p50 (ms) | p95 (ms) | p99 (ms) | Waktu GPU (ms) | Batas p95 18, p99 34 |
+|---|---|---|---|---|---|
+| Rendah, fase 1 | 16,7 | 17,0 | 17,3 | 5,4 (sebelumnya 9,5) | Lulus |
+| Rendah, fase 2 | 16,7 | 17,1 | 17,3 | 5,3 | Lulus |
+| Rendah, fase 3 | 16,7 | 17,0 | 17,3 | 5,3 | Lulus |
+| **Sedang, fase 1** | 16,7 | **16,8** | 17,0 | 12,8 (sebelumnya 16,2) | **Lulus** |
+| Tinggi, fase 1 | 16,7 | 33,2 | 33,4 | 17,7 (sebelumnya 23,6) | Belum; GPU 1 ms di atas jatah 16,7 |
+| Megah, fase 1 | 16,7 | 66,6 | 67,0 | 25,1 (sebelumnya 31,5) | Belum |
+
+- **Nilai awal: Sedang**, tingkat tertinggi yang lulus. Peringanan 12.4 berhenti di sini sesuai aturannya.
+- Rendah turun 43% walau pikselnya bertambah 56%.
+- Sedang baru diukur 7 detik pada giliran tokoh di fase 1. Pertarungan 5 menit, fase 2 dan 3, serta cutscene pada Sedang: UNKNOWN. Pada Rendah, ketiga fase sudah dimainkan.
+- Penutup pada Rendah: p95 17,1 ms, tetapi p99 50,1 ms, jadi ada sekitar 3 frame yang tersendat.
+
+Uji rinci pada Tinggi, waktu GPU seluruh frame 18,4 ms di awal dan 17,7 ms di akhir. Selisih di bawah 1 ms tidak bermakna.
+
+| Yang dimatikan | Hemat (ms) |
+|---|---|
+| Separuh resolusi | 8,5 |
+| Naga | 6,7 |
+| Semua bayangan | 5,6 |
+| SSAO dan NormalPass | 5,0 |
+| Bloom dan warna akhir | 1,8 |
+| Tokoh; langit dan awan | 1,4 |
+| Partikel | 1,3 |
+| Tumbuhan | 1,1 |
+
+Bila suatu saat Tinggi ingin dibuat lulus, bayangan dan SSAO adalah tempat pertama; keduanya bisa dikurangi tanpa menyentuh naga dan tokoh.
+
 ## Hasil ukur kedua di laptop pemilik, 29 Desember 2026
 
 AMD Radeon Graphics (0x1638, Direct3D 11), Chrome 159, DPR 1,5, layar 60 Hz. Pertarungan fase 1, giliran tokoh, sesudah peringanan pertama.
@@ -50,7 +83,7 @@ Peringanan kedua tidak mengubah gambar. Sembilan tangkapan sebelum dan sesudah d
 | Sedang, fase 3 | 1.276 ms | 1.092 ms |
 | Sedang, judul | 2.044 ms | 1.577 ms |
 
-Angka itu hanya pembanding. FPS laptop sesudah peringanan kedua: UNKNOWN. Nilai awal tetap Sedang sampai diukur ulang; bila masih berat, gim menurunkannya sendiri ke Rendah.
+Angka itu hanya pembanding. Hasil di laptop ada pada hasil ukur ketiga di atas.
 
 ## Hasil ukur pertama di laptop pemilik dan peringanan, 29 Desember 2026
 
@@ -77,7 +110,7 @@ Angka rata-rata empat frame pada 1366x768. Waktu satu frame pertarungan di peren
 | Lidah api | 1.144 segitiga | 336 segitiga | 336 segitiga |
 | Pantulan sungai | Semua | Tanpa semak dan rumput | Tanpa semak dan rumput |
 
-Megah tidak dikurangi. Detail naga, tokoh, wajah, senjata, gerak, dan bunyi sama pada semua tingkat. Nilai awal menjadi Sedang (ASUMSI, menunggu hasil ukur), dan kualitas turun sendiri satu tingkat bila p95 waktu frame di atas 22 ms selama 5 detik. Penurunan hanya terjadi di layar judul atau saat memilih aksi, dan bisa dimatikan di Pengaturan.
+Megah tidak dikurangi. Detail naga, tokoh, wajah, senjata, gerak, dan bunyi sama pada semua tingkat. Nilai awal menjadi Sedang, dan kualitas turun sendiri satu tingkat bila p95 waktu frame di atas 22 ms selama 5 detik. Penurunan hanya terjadi di layar judul atau saat memilih aksi, dan bisa dimatikan di Pengaturan.
 
 ## Perbaikan atas masukan pemilik, 29 Desember 2026
 
@@ -123,7 +156,7 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 | Build dan ukuran `dist/` | Lulus | 22 MB, 91 berkas; JS 1.697 KB (496 KB gzip). Audio `.webm` 8,0 MB dan `.mp3` 9,4 MB, browser hanya mengunduh salah satu |
 | `KREDIT.md`, `README.md`, `DOCUMENTATION.md` | Selesai | Teks lisensi fon, model, dan pustaka ikut di `public/lisensi/` |
 | Penulis commit | Lulus | `alat/periksa-penulis.sh` bersih |
-| Hasil `?ukur=1` di laptop pemilik | Belum lulus: p95 Rendah 18,7 ms, batas 18 ms; menunggu ukur ulang sesudah peringanan kedua | FPS, p95, p99, suhu, waktu muat pada 20 Mbps, durasi pertarungan oleh manusia, dan lima penguji baru belum diukur |
+| Hasil `?ukur=1` di laptop pemilik | Lulus sebagian: Sedang p95 16,8 dan p99 17,0 ms saat bertarung | Pertarungan 5 menit dan cutscene pada Sedang, penurunan sesudah 15 menit, waktu muat pada 20 Mbps, durasi pertarungan oleh manusia, dan lima penguji baru belum diukur |
 
 ## Mutu Megah (12.1)
 
@@ -184,5 +217,5 @@ Adegan 5 paling berat karena cahaya api berbayang menggambar koto ke enam sisi.
 
 ## Melanjutkan
 
-1. Pemilik membuka `?ukur=1` di laptop, menekan **Uji lengkap**, lalu mengirim hasil salinannya. Selain keempat tingkat, laporannya memuat uji rinci: waktu GPU seluruh frame bila satu hal dimatikan, jadi bagian yang paling berat terlihat tanpa bergantung pada pembagian tahap.
-2. Dari laporan itu: tetapkan nilai awal di `src/pengaturan.js`, dan bila Rendah belum memenuhi tabel manual bagian 13, ringankan tahap yang paling berat.
+1. Pemilik memainkan gim sampai selesai pada Sedang dengan `?ukur=1` terbuka, mulai dari cerita, lalu menekan **Salin hasil**. Yang diperiksa: p95 cutscene paling tinggi 22 ms, p95 pertarungan paling tinggi 18 ms, dan durasi pertarungan 6–8 menit.
+2. Sisa tabel manual bagian 13: penurunan FPS sesudah 15 menit, waktu muat pada 20 Mbps, perpindahan adegan 8 ke pertarungan, dan lima penguji baru.
