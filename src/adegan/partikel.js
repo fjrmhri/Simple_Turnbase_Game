@@ -260,7 +260,6 @@ gl_PointSize=min(40.,s*projectionMatrix[1][1]*uLayar*.5/max(.1,d)*1.25);gl_Posit
 }
 
 export const BARA_KOTO = 3000;
-export const BARA_ARENA = 1200;
 
 export function buatPartikel() {
   const akar = new T.Group();

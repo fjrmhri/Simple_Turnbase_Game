@@ -1,4 +1,4 @@
-// 9.000 pertarungan terhadap mesin asli di src/tempur, lalu memeriksa syarat RENCANA 5.8.
+// 9.000 pertarungan terhadap mesin asli di src/tempur, lalu memeriksa syarat keseimbangan di DOCUMENTATION.md.
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -94,6 +94,6 @@ if (!isMainThread) {
     console.log(k.padEnd(15), `menang ${v.menang.toFixed(1)}%`.padEnd(14), `aksi ${v.aksi}`.padEnd(8), `ronde ${v.ronde}`.padEnd(9), `oper ${v.oper}`.padEnd(7), `buntu ${v.buntu}`);
   }
   const gagal = periksaSyarat(h);
-  console.log(gagal.length ? `GAGAL\n${gagal.join('\n')}` : `Semua syarat 5.8 terpenuhi (${((Date.now() - mulai) / 1000).toFixed(1)} dtk)`);
+  console.log(gagal.length ? `GAGAL\n${gagal.join('\n')}` : `Semua syarat keseimbangan terpenuhi (${((Date.now() - mulai) / 1000).toFixed(1)} dtk)`);
   if (gagal.length) process.exitCode = 1;
 }

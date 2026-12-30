@@ -1,4 +1,4 @@
-// Penurunan kualitas otomatis (RENCANA 12.4): turun satu tingkat bila p95 waktu frame di atas 22 ms selama 5 detik.
+// Penurunan kualitas otomatis: turun satu tingkat bila p95 waktu frame di atas 22 ms selama 5 detik.
 export const BATAS_P95 = 22;
 export const LAMA_JENDELA = 5000;
 export const LAMA_TENANG = 3000; // sesudah layar atau kualitas berganti, shader masih dikompilasi

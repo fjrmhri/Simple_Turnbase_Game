@@ -44,7 +44,6 @@ const SUSUNAN = {
     semak: 34, rumput: 3600, dekat: true,
   },
 };
-export const NAMA_SUSUNAN = Object.keys(SUSUNAN);
 
 function susun(nama, dunia) {
   const S = SUSUNAN[nama];

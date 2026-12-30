@@ -1,4 +1,4 @@
-// Keadaan beku untuk pengujian (RENCANA bagian 13). Hanya berjalan bila alamat memuat parameter uji.
+// Keadaan beku untuk pengujian. Hanya berjalan bila alamat memuat parameter uji.
 import { DATA } from './tempur/data.js';
 import { NAMA_TOKOH, aturPalet, dunia, siapkanArena, siapkanKoto, siapkanSetCerita, siapkanTokoh, siapkanWarga } from './adegan/dunia.js';
 import * as T from 'three';

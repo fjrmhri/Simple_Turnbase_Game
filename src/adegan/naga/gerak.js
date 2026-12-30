@@ -26,12 +26,6 @@ export const POSE = {
 };
 const KUNCI = Object.keys(POSE);
 export const pose = (ubah = {}) => ({ ...POSE, ...ubah });
-export function campurPose(a, b, k, keluar = {}) {
-  if (k <= 0) return Object.assign(keluar, a);
-  for (const n of KUNCI) keluar[n] = a[n] + (b[n] - a[n]) * k;
-  return keluar;
-}
-
 const rehatDada = (() => {
   const k = {};
   for (const [i, n] of SISI.entries()) {

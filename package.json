@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "engines": { "node": "^22.12.0 || >=24.0.0" },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -13,15 +15,12 @@
     "uji:tampilan": "playwright test",
     "simulasi": "node alat/simulasi.mjs",
     "model": "node alat/model.mjs",
-    "periksa": "eslint . && npm run uji && npm run simulasi && npm run build",
-    "acuan": "node docs/acuan/purwarupa/alat.mjs"
+    "periksa": "eslint . && npm run uji && npm run simulasi && npm run build"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "6.0.1",
     "@fontsource/grenze-gotisch": "6.0.1",
-    "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
-    "@react-three/postprocessing": "3.2.2",
     "postprocessing": "6.39.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",

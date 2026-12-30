@@ -1,4 +1,4 @@
-// Pembaca parameter alamat untuk pengujian (RENCANA bagian 13). Tidak mengubah permainan biasa.
+// Pembaca parameter alamat untuk pengujian. Tidak mengubah permainan biasa.
 export function bacaParameter(alamat) {
   const q = new URLSearchParams(alamat);
   const angka = (n) => (q.has(n) && q.get(n) !== '' && Number.isFinite(+q.get(n)) ? +q.get(n) : null);

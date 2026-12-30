@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, saat, test } from './bantu.js';
 
-// Draw call dan segitiga pada tingkat Megah. Tidak ada batas lulus; angkanya dipakai saat meringankan (RENCANA 12.4).
+// Draw call dan segitiga pada tingkat Megah. Tidak ada batas lulus; angkanya dipakai saat meringankan.
 const DAFTAR = {
   judul: 'layar=judul&bingkai=0', 'adegan 1': 'adegan=1&bingkai=4.5', 'adegan 2': 'adegan=2&bingkai=4', 'adegan 3': 'adegan=3&bingkai=5', 'adegan 4': 'adegan=4&bingkai=7.38',
   'adegan 5': 'adegan=5&bingkai=5.5', 'adegan 6': 'adegan=6&bingkai=4.5', 'adegan 7': 'adegan=7&bingkai=4.5', 'adegan 8': 'adegan=8&bingkai=5',
