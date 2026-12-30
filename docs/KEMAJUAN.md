@@ -4,6 +4,21 @@ Diperbarui bersama setiap push. Aturannya ada di `RENCANA.md` bagian 17.5. Butir
 
 Versi Megah selesai dan sudah dirilis. Yang tersisa adalah pengukuran ulang di laptop pemilik (tabel manual bagian 13).
 
+## Gerak serangan tokoh, atas masukan pemilik
+
+Masukan: tokoh terlihat kaku saat meloncat dan menebas. Sebabnya: klip bawaan hanya menggerakkan lengan dengan badan tegak dan kaki lurus, dan pada sasaran tinggi tokoh berdiri diam di udara sambil menebas.
+
+| Ukuran | Sebelum | Sesudah |
+|---|---|---|
+| Diam di udara, Tebas ke sayap | 680 ms | 180 ms, termasuk henti pukulan 80 ms |
+| Diam di udara, Hantam ke sayap | 720 ms | 180 ms, termasuk henti pukulan 100 ms |
+| Ayunan condong badan, Tebas ke cakar | 25 derajat | 57 derajat |
+| Ayunan condong badan, Belah Zirah ke cakar | 35 derajat | 74 derajat |
+| Naik turun pinggul, Tebas ke cakar | 0,19 | 0,46 |
+| Ayunan condong badan, Percik dan Sinar | 0 derajat | 17–18 derajat |
+
+Yang ditambahkan: lapisan gerak badan (`tokoh/lentur.js`), jalur tangan tiap jurus (`koreografi/ayunan.js`), klip `Jump_Start` dan `Jump_Idle` dari model asli, jejak senjata yang melengkung halus, kamera yang mengikuti lari dan loncatan pulang, serta reaksi badan saat menangkis dan terkena pukulan. Serangan balik dan serangan bersama ikut memakai gerak baru. Aturan tempur tidak berubah.
+
 ## Hasil ukur kedua di laptop pemilik, 29 Desember 2026
 
 AMD Radeon Graphics (0x1638, Direct3D 11), Chrome 159, DPR 1,5, layar 60 Hz. Pertarungan fase 1, giliran tokoh, sesudah peringanan pertama.
@@ -86,7 +101,7 @@ Semua angka diukur di mesin cloud dengan Chrome dan SwiftShader (tanpa GPU), 28 
 
 | Butir | Status | Hasil |
 |---|---|---|
-| Logika tempur dan kasus tepi (Vitest) | Lulus | 100 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
+| Logika tempur dan kasus tepi (Vitest) | Lulus | 103 uji lulus, termasuk 40 pertarungan penuh yang tampilannya sama dengan mesin |
 | Simulasi mesin asli memenuhi 5.8 | Lulus | 9.000 pertarungan, buntu 0. Menang menurut strategi bagian / inti / acak: pemula 62,4 / 4,8 / 23,7%; sedang 99,9 / 84,4 / 98,1%; mahir 100 / 100 / 100% |
 | Uji waktu tangkis | Lulus | Tekanan tepat waktu menangkis penuh kelima serangan pada lebar 1x, 1,5x, dan 2x |
 | Alur penuh, kalah, lewati, tanpa galat konsol | Lulus | Judul sampai hasil, kalah lalu coba lagi, dan lewati pada kedelapan adegan; galat konsol 0 |

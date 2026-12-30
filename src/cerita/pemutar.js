@@ -47,6 +47,7 @@ function buatPemutar() {
       o.hentikan();
       o.sandang(!!p.sandang);
       o.ulangKain();
+      o.lemaskan();
       o.pegang = p.pegang ? Object.fromEntries(Object.entries(p.pegang).map(([s, f]) => [s, (te, k) => f(te - geser, k)])) : null;
       o.raut = lokal(p.raut);
       // pandang boleh mengembalikan titik atau fungsi titik

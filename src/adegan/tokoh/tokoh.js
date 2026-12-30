@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { IRAMA, buatLentur, busur } from './lentur.js';
 import { PEGANG, kelompokKlip } from './pose.js';
 import { SKALA_KEPALA, rakitTokoh } from './rakit.js';
 
@@ -64,11 +65,13 @@ export function buatTokoh(nama, gltf, ciri, benih) {
   const klip = Object.fromEntries(r.klip.map((k) => [k.name, k]));
   for (const n of ['Walking_A', 'Running_A', 'Running_B', 'Walking_Backwards']) if (klip[n]) ukurLaju(r, klip[n]);
   const mixer = new T.AnimationMixer(akar);
+  const lentur = buatLentur(akar, tulang);
+  const lintasan = { r: null, l: null }; // jalur tangan: { kunci: [[ms, { p, d }, irama]], awal, t }
   const lengan = ['upperarmr', 'lowerarmr', 'wristr', 'telapakr', 'upperarml', 'lowerarml', 'wristl', 'telapakl', 'head'].map((n) => ({ b: tulang[n], q: tulang[n].quaternion.clone() }));
   const st = { aksi: null, nama: '', tahan: null, r: { w: 0, o: 0, g: 0.5 }, l: { w: 0, o: 0, g: 0.5 }, yaw: 0, angguk: 0, laju: 0, lajuHalus: 0, x: 0, z: 0, sudutKepala: 0, jx: 0, jz: 0, hadapLalu: null };
   const T0 = new T.Vector3();
 
-  function putar(n, { sekali = false, laju = 1, dari = 0, pudar = PUDAR, tahan = null } = {}) {
+  function putar(n, { sekali = false, laju = 1, dari = 0, pudar = PUDAR, tahan = null, irama = null } = {}) {
     const k = klip[n];
     if (!k) throw new Error(`Klip ${n} tidak ada pada ${nama}`);
     const a = mixer.clipAction(k);
@@ -77,8 +80,9 @@ export function buatTokoh(nama, gltf, ciri, benih) {
     a.setLoop(sekali ? T.LoopOnce : T.LoopRepeat, Infinity);
     a.clampWhenFinished = true;
     a.enabled = true;
-    a.timeScale = laju;
-    a.time = dari;
+    a.timeScale = irama ? 0 : laju;
+    a.time = irama ? irama[0][1] : dari;
+    st.irama = irama && { kunci: irama, t: 0 };
     a.setEffectiveWeight(1);
     a.play();
     if (st.aksi && st.aksi !== a) { if (pudar > 0) st.aksi.crossFadeTo(a, pudar, false); else st.aksi.stop(); }
@@ -97,6 +101,11 @@ export function buatTokoh(nama, gltf, ciri, benih) {
     hilang: false, // true: larut karena akan tertutup tombol
     pandang: null, // (t) => Vector3|null
     goyangJubah: 1,
+    lentur,
+    /** Mengayunkan tangan `s` lewat deret [ms, { p, d }, irama]: p letak tangan, d arah senjata, dalam ruang tokoh. Jalur kosong melepasnya. */
+    ayunkan(s, kunci) { lintasan[s] = kunci && { kunci, awal: { p: st[s].w > 0.3 ? st[s].p : null, d: st[s].o > 0.3 ? st[s].d : null, w: st[s].w, o: st[s].o }, t: 0 }; },
+    /** Melepas semua gerak tambahan seketika. */
+    lemaskan() { lentur.segera(); lintasan.r = lintasan.l = null; },
     beku: 0, // detik membeku setelah tangkisan; hanya gerak tokoh yang berhenti
     klip, putar,
     get klipKini() { return st.nama; },
@@ -111,6 +120,7 @@ export function buatTokoh(nama, gltf, ciri, benih) {
       const dtKlip = isi.beku > 0 ? 0 : dt;
       isi.beku = Math.max(0, isi.beku - dt);
       for (const k of lengan) k.b.quaternion.copy(k.q);
+      lentur.pulihkan();
       const laju = dt > 0 ? Math.hypot(akar.position.x - st.x, akar.position.z - st.z) / dt : 0;
       st.x = akar.position.x;
       st.z = akar.position.z;
@@ -118,14 +128,18 @@ export function buatTokoh(nama, gltf, ciri, benih) {
       st.lajuHalus += (st.laju - st.lajuHalus) * Math.min(1, dt * 8);
       const jalan = kelompokKlip(st.nama, isi.bertarung) === 'jalan';
       if (jalan && lajuAlami.has(st.nama) && st.lajuHalus > 0.3) st.aksi.timeScale = clamp(st.lajuHalus / (lajuAlami.get(st.nama) * skala), 0.55, 2.4);
+      if (st.irama && st.aksi) { st.irama.t += dtKlip * 1000; st.aksi.time = Math.min(waktuIrama(st.irama), st.aksi.getClip().duration - 1e-3); }
       if (st.tahan !== null && st.aksi) st.aksi.time = st.tahan + 0.035 * Math.sin(t * 7);
       mixer.update(st.tahan !== null ? 0 : dtKlip);
       for (const k of lengan) k.q.copy(k.b.quaternion);
       tulang.head.scale.setScalar(SKALA_KEPALA);
-      akar.scale.set(skala, skala * (1 + 0.008 * Math.sin(t * 2.3 + fase)), skala);
+      lentur.langkah(dtKlip);
+      const { regang } = lentur.kini;
+      akar.scale.set(skala * (1 - regang * 0.5), skala * (1 + regang + 0.008 * Math.sin(t * 2.3 + fase)), skala * (1 - regang * 0.5));
       akar.updateMatrixWorld(true);
+      lentur.terapkan();
       pandangan(t, dt);
-      for (const s of ['r', 'l']) lenganIK(s, t, dt);
+      for (const s of ['r', 'l']) { if (lintasan[s]) lintasan[s].t += dtKlip * 1000; lenganIK(s, t, dt); }
       kainMenyusul(t, dt);
       r.wajah?.raut(t, acak, isi.raut?.(t) ?? {});
       akar.updateMatrixWorld(true);
@@ -197,6 +211,7 @@ export function buatTokoh(nama, gltf, ciri, benih) {
       yaw = clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -1.1, 1.1);
       angguk = -clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.5, ciri.kepala === 'topi' || nama === 'meer' ? 0.16 : 0.36);
     }
+    if (lentur.berputar) { st.yaw = st.angguk = 0; return; } // kepala mengikuti badan selama salto
     const a = dt > 0.2 ? 1 : Math.min(1, dt * 5);
     st.yaw += (yaw - st.yaw) * a;
     st.angguk += (angguk - st.angguk) * a;
@@ -218,14 +233,36 @@ export function buatTokoh(nama, gltf, ciri, benih) {
     h.updateWorldMatrix(false, true);
   }
 
+  const waktuIrama = ({ kunci, t }) => {
+    let [m0, a] = kunci[0];
+    for (const [ms, b, irama = 'rata'] of kunci.slice(1)) { if (t < ms) return a + (b - a) * IRAMA[irama]((t - m0) / (ms - m0)); [m0, a] = [ms, b]; }
+    return a;
+  };
+  /** Letak tangan dari jalur ayunan yang sedang berjalan, atau null. */
+  function ayunan(s) {
+    const j = lintasan[s];
+    if (!j) return null;
+    let m0 = 0;
+    let a = { p: j.awal.p ?? j.kunci[0][1].p, d: j.awal.d ?? j.kunci[0][1].d, w: j.awal.w, o: j.awal.o };
+    for (const [ms, k, irama = 'lunak'] of j.kunci) {
+      const b = { w: 1, o: 1, ...k };
+      if (j.t < ms) {
+        const x = IRAMA[irama](Math.max(0, (j.t - m0) / (ms - m0)));
+        return { p: a.p.map((v, i) => v + (b.p[i] - v) * x), d: busur(a.d, b.d, x), n: a.n && b.n ? a.n.map((v, i) => v + (b.n[i] - v) * x) : b.n, w: a.w + (b.w - a.w) * x, o: a.o + (b.o - a.o) * x, g: 1 };
+      }
+      [m0, a] = [ms, b];
+    }
+    return { ...a, g: 1 };
+  }
+
   function lenganIK(s, t, dt) {
     const g = tangan[s];
     const u = st[s];
     const kelompok = kelompokKlip(st.nama, isi.bertarung);
     const tabel = PEGANG[nama] ?? null;
     const dasar = tabel && kelompok ? tabel[s][kelompok] ?? tabel[s].diam : null;
-    const c = isi.pegang?.[s]?.(t, st.nama) ?? dasar ?? { ...TANPA, g: r.senjata[s] ? 1 : 0.55 };
-    const a = dt > 0.2 ? 1 : Math.min(1, dt * 7);
+    const c = ayunan(s) ?? isi.pegang?.[s]?.(t, st.nama) ?? dasar ?? { ...TANPA, g: r.senjata[s] ? 1 : 0.55 };
+    const a = dt > 0.2 || lintasan[s] ? 1 : Math.min(1, dt * 7);
     for (const k of ['p', 'd', 'n']) {
       if (c[k]) u[k] = u[k] && (u.w > 0.02 || u.o > 0.02) ? u[k].map((v, i) => v + (c[k][i] - v) * a) : [...c[k]];
       else if (k === 'n' && c.d) u.n = null;
@@ -234,11 +271,13 @@ export function buatTokoh(nama, gltf, ciri, benih) {
     u.o += ((c.o ?? 0) - u.o) * a;
     u.g += ((c.g ?? 0.5) - u.g) * a;
     const [atas, bawah, pergelangan] = [tulang[`upperarm${s}`], tulang[`lowerarm${s}`], tulang[`wrist${s}`]];
-    const rq = akar.getWorldQuaternion(new T.Quaternion());
+    // rangka ikut dipakai supaya letak tangan mengikuti badan saat salto dan berputar
+    const rangka = tulang.root.matrixWorld;
+    const rq = tulang.root.getWorldQuaternion(new T.Quaternion());
     const D = u.d ? V(u.d).applyQuaternion(rq).normalize() : null;
     if (u.p && u.w > 0.01) {
       const napas = 0.012 * Math.sin(t * 1.9 + fase + g.s);
-      const tuju = V([u.p[0], u.p[1] + napas, u.p[2] + napas * 0.5]).applyMatrix4(akar.matrixWorld);
+      const tuju = V([u.p[0], u.p[1] + napas, u.p[2] + napas * 0.5]).applyMatrix4(rangka);
       const A = atas.getWorldPosition(new T.Vector3());
       const B = bawah.getWorldPosition(new T.Vector3());
       const P = pergelangan.getWorldPosition(new T.Vector3());
