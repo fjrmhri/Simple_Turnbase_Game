@@ -13,9 +13,11 @@ for (const id of ['cakaran', 'gelombang']) {
       const tunggu = K.map((k) => isyarat + k * 1000 - 250);
       const f = () => {
         while (tunggu.length && window.UJI.waktu.kini() >= tunggu[0]) {
-          tunggu.shift();
-          const a = window.AUDIO_KAMPAR;
-          const saat = (window.UJI.tarung.serangan?.bunyi ?? []).filter((h) => h?.kunci === 'naga-tanda').map((h) => Math.abs(h.saat - a.kini()) * 1000);
+          const { waktu } = window.UJI;
+          // saat bunyi seharusnya terdengar, tanpa latensi keluaran dan keterlambatan pemeriksaan ini sendiri
+          const lewat = (waktu.kini() - tunggu.shift()) / waktu.laju();
+          const tepat = window.AUDIO_KAMPAR.padaPerforma(performance.now() - lewat);
+          const saat = (window.UJI.tarung.serangan?.bunyi ?? []).filter((h) => h?.kunci === 'naga-tanda').map((h) => Math.abs(h.saat - tepat) * 1000);
           window.SELISIH.push(Math.round(Math.min(...saat)));
         }
         if (tunggu.length) setTimeout(f, 1);
@@ -33,7 +35,7 @@ for (const id of ['cakaran', 'gelombang']) {
     const selisih = await page.evaluate(() => window.SELISIH);
     console.log(`${id}: selisih bunyi tanda ${selisih.join(', ')} ms`);
     expect(selisih.length).toBe(s.K.length);
-    for (const d of selisih) expect(d).toBeLessThanOrEqual(45);
+    for (const d of selisih) expect(d).toBeLessThanOrEqual(25);
     if (hasil) expect(hasil.every((h) => h === 'tangkis')).toBe(true);
     for (const l of pelan) expect(l).toBeLessThan(0.75);
     expect(Math.min(...pelan)).toBeLessThanOrEqual(0.2);
