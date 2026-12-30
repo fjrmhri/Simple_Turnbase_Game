@@ -1,4 +1,4 @@
-// Memotret gim pada satu saat (RENCANA 17.4). Halaman dipakai ulang supaya banyak gambar selesai dalam satu menit.
+// Memotret gim pada satu saat. Halaman dipakai ulang supaya banyak gambar selesai dalam satu menit.
 // node alat/potret.mjs [--ukuran 1280x800] [--skala 1] <keluar.png> "<kueri>" [<keluar.png> "<kueri>" ...]
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';

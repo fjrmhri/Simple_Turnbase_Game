@@ -2,6 +2,8 @@
 
 Gim bos turn-based 3D di browser. Empat bersaudara dari koto di tepi Sungai Kampar mendaki ke candi untuk merebut kembali Suluh dari Naga Kampar.
 
+**Mainkan:** https://simple-turnbase-game.vercel.app
+
 ![Giliran Aruna](docs/tangkapan/giliran-aruna.jpg)
 
 | | |
@@ -76,7 +78,7 @@ Panel yang sama menampilkan p50, p95, dan p99 waktu frame, draw call, dan segiti
 | `npm run simulasi` | Simulasi keseimbangan pada mesin asli |
 | `npm run model` | Menyiapkan ulang `public/model/` dari `aset/model-asli/` |
 
-Penjelasan susunan kode ada di [DOCUMENTATION.md](DOCUMENTATION.md), hasil uji di [docs/KEMAJUAN.md](docs/KEMAJUAN.md), dan rancangan lengkap di [docs/RENCANA.md](docs/RENCANA.md).
+Penjelasan susunan kode, syarat keseimbangan, dan hasil ukur ada di [DOCUMENTATION.md](DOCUMENTATION.md).
 
 ## Lisensi
 

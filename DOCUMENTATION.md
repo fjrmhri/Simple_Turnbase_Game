@@ -1,7 +1,5 @@
 # Dokumentasi teknis Kampar Clash 3D
 
-Rancangan lengkap ada di `docs/RENCANA.md`; berkas ini menjelaskan kode yang benar-benar ada.
-
 ## Susunan
 
 ```
@@ -19,7 +17,8 @@ src/
   audio/                   daftar bunyi dan pemutar berlapis
   masukan/                 mouse dan keyboard menjadi perintah
   ui/                      komponen React dan gaya.css
-alat/                      model, simulasi, potret, cutscene, uji penulis commit
+alat/                      model, simulasi, potret, dan audio/ (skrip pembuat musik dan bunyi)
+aset/model-asli/           model KayKit asli untuk `npm run model`
 uji/                       Vitest (tempur, pengaturan, audio) dan Playwright (tampilan)
 ```
 
@@ -69,6 +68,37 @@ Perintah: `aksi`, `oper`, `mulaiSerangan`, `tahan`, `lewat`, `ulangiSerangan`. S
 
 Penilaian tangkis memakai `event.timeStamp` yang diubah ke jam permainan, bukan waktu frame, jadi frame yang lambat tidak mengubah hasil.
 
+## Keseimbangan
+
+`npm run simulasi` menjalankan 9.000 pertarungan dan gagal bila salah satu syarat ini dilanggar:
+
+- Tidak ada pertarungan yang buntu.
+- Pemula yang menyerang kelemahan menang 50–75%.
+- Pemain sedang yang menyerang kelemahan selesai dalam median 35–45 aksi.
+- Menyerang inti saja tidak pernah lebih cepat atau lebih sering menang daripada menyerang kelemahan.
+
+## Aturan yang dijaga
+
+- `src/tempur/` tidak mengimpor three, react, atau DOM; semua keacakan memakai pengacak dengan seed.
+- three tetap di bawah 0.188, karena `postprocessing` 6.39.6 mensyaratkannya.
+- Tidak ada unduhan dari alamat lain saat gim berjalan.
+- Tidak ada antarmuka yang saling menutupi, dan tombol berjarak minimal 24 piksel dari tepi layar.
+- Selama jendela tangkis, kamera tidak berpindah dan tidak berguncang.
+- Normal bidang dijaga dari pembagian nol (`bahan.js`) dan piksel rusak disaring sebelum bloom (`Pascaproses.jsx`). Tanpa itu satu layar bisa memutih.
+
+## Kinerja
+
+Diukur pada ASUS VivoBook M1403QA (Ryzen 7 5800HS, Radeon terintegrasi, DPR 1,5, 60 Hz), Chrome 159, 30 Desember 2026, saat bertarung.
+
+| Tingkat | p50 (ms) | p95 (ms) | Waktu GPU (ms) |
+|---|---|---|---|
+| Rendah | 16,7 | 17,0 | 5,4 |
+| Sedang (nilai awal) | 16,7 | 16,8 | 12,8 |
+| Tinggi | 16,7 | 33,2 | 17,7 |
+| Megah | 16,7 | 66,6 | 25,1 |
+
+Yang paling berat pada Tinggi: naga 6,7 ms, bayangan 5,6 ms, dan SSAO 5,0 ms. Perbandingan isi tiap tingkat ada di `adegan/kualitas.js`.
+
 ## Menambah atau mengubah isi
 
 | Ingin mengubah | Berkas |
@@ -78,7 +108,7 @@ Penilaian tangkis memakai `event.timeStamp` yang diubah ke jam permainan, bukan 
 | Gerak satu serangan naga | `SERANGAN` di `koreografi/peranNaga.js`; waktu kena tidak boleh digeser |
 | Satu adegan cutscene | `cerita/adegan.js`: kamera, klip, jalur, pandangan, raut, efek, teks |
 | Palet warna | `adegan/palet.js` |
-| Bunyi | Letakkan `.webm` dan `.mp3` di `public/audio/`, tambah kuncinya di `audio/daftar.js` |
+| Bunyi | Letakkan `.webm` dan `.mp3` di `public/audio/`, tambah kuncinya di `audio/daftar.js`; cara membuat ulang musiknya ada di `alat/audio/BACA.md` |
 | Tingkat kualitas | `adegan/kualitas.js` |
 | Penurunan kualitas otomatis | `otomatis.js` |
 | Waktu frame dan waktu GPU untuk `?ukur=1` | `ukur.js`, `ukurGpu.js`, `ukurRinci.js` |
@@ -106,12 +136,6 @@ Setelah keadaan beku siap, halaman mengisi `window.SIAP = 1`. `window.UJI.saat('
 ```bash
 node alat/potret.mjs hasil-uji/a.png "serangan=meteor&bingkai=2170"
 ```
-
-```bash
-node alat/cutscene.mjs
-```
-
-Perintah kedua memotret 24 saat cutscene pada detik yang sama dengan gambar acuan ke `hasil-uji/cutscene/`.
 
 ## Uji
 

@@ -5,7 +5,7 @@
 | Kode dan rancangan gim | fjrmhri | MIT | `LICENSE` |
 | Model tokoh dan animasi: KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/lisensi/KAYKIT.txt` |
 | Musik (7) dan bunyi (30) | Karya baru untuk proyek ini | MIT, mengikuti repo | `LICENSE` |
-| Sampel instrumen di balik musik: VSCO 2 Community Edition dan VCSL | Versilian Studios | CC0 1.0 | Tidak disebarkan sebagai berkas terpisah |
+| Sampel instrumen di balik musik: VSCO 2 Community Edition dan VCSL | Versilian Studios | CC0 1.0 | Tidak disebarkan sebagai berkas terpisah; skrip pembuat musik ada di `alat/audio/` |
 | Fon Grenze Gotisch | Omnibus-Type | OFL-1.1 | `public/lisensi/OFL-grenze-gotisch.txt` |
 | Fon Barlow Condensed | Jeremy Tribby | OFL-1.1 | `public/lisensi/OFL-barlow-condensed.txt` |
 | three, React, React Three Fiber, postprocessing, zustand | Masing-masing pembuatnya | MIT, Zlib (postprocessing) | `public/lisensi/PUSTAKA.txt` |
